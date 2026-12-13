@@ -239,3 +239,29 @@ test("cracks cover both free sides along edges and recoil scales with hold stage
  assert.ok(tap.strength<.3&&tap.strength<medium.strength&&medium.strength<strong.strength);
  assert.equal(strong.strength,1);assert.ok(tap.duration<medium.duration&&medium.duration<strong.duration);
 });
+
+test("nested glass projection is continuous, rounded, ordered and covers each real glass surface",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function catalogLensDistance("),js.indexOf("const catalogOptics=")),context);
+ const rail={x:20,y:20,w:780,h:66,radius:33,bevel:18,strength:9,magnify:.045};
+ const tab={x:610,y:26,w:184,h:54,radius:27,bevel:15,strength:13,magnify:.09};
+ const p=context.catalogGlassPoint(650,34,[rail]),q=context.catalogGlassPoint(650,34,[rail,tab]);
+ assert.notEqual(JSON.stringify(p),JSON.stringify(q));
+ assert.notEqual(JSON.stringify(p),JSON.stringify({x:650,y:34}));
+ const inactive=context.catalogGlassPoint(250,34,[rail,tab]);
+ assert.equal(JSON.stringify(inactive),JSON.stringify(context.catalogGlassPoint(250,34,[rail])));
+ const outside=context.catalogGlassPoint(810,10,[rail,tab]);
+ assert.equal(outside.x,810);assert.equal(outside.y,10);
+ const corner=context.catalogGlassPoint(20.1,20.1,[rail]);assert.equal(corner.x,20.1);assert.equal(corner.y,20.1);
+ const crossing=context.catalogOpticalPath([{x:650,y:5},{x:650,y:100}],[rail,tab]);
+ assert.ok(crossing.split("L").length>30);assert.ok(crossing!==context.catalogOpticalPath([{x:650,y:5},{x:650,y:100}],[]));
+ assert.match(js,/selector:".tabs button\[aria-selected=true\]"/);
+ assert.match(js,/selector:".source-row"/);
+ assert.match(js,/\.windows-manager,\.ios-manager,\.manager-link,\.actions>\.secondary,\.collection-customize/);
+ assert.match(js,/catalogOpticalPath\(line.points,catalogOptics.surfaces\)/);
+ assert.match(js,/catalogGlassPoint\(\(p.x-lens.x\)\/sx-insetX/);
+ assert.match(js,/catalogOptics.subscribe\(\(\)=>\{for\(const state of layers\)project\(state\);\}\)/);
+ assert.ok(!js.includes("flowLensFilter("));
+});
