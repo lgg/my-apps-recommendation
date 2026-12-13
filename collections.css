@@ -368,42 +368,48 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 }
 
 
-/* Two eased impacts with a continuous transform, static lighting and a seamless rest.
-   Recovery and click use their own independent animations below. */
+/* One two-strike sequence per pointer entry. Both waves and crack growth
+   share the same 1.56s timeline; a held pointer does not strike again. */
 .ios-close-art .ios-close-pressure{opacity:0;transform-origin:18px 18px;transform-box:view-box;pointer-events:none}
 .ios-close-art .ios-close-pressure circle{stroke-width:1.25}
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-cross{
-  animation:ios-cross-strike 2.6s ease-in-out infinite;
+  animation:ios-cross-strike 1.56s ease-in-out both;
   filter:drop-shadow(0 0 3px #b8cce767);
   will-change:transform;
 }
 @keyframes ios-cross-strike{
   0%{transform:translateY(0px) scale(1.06)}
-  7%{transform:translateY(-2px) scale(1.34)}
-  15%{transform:translateY(1px) scale(.79)}
-  23%{transform:translateY(-.6px) scale(1.15)}
-  29%{transform:translateY(0px) scale(1.06)}
-  36%{transform:translateY(-1.7px) scale(1.30)}
-  44%{transform:translateY(.8px) scale(.82)}
-  52%{transform:translateY(-.5px) scale(1.13)}
-  59%,100%{transform:translateY(0px) scale(1.06)}
+  12%{transform:translateY(-2px) scale(1.34)}
+  25%{transform:translateY(1px) scale(.79)}
+  38%{transform:translateY(-.6px) scale(1.15)}
+  48%{transform:translateY(0px) scale(1.06)}
+  60%{transform:translateY(-1.7px) scale(1.30)}
+  73%{transform:translateY(.8px) scale(.82)}
+  87%{transform:translateY(-.5px) scale(1.13)}
+  100%{transform:translateY(0px) scale(1.06)}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-pressure{
-  animation:ios-pressure-out 2.6s ease-out infinite;
+  animation:ios-pressure-out 1.56s ease-out both;
   will-change:transform,opacity;
 }
 @keyframes ios-pressure-out{
-  0%,11%{opacity:0;transform:scale(.5)}
-  15%{opacity:.95;transform:scale(.85)}
-  29%{opacity:0;transform:scale(2.15)}
-  30%,40%{opacity:0;transform:scale(.5)}
-  44%{opacity:.84;transform:scale(.85)}
-  59%{opacity:0;transform:scale(2.05)}
-  60%,100%{opacity:0;transform:scale(.5)}
+  0%,19%{opacity:0;transform:scale(.5)}
+  25%{opacity:.95;transform:scale(.85)}
+  48%{opacity:0;transform:scale(2.15)}
+  50%,67%{opacity:0;transform:scale(.5)}
+  73%{opacity:.84;transform:scale(.85)}
+  100%{opacity:0;transform:scale(2.05)}
 }
 @media(hover:hover){
-  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-main{transition-delay:calc(.29s + var(--lag,0s));transition-duration:.42s}
-  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-branch{transition-delay:calc(.99s + var(--lag,0s));transition-duration:.36s}
+  .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:hover .crack-main{
+    transition-delay:calc(.29s + var(--lag,0s));transition-duration:1.2s;
+    transition-timing-function:cubic-bezier(.65,.12,.3,.92);
+    transition-timing-function:linear(0, .04 8%, .15 25%, .28 48%, .43 69%, .78 84%, .96 96%, 1);
+  }
+  .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:hover .crack-branch{
+    transition-delay:calc(.91s + var(--lag,0s));transition-duration:.44s;
+    transition-timing-function:cubic-bezier(.45,.1,.2,1);
+  }
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-cross{
   animation:ios-cross-heal .85s cubic-bezier(.2,.7,.25,1) both;
