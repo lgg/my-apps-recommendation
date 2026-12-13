@@ -161,31 +161,73 @@
  .catalog-page .panel[data-active-platform="windows"] .note{font-size:11px}
 }
 
-/* Windows action glyphs: reversible fill like the portfolio star, plus a semantic one-shot motion. */
-.catalog-page .panel[data-active-platform="windows"] .windows-manager{justify-content:center;align-items:center;text-align:center}
+
+/* Custom layered Windows action artwork. The colored layers remain visible on hover,
+   particles are one-shot and transitions reverse on pointer exit. */
+.catalog-page .panel[data-active-platform="windows"] .windows-manager{justify-content:center;align-items:center;text-align:center;gap:12px}
 .catalog-page .windows-manager-text{flex:0 1 auto;display:block;line-height:1.35}
-.catalog-page .windows-manager-mark{width:36px;height:36px;flex:none;display:block;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-.catalog-page .manager-mark-fill{opacity:0;transition:opacity .42s ease}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-mark-fill{opacity:.33}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .windows-manager-mark{transform:scale(1.06)}
-.catalog-page .panel[data-active-platform="windows"] .actions .live-action-icon{width:19px;height:19px;overflow:visible;flex:none}
-.catalog-page .panel[data-active-platform="windows"] .live-action-icon .action-icon-fill{fill:currentColor;stroke:none;opacity:0;transition:opacity .42s ease}
-.catalog-page .panel[data-active-platform="windows"] .actions a:is(:hover,:focus-visible) .action-icon-fill{opacity:.26}
-.catalog-page .panel[data-active-platform="windows"] .download-arrow{transform-box:view-box;transform-origin:center;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-.catalog-page .panel[data-active-platform="windows"] .download-progress{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .55s cubic-bezier(.2,.8,.2,1),opacity .42s ease}
-.catalog-page .panel[data-active-platform="windows"] :is(.windows-manager,.actions a):is(:hover,:focus-visible) .download-arrow{transform:translateY(1.4px);animation:catalog-download-drop .58s cubic-bezier(.2,.8,.2,1)}
-.catalog-page .panel[data-active-platform="windows"] :is(.windows-manager,.actions a):is(:hover,:focus-visible) .download-progress{stroke-dashoffset:0;opacity:1;transition-delay:.12s,0s}
-.catalog-page .panel[data-active-platform="windows"] .preview-eye{transform-box:fill-box;transform-origin:center}
-.catalog-page .panel[data-active-platform="windows"] .preview-pupil{fill:currentColor;fill-opacity:0;transition:fill-opacity .42s ease}
-.catalog-page .panel[data-active-platform="windows"] .actions a:is(:hover,:focus-visible) .preview-eye{animation:catalog-eye-blink .48s cubic-bezier(.4,0,.2,1)}
-.catalog-page .panel[data-active-platform="windows"] .actions a:is(:hover,:focus-visible) .preview-pupil{fill-opacity:1}
-.catalog-page .panel[data-active-platform="windows"] :is(.json-left,.json-right){transition:transform .42s cubic-bezier(.2,.8,.2,1),stroke-width .42s}
-.catalog-page .panel[data-active-platform="windows"] .json-data{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .46s ease,opacity .42s ease}
-.catalog-page .panel[data-active-platform="windows"] .actions a:is(:hover,:focus-visible) .json-left{transform:translateX(-1px);stroke-width:2}
-.catalog-page .panel[data-active-platform="windows"] .actions a:is(:hover,:focus-visible) .json-right{transform:translateX(1px);stroke-width:2}
-.catalog-page .panel[data-active-platform="windows"] .actions a:is(:hover,:focus-visible) .json-data{stroke-dashoffset:0;opacity:1}
-.catalog-page .panel[data-active-platform="windows"] .copy svg rect{fill:currentColor;fill-opacity:0;transition:fill-opacity .42s ease,transform .42s cubic-bezier(.2,.8,.2,1)}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) svg rect{fill-opacity:.24;transform:translate(1px,1px)}
-@keyframes catalog-download-drop{0%{transform:translateY(0)}40%{transform:translateY(-2px)}78%{transform:translateY(2.3px)}100%{transform:translateY(1.4px)}}
-@keyframes catalog-eye-blink{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.13)}}
-@media(max-width:700px){.catalog-page .windows-manager-mark{width:30px;height:30px}}
+.catalog-page .windows-manager-mark{width:40px;height:40px;flex:none;display:block;overflow:visible}
+.catalog-page .panel[data-active-platform="windows"] .actions .custom-art{width:27px;height:27px;overflow:visible;flex:none;stroke:none;fill:none}
+.catalog-page .copy .art-copy{display:none}
+.catalog-page .panel[data-active-platform="windows"] .copy>svg:not(.art-copy){display:none}
+.catalog-page .panel[data-active-platform="windows"] .copy .art-copy{display:block;width:25px;height:25px;overflow:visible;stroke:none;fill:none}
+.catalog-page .panel[data-active-platform="windows"] .custom-art{--art-ease:cubic-bezier(.2,.8,.2,1);color:#c6cbd6;stroke-linecap:round;stroke-linejoin:round}
+.catalog-page .panel[data-active-platform="windows"] .art-subscribe{color:#39434a;--accent:#0b8d64;--glow:#29d6a467}
+.catalog-page .panel[data-active-platform="windows"] .art-preview{--accent:#8bdfff;--glow:#3ca5ff70}
+.catalog-page .panel[data-active-platform="windows"] .art-json{--accent:#f4a1db;--glow:#e46ac759}
+.catalog-page .panel[data-active-platform="windows"] .art-copy{--accent:#ffd47d;--glow:#edab4c66}
+.catalog-page .panel[data-active-platform="windows"] .art-manager{--accent:#cbb6ff;--glow:#a986fa70}
+.catalog-page .panel[data-active-platform="windows"] .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
+.catalog-page .panel[data-active-platform="windows"] .custom-art .art-detail{fill:none;stroke:currentColor;stroke-width:1.25;transition:stroke .42s}
+.catalog-page .panel[data-active-platform="windows"] .custom-art .art-lit{opacity:0;stroke:none;transition:opacity .42s ease,filter .42s ease}
+.catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-lit{opacity:1;filter:drop-shadow(0 0 2px var(--glow))}
+.catalog-page .panel[data-active-platform="windows"] .custom-art .art-trace{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .48s var(--art-ease),opacity .42s}
+.catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-trace{stroke-dashoffset:0;opacity:1;transition-delay:.16s,0s}
+.catalog-page .panel[data-active-platform="windows"] .custom-art .art-particle{opacity:0;stroke:none;transform-box:view-box;transform-origin:center}
+.catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-particle{animation:catalog-art-spark .72s var(--art-ease) var(--delay,0s) both}
+@keyframes catalog-art-spark{0%{opacity:0;transform:translate(0,0) scale(.65)}24%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.12)}}
+/* Updainium: three crystal facets assemble around the download emblem. */
+.catalog-page .art-manager .art-aura{opacity:0;transition:opacity .5s}
+.catalog-page .art-manager .orbit-base{stroke-dasharray:2.2 3.4;transform-origin:20px 20px;transition:transform .7s,stroke .42s}
+.catalog-page .art-manager .manager-shard{transform-box:view-box;transform-origin:20px 20px;transition:transform .55s cubic-bezier(.2,.85,.25,1.15)}
+.catalog-page .art-manager .shard-top{transform:translateY(-2.2px)}
+.catalog-page .art-manager .shard-left{transform:translate(-2px,1.8px)}
+.catalog-page .art-manager .shard-right{transform:translate(2px,1.8px)}
+.catalog-page .art-manager .manager-emblem{transform-origin:20px 20px;transition:transform .45s,opacity .45s;opacity:.74}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .art-aura{opacity:1}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .orbit-base{transform:rotate(70deg);stroke:#cbb6ff}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-shard{transform:translate(0,0)}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .shard-left{transition-delay:.05s}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .shard-right{transition-delay:.1s}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-emblem{opacity:1;transform:scale(1.06)}
+/* Subscribe: a payload descends into a glass receiving dock. */
+.catalog-page .art-subscribe .download-payload{transform-box:view-box;transform-origin:16px 10px;transition:transform .45s var(--art-ease)}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .download-payload{animation:catalog-payload .68s var(--art-ease) both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .download-shell .art-detail{stroke:#124f3d}
+@keyframes catalog-payload{0%{transform:translateY(0)}25%{transform:translateY(-2px) scale(.94)}65%{transform:translateY(3px) scale(1.02)}100%{transform:translateY(1px)}}
+/* Preview: independently moving lids close over the iris, not a rotated eye. */
+.catalog-page .art-preview .eye-lid{fill:#15171d;stroke:none;transform-box:view-box;transform-origin:16px 16px}
+.catalog-page .art-preview .eye-aperture{opacity:0;transform-origin:16px 16px;transition:opacity .42s,transform .6s var(--art-ease)}
+.catalog-page .art-preview .eye-rim{transition:stroke .42s}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-lid-upper{animation:catalog-lid-upper .68s var(--art-ease)}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-lid-lower{animation:catalog-lid-lower .68s var(--art-ease)}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-aperture{opacity:1;transform:rotate(30deg)}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-rim{stroke:#8bdfff}
+@keyframes catalog-lid-upper{0%,100%{transform:translateY(0)}34%,43%{transform:translateY(10px)}}
+@keyframes catalog-lid-lower{0%,100%{transform:translateY(0)}34%,43%{transform:translateY(-10px)}}
+/* JSON: translucent folded document and expanding, inked code symbols. */
+.catalog-page .art-json .json-symbol{stroke:currentColor;stroke-width:1.65;transition:stroke .42s}
+.catalog-page .art-json .json-document,.catalog-page .art-json :is(.json-brace-left,.json-brace-right){transform-box:view-box;transform-origin:16px 16px;transition:transform .48s var(--art-ease)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-document{transform:translateY(-1px)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-symbol{stroke:#421735}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-brace-left{transform:translateX(-1px)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-brace-right{transform:translateX(1px)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-tokens{stroke:#5a1c50}
+/* Copy: independent stacked sheets align and warm ink appears. */
+.catalog-page .art-copy :is(.copy-back,.copy-front){transform-box:view-box;transform-origin:16px 16px;transition:transform .46s var(--art-ease)}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front{transform:translate(1px,1px)}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#60401b}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .art-trace{stroke:#70491d}
+@media(max-width:700px){.catalog-page .windows-manager-mark{width:34px;height:34px}.catalog-page .panel[data-active-platform="windows"] .actions .custom-art{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.catalog-page .panel[data-active-platform="windows"] .custom-art *{animation:none!important;transition:none!important}.catalog-page .panel[data-active-platform="windows"] .custom-art .art-particle{display:none}}
