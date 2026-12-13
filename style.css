@@ -109,15 +109,15 @@
 .catalog-page .tabs button .platform-cutout{fill:#151619;stroke:none}
 @media(max-width:700px){.catalog-page .tabs button .platform-mark{width:23px;height:23px}}
 
-/* Windows-only collection layout; other platform panels retain their existing layout. */
+/* Shared desktop collection layout for Windows and macOS. */
 .catalog-page .windows-manager,.catalog-page .windows-source-link{display:none}
-.catalog-page .panel[data-active-platform="windows"]{
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]){
  grid-template-columns:148px minmax(0,1fr);
  grid-template-areas:"manager manager" "qr info" "qr note";
  gap:8px 14px;align-items:start;padding:14px 0 0
 }
-.catalog-page .panel[data-active-platform="windows"] .panel-heading,.catalog-page .panel[data-active-platform="windows"] .source-label{display:none}
-.catalog-page .panel[data-active-platform="windows"] .windows-manager{
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .panel-heading,.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .source-label{display:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .windows-manager{
  grid-area:manager;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 15px;margin-bottom:6px;border-radius:20px;
  color:var(--fg);background:linear-gradient(155deg,#d9e3fa17,#ffffff06 48%,#a7b6d413);border:1px solid #dce5ff3a;
  box-shadow:inset 0 1px 0 #ffffff32,inset 0 -1px 0 #dce5ff18,0 6px 20px #0004
@@ -127,68 +127,68 @@
 .catalog-page .windows-manager-text strong{font-weight:700;color:#f0f0f3}
 .catalog-page .windows-manager .windows-external{width:18px;height:18px;opacity:.5;transition:opacity .25s,transform .28s}
 .catalog-page .windows-manager:hover .windows-external,.catalog-page .windows-manager:focus-visible .windows-external{opacity:1;transform:translate(1px,-1px)}
-.catalog-page .panel[data-active-platform="windows"] .info{grid-area:info;align-self:start;min-width:0}
-.catalog-page .panel[data-active-platform="windows"] .qr{grid-area:qr;align-self:stretch;justify-self:stretch;display:flex;justify-content:center;align-items:center;border-radius:20px}
-.catalog-page .panel[data-active-platform="windows"] .qr-frame{padding:7px;border-radius:20px}
-.catalog-page .panel[data-active-platform="windows"] .qr img{width:134px;height:134px}
-.catalog-page .panel[data-active-platform="windows"] .source-row{
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .info{grid-area:info;align-self:start;min-width:0}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .qr{grid-area:qr;align-self:stretch;justify-self:stretch;display:flex;justify-content:center;align-items:center;border-radius:20px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .qr-frame{padding:7px;border-radius:20px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .qr img{width:134px;height:134px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .source-row{
  position:relative;min-height:48px;gap:10px;padding:5px 13px 5px 5px;border-radius:17px;
  border:1px solid #dce5ff30;background:linear-gradient(155deg,#ffffff09,#05060955);box-shadow:inset 0 1px 0 #ffffff12;
  transition:border-color .25s,box-shadow .25s
 }
-.catalog-page .panel[data-active-platform="windows"] .source-row:focus-within,.catalog-page .panel[data-active-platform="windows"] .source-row:hover{border-color:#dce5ff59}
-.catalog-page .panel[data-active-platform="windows"] .source-row input{position:absolute;width:1px;height:1px;opacity:0;left:8px;top:8px;padding:0;pointer-events:none}
-.catalog-page .panel[data-active-platform="windows"] .windows-source-link{display:block;min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;letter-spacing:-.025em;line-height:1.4;color:#c3c6d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
-.catalog-page .panel[data-active-platform="windows"] .windows-source-link:hover,.catalog-page .panel[data-active-platform="windows"] .windows-source-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.catalog-page .panel[data-active-platform="windows"] .copy{width:36px;height:36px;background:transparent;border-color:transparent;box-shadow:none;overflow:visible}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none}
-.catalog-page .panel[data-active-platform="windows"] .copy .flow-star-shine{width:36px;height:36px;inset:0;transform:none!important;background:radial-gradient(ellipse at center,#d4ba9133,transparent 72%)}
-.catalog-page .panel[data-active-platform="windows"] .copy .flow-star-sweep{display:none}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .flow-star-shine{opacity:1}
-.catalog-page .panel[data-active-platform="windows"] .actions{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:7px;margin-top:8px}
-.catalog-page .panel[data-active-platform="windows"] .actions>*{min-width:0;min-height:46px;padding:9px 10px;font-size:12px;gap:6px;border-radius:15px}
-.catalog-page .panel[data-active-platform="windows"] .actions svg{width:17px;height:17px}
-.catalog-page .panel[data-active-platform="windows"] .note{grid-area:note;align-self:start;text-align:left;display:flex;align-items:flex-start;gap:7px;margin:0;padding:1px 4px 0;font-size:11.5px;line-height:1.45;color:#a6a7af}
-.catalog-page .panel[data-active-platform="windows"] .note::before{content:"i";display:grid;place-items:center;flex:none;width:13px;height:13px;border:1px solid currentColor;border-radius:50%;font:600 10px/1 ui-sans-serif,system-ui;margin-top:1px;opacity:.7}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .source-row:focus-within,.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .source-row:hover{border-color:#dce5ff59}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .source-row input{position:absolute;width:1px;height:1px;opacity:0;left:8px;top:8px;padding:0;pointer-events:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .windows-source-link{display:block;min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;letter-spacing:-.025em;line-height:1.4;color:#c3c6d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .windows-source-link:hover,.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .windows-source-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy{width:36px;height:36px;background:transparent;border-color:transparent;box-shadow:none;overflow:visible}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy:is(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy .flow-star-shine{width:36px;height:36px;inset:0;transform:none!important;background:radial-gradient(ellipse at center,#d4ba9133,transparent 72%)}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy .flow-star-sweep{display:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy:is(:hover,:focus-visible) .flow-star-shine{opacity:1}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:7px;margin-top:8px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions>*{min-width:0;min-height:46px;padding:9px 10px;font-size:12px;gap:6px;border-radius:15px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions svg{width:17px;height:17px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .note{grid-area:note;align-self:start;text-align:left;display:flex;align-items:flex-start;gap:7px;margin:0;padding:1px 4px 0;font-size:11.5px;line-height:1.45;color:#a6a7af}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .note::before{content:"i";display:grid;place-items:center;flex:none;width:13px;height:13px;border:1px solid currentColor;border-radius:50%;font:600 10px/1 ui-sans-serif,system-ui;margin-top:1px;opacity:.7}
 @media(max-width:700px){
- .catalog-page .panel[data-active-platform="windows"]{grid-template-columns:112px minmax(0,1fr);gap:8px 11px;padding:11px 0 0}
- .catalog-page .panel[data-active-platform="windows"] .qr img{width:98px;height:98px}
- .catalog-page .panel[data-active-platform="windows"] .windows-manager{min-height:54px;padding:8px 11px;border-radius:17px;gap:9px}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]){grid-template-columns:112px minmax(0,1fr);gap:8px 11px;padding:11px 0 0}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .qr img{width:98px;height:98px}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .windows-manager{min-height:54px;padding:8px 11px;border-radius:17px;gap:9px}
  .catalog-page .windows-manager>img{width:30px;height:30px}
  .catalog-page .windows-manager-text{font-size:13px}
- .catalog-page .panel[data-active-platform="windows"] .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .catalog-page .panel[data-active-platform="windows"] .actions .primary{grid-column:1/-1}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions .primary{grid-column:1/-1}
 }
 @media(max-width:450px){
- .catalog-page .panel[data-active-platform="windows"]{grid-template-columns:1fr;grid-template-areas:"manager" "qr" "info" "note";gap:10px}
- .catalog-page .panel[data-active-platform="windows"] .qr img{width:124px;height:124px}
- .catalog-page .panel[data-active-platform="windows"] .note{font-size:11px}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]){grid-template-columns:1fr;grid-template-areas:"manager" "qr" "info" "note";gap:10px}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .qr img{width:124px;height:124px}
+ .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .note{font-size:11px}
 }
 
 
 /* Custom layered Windows action artwork. The colored layers remain visible on hover,
    particles are one-shot and transitions reverse on pointer exit. */
-.catalog-page .panel[data-active-platform="windows"] .windows-manager{justify-content:center;align-items:center;text-align:center;gap:12px}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .windows-manager{justify-content:center;align-items:center;text-align:center;gap:12px}
 .catalog-page .windows-manager-text{flex:0 1 auto;display:block;line-height:1.35}
 .catalog-page .windows-manager-mark{width:40px;height:40px;flex:none;display:block;overflow:visible}
-.catalog-page .panel[data-active-platform="windows"] .actions .custom-art{width:27px;height:27px;overflow:visible;flex:none;stroke:none;fill:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions .custom-art{width:27px;height:27px;overflow:visible;flex:none;stroke:none;fill:none}
 .catalog-page .copy .art-copy{display:none}
-.catalog-page .panel[data-active-platform="windows"] .copy>svg:not(.art-copy){display:none}
-.catalog-page .panel[data-active-platform="windows"] .copy .art-copy{display:block;width:25px;height:25px;overflow:visible;stroke:none;fill:none}
-.catalog-page .panel[data-active-platform="windows"] .custom-art{--art-ease:cubic-bezier(.2,.8,.2,1);color:#c6cbd6;stroke-linecap:round;stroke-linejoin:round}
-.catalog-page .panel[data-active-platform="windows"] .art-subscribe{color:#39434a;--accent:#668c72;--glow:#91b69d40}
-.catalog-page .panel[data-active-platform="windows"] .art-preview{--accent:#a9c1d5;--glow:#8faac340}
-.catalog-page .panel[data-active-platform="windows"] .art-json{--accent:#c5ab98;--glow:#b49a8940}
-.catalog-page .panel[data-active-platform="windows"] .art-copy{--accent:#d4ba91;--glow:#b49a7640}
-.catalog-page .panel[data-active-platform="windows"] .art-manager{--accent:#cbb6ff;--glow:#a986fa70}
-.catalog-page .panel[data-active-platform="windows"] .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
-.catalog-page .panel[data-active-platform="windows"] .custom-art .art-detail{fill:none;stroke:currentColor;stroke-width:1.25;transition:stroke .42s}
-.catalog-page .panel[data-active-platform="windows"] .custom-art .art-lit{opacity:0;stroke:none;transition:opacity .42s ease,filter .42s ease}
-.catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-lit{opacity:1;filter:drop-shadow(0 0 2px var(--glow))}
-.catalog-page .panel[data-active-platform="windows"] .custom-art .art-trace{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .48s var(--art-ease),opacity .42s}
-.catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-trace{stroke-dashoffset:0;opacity:1;transition-delay:.16s,0s}
-.catalog-page .panel[data-active-platform="windows"] .custom-art .art-particle{opacity:0;stroke:none;transform-box:view-box;transform-origin:center}
-.catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-particle{animation:catalog-art-spark .72s var(--art-ease) var(--delay,0s) both}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy>svg:not(.art-copy){display:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy .art-copy{display:block;width:25px;height:25px;overflow:visible;stroke:none;fill:none}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art{--art-ease:cubic-bezier(.2,.8,.2,1);color:#c6cbd6;stroke-linecap:round;stroke-linejoin:round}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .art-subscribe{color:#39434a;--accent:#668c72;--glow:#91b69d40}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .art-preview{--accent:#a9c1d5;--glow:#8faac340}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .art-json{--accent:#c5ab98;--glow:#b49a8940}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .art-copy{--accent:#d4ba91;--glow:#b49a7640}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .art-manager{--accent:#cbb6ff;--glow:#a986fa70}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art .art-detail{fill:none;stroke:currentColor;stroke-width:1.25;transition:stroke .42s}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art .art-lit{opacity:0;stroke:none;transition:opacity .42s ease,filter .42s ease}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) :is(a,button):is(:hover,:focus-visible) .custom-art .art-lit{opacity:1;filter:drop-shadow(0 0 2px var(--glow))}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art .art-trace{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .48s var(--art-ease),opacity .42s}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) :is(a,button):is(:hover,:focus-visible) .custom-art .art-trace{stroke-dashoffset:0;opacity:1;transition-delay:.16s,0s}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art .art-particle{opacity:0;stroke:none;transform-box:view-box;transform-origin:center}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) :is(a,button):is(:hover,:focus-visible) .custom-art .art-particle{animation:catalog-art-spark .72s var(--art-ease) var(--delay,0s) both}
 @keyframes catalog-art-spark{0%{opacity:0;transform:translate(0,0) scale(.65)}24%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.12)}}
 
 /* Updainium: an idle download dock dissolves into independently materializing boxes. */
@@ -252,12 +252,12 @@
 @keyframes json-scan-reveal{0%{opacity:0;transform:translateY(-1px)}25%{opacity:.65}100%{opacity:0;transform:translateY(13px)}}
 /* Copy: independent stacked sheets align and warm ink appears. */
 .catalog-page .art-copy :is(.copy-back,.copy-front){transform-box:view-box;transform-origin:16px 16px;transition:transform .46s var(--art-ease)}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front{transform:translate(1px,1px)}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#594b3b}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .art-trace{stroke:#62513e}
-@media(max-width:700px){.catalog-page .windows-manager-mark{width:34px;height:34px}.catalog-page .panel[data-active-platform="windows"] .actions .custom-art{width:24px;height:24px}}
-@media(prefers-reduced-motion:reduce){.catalog-page .panel[data-active-platform="windows"] .custom-art *{animation:none!important;transition:none!important}.catalog-page .panel[data-active-platform="windows"] .custom-art .art-particle{display:none}}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy:is(:hover,:focus-visible) .copy-front{transform:translate(1px,1px)}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#594b3b}
+.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .copy:is(:hover,:focus-visible) .art-trace{stroke:#62513e}
+@media(max-width:700px){.catalog-page .windows-manager-mark{width:34px;height:34px}.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .actions .custom-art{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art *{animation:none!important;transition:none!important}.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"]) .custom-art .art-particle{display:none}}
 
 /* QR lightbox: native modal, full viewport hit target, scan-friendly original SVG. */
 .catalog-page button.qr{padding:0;border:0;background:transparent;appearance:none;color:inherit;cursor:zoom-in}
