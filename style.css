@@ -108,3 +108,55 @@
 .catalog-page .tabs button .platform-device{fill:none;stroke:currentColor;stroke-width:1.55}
 .catalog-page .tabs button .platform-cutout{fill:#151619;stroke:none}
 @media(max-width:700px){.catalog-page .tabs button .platform-mark{width:23px;height:23px}}
+
+/* Windows-only collection layout; other platform panels retain their existing layout. */
+.catalog-page .windows-manager,.catalog-page .windows-source-link{display:none}
+.catalog-page .panel[data-active-platform="windows"]{
+ grid-template-columns:148px minmax(0,1fr);
+ grid-template-areas:"manager manager" "qr info" "qr note";
+ gap:8px 14px;align-items:start;padding:14px 0 0
+}
+.catalog-page .panel[data-active-platform="windows"] .panel-heading,.catalog-page .panel[data-active-platform="windows"] .source-label{display:none}
+.catalog-page .panel[data-active-platform="windows"] .windows-manager{
+ grid-area:manager;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 15px;margin-bottom:6px;border-radius:20px;
+ color:var(--fg);background:linear-gradient(155deg,#d9e3fa17,#ffffff06 48%,#a7b6d413);border:1px solid #dce5ff3a;
+ box-shadow:inset 0 1px 0 #ffffff32,inset 0 -1px 0 #dce5ff18,0 6px 20px #0004
+}
+.catalog-page .windows-manager>img{width:36px;height:36px;flex:none;position:relative;z-index:1}
+.catalog-page .windows-manager-text{flex:1;min-width:0;font-size:15px;line-height:1.35;letter-spacing:-.015em;font-weight:450}
+.catalog-page .windows-manager-text strong{font-weight:700;color:#f0f0f3}
+.catalog-page .windows-manager .windows-external{width:18px;height:18px;opacity:.5;transition:opacity .25s,transform .28s}
+.catalog-page .windows-manager:hover .windows-external,.catalog-page .windows-manager:focus-visible .windows-external{opacity:1;transform:translate(1px,-1px)}
+.catalog-page .panel[data-active-platform="windows"] .info{grid-area:info;align-self:start;min-width:0}
+.catalog-page .panel[data-active-platform="windows"] .qr{grid-area:qr;align-self:stretch;justify-self:stretch;display:flex;justify-content:center;align-items:center;border-radius:20px}
+.catalog-page .panel[data-active-platform="windows"] .qr-frame{padding:7px;border-radius:20px}
+.catalog-page .panel[data-active-platform="windows"] .qr img{width:134px;height:134px}
+.catalog-page .panel[data-active-platform="windows"] .source-row{
+ position:relative;min-height:48px;gap:10px;padding:5px 13px 5px 5px;border-radius:17px;
+ border:1px solid #dce5ff30;background:linear-gradient(155deg,#ffffff09,#05060955);box-shadow:inset 0 1px 0 #ffffff12;
+ transition:border-color .25s,box-shadow .25s
+}
+.catalog-page .panel[data-active-platform="windows"] .source-row:focus-within,.catalog-page .panel[data-active-platform="windows"] .source-row:hover{border-color:#dce5ff59}
+.catalog-page .panel[data-active-platform="windows"] .source-row input{position:absolute;width:1px;height:1px;opacity:0;left:8px;top:8px;padding:0;pointer-events:none}
+.catalog-page .panel[data-active-platform="windows"] .windows-source-link{display:block;min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;letter-spacing:-.025em;line-height:1.4;color:#c3c6d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+.catalog-page .panel[data-active-platform="windows"] .windows-source-link:hover,.catalog-page .panel[data-active-platform="windows"] .windows-source-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.catalog-page .panel[data-active-platform="windows"] .copy{width:36px;height:36px}
+.catalog-page .panel[data-active-platform="windows"] .actions{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:7px;margin-top:8px}
+.catalog-page .panel[data-active-platform="windows"] .actions>*{min-width:0;min-height:46px;padding:9px 10px;font-size:12px;gap:6px;border-radius:15px}
+.catalog-page .panel[data-active-platform="windows"] .actions svg{width:17px;height:17px}
+.catalog-page .panel[data-active-platform="windows"] .note{grid-area:note;align-self:start;text-align:left;display:flex;align-items:flex-start;gap:7px;margin:0;padding:1px 4px 0;font-size:11.5px;line-height:1.45;color:#a6a7af}
+.catalog-page .panel[data-active-platform="windows"] .note::before{content:"i";display:grid;place-items:center;flex:none;width:13px;height:13px;border:1px solid currentColor;border-radius:50%;font:600 10px/1 ui-sans-serif,system-ui;margin-top:1px;opacity:.7}
+@media(max-width:700px){
+ .catalog-page .panel[data-active-platform="windows"]{grid-template-columns:112px minmax(0,1fr);gap:8px 11px;padding:11px 0 0}
+ .catalog-page .panel[data-active-platform="windows"] .qr img{width:98px;height:98px}
+ .catalog-page .panel[data-active-platform="windows"] .windows-manager{min-height:54px;padding:8px 11px;border-radius:17px;gap:9px}
+ .catalog-page .windows-manager>img{width:30px;height:30px}
+ .catalog-page .windows-manager-text{font-size:13px}
+ .catalog-page .panel[data-active-platform="windows"] .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-page .panel[data-active-platform="windows"] .actions .primary{grid-column:1/-1}
+}
+@media(max-width:450px){
+ .catalog-page .panel[data-active-platform="windows"]{grid-template-columns:1fr;grid-template-areas:"manager" "qr" "info" "note";gap:10px}
+ .catalog-page .panel[data-active-platform="windows"] .qr img{width:124px;height:124px}
+ .catalog-page .panel[data-active-platform="windows"] .note{font-size:11px}
+}

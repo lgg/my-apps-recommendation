@@ -27,7 +27,8 @@ async function load(file){if(!cache.has(file)){const pending=fetch("sources/"+fi
 async function select(platform,writeHash=false){const n=++revision,c=configs[platform],url=root+"sources/"+c.file+".json";
  if(writeHash&&location.hash!=="#"+platform)history.replaceState(null,"","#"+platform);
  tabs.forEach(b=>{const selected=b.dataset.platform===platform;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
- $("panel").setAttribute("aria-labelledby","tab-"+platform);$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);$("qr-link").href=url;$("description").textContent=c.description;$("source").value=url;$("note").textContent=c.note;$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
+ $("panel").setAttribute("aria-labelledby","tab-"+platform);$("panel").dataset.activePlatform=platform;$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);$("qr-link").href=url;$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=platform==="windows"?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;$("note").textContent=platform==="windows"?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":c.note;$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
+ if(platform==="windows"){const preview=$("actions").querySelector('a[href^="updainium://action/catalog?"]');if(preview)preview.title="Preview the catalog in Updainium";}
  try{const data=await load(c.file);if(n!==revision)return;const count=c.file==="updainium"?data.apps.filter(a=>Array.isArray(a.variants)&&a.variants.some(v=>(v.platform===platform||v.platform==="any")&&v.provider!=="metadata")).length:data.apps.length;
  $("count").textContent=count?count+" "+(count===1?"app":"apps")+" in this collection":"No apps in this collection yet";if(platform==="android")actionsFor(platform,url,data);
  }catch(e){if(n!==revision)return;$("count").textContent="Collection unavailable · try reloading";if(platform==="android")actionsFor(platform,url,null);}
@@ -60,7 +61,7 @@ function flowGlassAction(a){
  a.addEventListener("pointerleave",reset);a.addEventListener("pointercancel",reset);
  return a;
 }
-for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy"))flowGlassAction(el);
+for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager"))flowGlassAction(el);
 const portrait=document.querySelector(".portrait"),portraitLight=portrait.querySelector(".portrait-reflection");
 let portraitFrame=0,portraitBounds=null,portraitPoint=null;
 function resetPortrait(){if(portraitFrame)cancelAnimationFrame(portraitFrame);portraitFrame=0;portraitBounds=null;portraitPoint=null;portrait.classList.remove("is-lit");portrait.style.setProperty("--tilt-x","0deg");portrait.style.setProperty("--tilt-y","0deg");}
