@@ -246,7 +246,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 .collection-dialog[data-platform="ios"] .collection-close:is(:hover,:focus-visible) .ios-close-cross{transform:scale(1.08);filter:drop-shadow(0 0 3px #b8cce767)}
 .collection-dialog[data-platform="ios"] .collection-close:is(:hover,:focus-visible) .ios-close-orbit{opacity:.8;transform:scale(1)}
 .collection-dialog[data-platform="ios"] .collection-close:is(:hover,:focus-visible) .ios-close-flare{opacity:.8;transform:scale(1);transition-delay:.13s}
-.collection-dialog[data-platform="ios"] .collection-close:active .ios-close-cross,.collection-dialog[data-platform="ios"].ios-closing .ios-close-cross{transform:scale(.24);opacity:0;transition:transform .19s cubic-bezier(.4,0,.8,1),opacity .15s ease}
+.collection-dialog[data-platform="ios"] .collection-close:active .ios-close-cross{transform:scale(.83);opacity:1;transition:transform .09s ease-out}
 .collection-dialog[data-platform="ios"].ios-closing .ios-close-orbit{opacity:0;transform:scale(1.3);transition-duration:.19s}
 .catalog-page .collection-dialog[data-platform="ios"].ios-closing{animation:ios-modal-out .235s ease-in both}
 @keyframes ios-modal-out{to{opacity:0;transform:translateY(4px) scale(.985)}}
@@ -293,8 +293,8 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 .ios-close-fragments>*{opacity:0;transform-origin:center;transform-box:fill-box}
 .collection-dialog[data-platform="ios"] .collection-close:is(:hover,:focus-visible) .ios-close-arm{transition:stroke-width .24s}
 .collection-dialog[data-platform="ios"] .collection-close:is(:hover,:focus-visible) .ios-close-arm[stroke^="url"]{stroke-width:3}
-.collection-dialog[data-platform="ios"].ios-closing .ios-close-fragments>*{animation:ios-dismiss-fragment .23s cubic-bezier(.1,.65,.25,1) both}
-@keyframes ios-dismiss-fragment{0%,20%{opacity:0;transform:scale(.4)}36%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35)}}
+.collection-dialog[data-platform="ios"].ios-closing .ios-close-fragments>*{animation:ios-dismiss-fragment .29s cubic-bezier(.1,.65,.25,1) calc(35ms + var(--lag,0ms)) both}
+@keyframes ios-dismiss-fragment{0%{opacity:0;translate:0 0;scale:.8}10%{opacity:1;translate:0 0;scale:1}52%{opacity:1;scale:.85}100%{opacity:0;translate:var(--dx) var(--dy);scale:.25}}
 .collection-dialog[data-platform="ios"].ios-closing .ios-close-flare{opacity:0;transform:scale(1.3)}
 /* Individually drawn miniature objects, animated by the existing accordion control. */
 .collection-dialog[data-platform="ios"] .collection-category-icon{width:37px;height:37px}
@@ -358,8 +358,8 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   animation:ios-glass-chip-out .23s ease-out both;
 }
 @keyframes ios-glass-chip-out{0%{opacity:.65;transform:translate(var(--dx),var(--dy)) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx)*2.1),calc(var(--dy)*2.1)) scale(.5)}}
-.catalog-page .collection-dialog[data-platform="ios"].ios-closing{animation:ios-modal-out .235s cubic-bezier(.35,0,.8,1) both}
-@keyframes ios-modal-out{0%,24%{opacity:1;transform:none}100%{opacity:0;transform:translateY(4px) scale(.985)}}
+.catalog-page .collection-dialog[data-platform="ios"].ios-closing{animation:ios-modal-out .34s cubic-bezier(.35,0,.8,1) both}
+@keyframes ios-modal-out{0%,42%{opacity:1;transform:none}100%{opacity:0;transform:translateY(4px) scale(.985)}}
 @media(max-width:620px){
   .collection-dialog[data-platform="ios"] .collection-close .ios-glass-fracture{transform:scale(.78);transform-origin:300px 88px}
 }
@@ -367,55 +367,75 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   .collection-dialog[data-platform="ios"] .collection-close .ios-glass-fracture{display:none}
 }
 
-/* Pressure originates at the X: two short glass impacts, then a quiet hold.
-   The original crack paths, dismissal fragments and backdrop stay unchanged. */
+
+/* The X behaves as a loaded glass impactor: a readable wind-up, two strikes,
+   a reverse pull on exit, and a distinct particle phase before the window fades. */
 .ios-close-art .ios-close-pressure{opacity:0;transform-origin:18px 18px;transform-box:view-box;pointer-events:none}
+.ios-close-art .ios-close-pressure circle{stroke-width:1.25}
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-cross{
-  animation:ios-cross-strike 2.15s cubic-bezier(.2,.7,.25,1) infinite;
+  animation:ios-cross-strike 2.4s cubic-bezier(.23,.68,.25,1) infinite;
 }
 @keyframes ios-cross-strike{
   0%{transform:scale(1);filter:drop-shadow(0 0 2px #b8cce740)}
-  3%{transform:scale(1.23);filter:drop-shadow(0 0 4px #dceaff90)}
-  7%{transform:scale(.79);filter:drop-shadow(0 0 6px #dceaffb0)}
-  12%{transform:scale(1.13);filter:drop-shadow(0 0 4px #b8cce780)}
-  18%{transform:scale(.97)}
-  23%{transform:scale(1.08)}
-  29%{transform:scale(.92)}
-  36%,100%{transform:scale(1.06);filter:drop-shadow(0 0 3px #b8cce767)}
+  5%{transform:translateY(-2px) scale(1.48);filter:drop-shadow(0 0 5px #dceaff90)}
+  10%{transform:translateY(1px) scale(.68);filter:drop-shadow(0 0 7px #dceaffd0)}
+  15%{transform:scale(1.24)}
+  20%{transform:scale(1.04)}
+  25%{transform:translateY(-1.5px) scale(1.38);filter:drop-shadow(0 0 5px #dceaff90)}
+  30%{transform:translateY(1px) scale(.72);filter:drop-shadow(0 0 7px #dceaffb0)}
+  35%{transform:scale(1.19)}
+  42%,100%{transform:scale(1.06);filter:drop-shadow(0 0 3px #b8cce767)}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-pressure{
-  animation:ios-pressure-out 2.15s cubic-bezier(.12,.7,.25,1) infinite;
+  animation:ios-pressure-out 2.4s cubic-bezier(.12,.7,.25,1) infinite;
 }
 @keyframes ios-pressure-out{
-  0%,4%{opacity:0;transform:scale(.45)}
-  8%{opacity:.83;transform:scale(.78)}
-  23%{opacity:0;transform:scale(1.75)}
-  26%{opacity:0;transform:scale(.55)}
-  30%{opacity:.45;transform:scale(.9)}
-  45%,100%{opacity:0;transform:scale(1.65)}
+  0%,8%{opacity:0;transform:scale(.5)}
+  11%{opacity:.95;transform:scale(.85)}
+  24%{opacity:0;transform:scale(2.15)}
+  26%,28%{opacity:0;transform:scale(.5)}
+  31%{opacity:.84;transform:scale(.85)}
+  46%,100%{opacity:0;transform:scale(2.05)}
+}
+@media(hover:hover){
+  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-main{transition-delay:calc(.12s + var(--lag,0s));transition-duration:.42s}
+  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-branch{transition-delay:calc(.36s + var(--lag,0s));transition-duration:.36s}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-cross{
-  animation:ios-cross-heal .62s cubic-bezier(.2,.7,.25,1) both;
+  animation:ios-cross-heal .85s cubic-bezier(.2,.7,.25,1) both;
 }
 @keyframes ios-cross-heal{
   0%{transform:var(--heal-from,scale(1.06));filter:drop-shadow(0 0 3px #b8cce767)}
-  24%{transform:scale(1.17);filter:drop-shadow(0 0 5px #dceaff88)}
-  67%{transform:scale(.83);filter:drop-shadow(0 0 6px #dceaff99)}
-  85%{transform:scale(1.06)}
+  22%{transform:scale(1.43);filter:drop-shadow(0 0 7px #dceaffa0)}
+  54%{transform:scale(.63);filter:drop-shadow(0 0 8px #dceaffc0)}
+  76%{transform:scale(1.20)}
+  88%{transform:scale(.94)}
   100%{transform:scale(1);filter:none}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-pressure{
-  animation:ios-pressure-in .58s cubic-bezier(.4,0,.2,1) both;
+  animation:ios-pressure-in .78s cubic-bezier(.4,0,.2,1) both;
 }
 @keyframes ios-pressure-in{
-  0%{opacity:0;transform:scale(1.75)}
-  28%{opacity:.5;transform:scale(1.45)}
-  68%{opacity:.75;transform:scale(.65)}
-  100%{opacity:0;transform:scale(.2)}
+  0%{opacity:0;transform:scale(2.2)}
+  16%{opacity:.75;transform:scale(1.95)}
+  57%{opacity:1;transform:scale(.62)}
+  76%,100%{opacity:0;transform:scale(.12)}
 }
 .collection-dialog[data-platform="ios"] .collection-close.ios-close-healing:not(:hover) .glass-hover-chips>*{
-  transition:transform .47s cubic-bezier(.5,0,.2,1),opacity .45s;
+  transition:transform .57s cubic-bezier(.5,0,.2,1),opacity .62s;
 }
+.collection-dialog[data-platform="ios"].ios-closing .ios-close-cross{
+  animation:ios-cross-disintegrate .10s ease-out both;transition:none;
+}
+@keyframes ios-cross-disintegrate{
+  0%{opacity:1;transform:var(--burst-from,scale(1))}
+  34%{opacity:1;transform:scale(.82);filter:drop-shadow(0 0 5px #e1edff)}
+  65%{opacity:.45;transform:scale(1.03)}
+  100%{opacity:0;transform:scale(1.03)}
+}
+.collection-dialog[data-platform="ios"].ios-closing .ios-close-fragments{filter:drop-shadow(0 0 1.2px #d8eaff90)}
+.collection-dialog[data-platform="ios"].ios-closing .ios-close-pressure{animation:ios-pressure-burst .25s ease-out both}
+@keyframes ios-pressure-burst{0%{opacity:0;transform:scale(.55)}20%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(2.3)}}
 @media(prefers-reduced-motion:reduce){
   .collection-dialog[data-platform="ios"] .collection-close :is(.ios-close-cross,.ios-close-pressure){animation:none!important}
   .collection-dialog[data-platform="ios"] .ios-close-pressure{display:none}
