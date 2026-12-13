@@ -21,7 +21,7 @@
 ---
 
 <div>
-  <p align="left"><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/windows-wide-header.svg" width="100%" alt="Windows"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" align="right" width="46%" alt="QR code for Windows source"></a><a href="https://github.com/lgg/Updainium"><img src="assets/readme/windows-use-updainium.svg" width="46%" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/windows-add-updainium.svg" width="46%" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/windows-open-json.svg" width="46%" alt="Open JSON"></a><br clear="all"></p>
+  <p align="left"><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/windows-wide-header.svg" width="100%" alt="Windows"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/windows-qr-slate.svg" align="right" width="48%" alt="QR code for Windows source"></a><a href="https://github.com/lgg/Updainium"><img src="assets/readme/windows-use-updainium.svg" width="47%" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/windows-add-updainium.svg" width="47%" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/windows-open-json.svg" width="47%" alt="Open JSON"></a><br clear="all"></p>
 </div>
 
 ```text
