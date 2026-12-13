@@ -459,3 +459,54 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   .collection-dialog[data-platform="ios"] .collection-close :is(.ios-close-cross,.ios-close-pressure){animation:none!important}
   .collection-dialog[data-platform="ios"] .ios-close-pressure{display:none}
 }
+
+/* iOS collection app tiles: local artwork, optical depth and readable metadata. */
+.collection-dialog[data-platform="ios"] .ios-accordion-inner{padding:1px 9px 8px}
+.collection-dialog[data-platform="ios"] .ios-app-card{
+  margin:5px 0 0;padding:9px 10px;min-height:69px;border:1px solid #dce5ff19;border-radius:13px;
+  background:linear-gradient(145deg,#dae5ff09,#ffffff02 55%,#a7b6d407);
+  box-shadow:inset 0 1px 0 #ffffff0c,0 3px 9px #0002;opacity:1;
+  transition:border-color .22s,background .22s,box-shadow .22s;
+}
+.collection-dialog[data-platform="ios"] .ios-app-card[hidden]{display:none}
+.collection-dialog[data-platform="ios"] .ios-app-card:is(:hover,:focus-within){
+  border-color:#dce5ff40;background:linear-gradient(145deg,#dae5ff13,#ffffff05 55%,#a7b6d40b);
+  box-shadow:inset 0 1px 0 #ffffff1b,0 4px 12px #0003;
+}
+.collection-dialog[data-platform="ios"] .ios-app-card .collection-app-label{gap:12px;align-items:center}
+.collection-dialog[data-platform="ios"] .ios-app-tile{
+  width:45px;height:45px;border-radius:14px;color:var(--app-accent);
+  border:1px solid color-mix(in srgb,var(--app-accent) 46%,#343946);
+  background:radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--app-accent) 29%,transparent),transparent 72%),
+    linear-gradient(150deg,#30333e,#181b23 60%,#242933);
+  box-shadow:inset 0 1px 0 #ffffff35,inset 0 -1px 0 #0008,0 4px 9px #0005;
+  isolation:isolate;transition:box-shadow .3s,border-color .3s;
+}
+.collection-dialog[data-platform="ios"] .ios-app-tile::after{
+  content:"";position:absolute;inset:2px;border-radius:11px;pointer-events:none;border:1px solid #ffffff0b;
+  background:linear-gradient(145deg,#ffffff0a,transparent 45%);
+}
+.ios-app-glyph{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #0008)}
+.ios-app-glyph-main{transform-origin:center;transform-box:fill-box;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.ios-app-glint{opacity:.18;stroke-width:.7;transition:opacity .3s}
+.ios-app-card:is(:hover,:focus-within) .ios-app-glyph-main{transform:translateY(-1px) scale(1.055)}
+.ios-app-card:is(:hover,:focus-within) .ios-app-glint{opacity:.75}
+.collection-dialog[data-platform="ios"] .ios-app-card .collection-app-text{gap:4px;line-height:1.3}
+.collection-dialog[data-platform="ios"] .ios-app-name{color:#e0e2e8;font-size:13px;font-weight:650;line-height:1.3}
+.collection-dialog[data-platform="ios"] a.ios-app-name{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;text-decoration:none}
+.collection-dialog[data-platform="ios"] a.ios-app-name:is(:hover,:focus-visible){color:#fff;text-decoration:underline}
+.ios-app-external{width:13px;height:13px;flex:none;fill:none;stroke:#aab8cf;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.collection-dialog[data-platform="ios"] .ios-app-description{color:#c0c4cf;font-size:12px;line-height:1.35}
+.collection-dialog[data-platform="ios"] .ios-app-status{color:#989eaf;font-size:10px;line-height:1.35;font-variant-numeric:tabular-nums}
+.collection-dialog[data-platform="ios"] .collection-unavailable .ios-app-status{color:#a7afc1}
+@media(max-width:620px){
+  .collection-dialog[data-platform="ios"] .ios-accordion-inner{padding:1px 7px 7px}
+  .collection-dialog[data-platform="ios"] .ios-app-card{padding:8px;min-height:66px}
+  .collection-dialog[data-platform="ios"] .ios-app-card .collection-app-label{gap:9px}
+  .collection-dialog[data-platform="ios"] .ios-app-tile{width:40px;height:40px;border-radius:12px}
+  .ios-app-glyph{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-dialog[data-platform="ios"] .ios-app-card,.ios-app-tile,.ios-app-glyph-main,.ios-app-glint{transition:none!important}
+  .ios-app-card:is(:hover,:focus-within) .ios-app-glyph-main{transform:none}
+}
