@@ -285,12 +285,20 @@ const flowLensReduced=matchMedia("(prefers-reduced-transparency: reduce)");
 function catalogLensDistance(x,y,lens){
  const ax=x-lens.x-lens.w/2,ay=y-lens.y-lens.h/2;
  const qx=Math.abs(ax)-(lens.w/2-lens.radius),qy=Math.abs(ay)-(lens.h/2-lens.radius);
- const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
+ const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.sqrt(ox*ox+oy*oy);
  const distance=lens.radius-length-Math.min(Math.max(qx,qy),0);
  let nx=0,ny=0;
  if(length>0){nx=ox/length*Math.sign(ax);ny=oy/length*Math.sign(ay);}
  else if(qx>=qy)nx=Math.sign(ax);else ny=Math.sign(ay);
  return {distance,nx,ny,ax,ay};
+}
+function catalogLensContains(x,y,lens,margin=.15){
+ const qx=Math.abs(x-lens.x-lens.w/2)-(lens.w/2-lens.radius),qy=Math.abs(y-lens.y-lens.h/2)-(lens.h/2-lens.radius);
+ const max=Math.max(qx,qy),limit=lens.radius-margin;
+ if(max<=0)return max<=limit;
+ if(limit<0)return false;
+ const ox=Math.max(qx,0),oy=Math.max(qy,0);
+ return ox*ox+oy*oy<=limit*limit;
 }
 function catalogGlassPoint(x,y,surfaces){
  // Parent then child. No displacement outside the rounded shape, and no
@@ -302,15 +310,15 @@ function catalogGlassPoint(x,y,surfaces){
   const t=Math.min(1,distance/lens.bevel);
   // Bend into the glass instead of squeezing the entire displacement into
   // the narrow distance to its nearest edge. The perimeter remains continuous.
-  const edge=Math.sin(Math.PI*t)*lens.strength;
+  const edge=t===1?0:Math.sin(Math.PI*t)*lens.strength;
   const taper=Math.min(1,distance/(lens.bevel*.85));
   const magnify=lens.magnify*taper;
   const dx=-nx*edge+Math.max(-lens.strength*.8,Math.min(lens.strength*.8,ax*magnify));
   const dy=-ny*edge+Math.max(-lens.strength*.8,Math.min(lens.strength*.8,ay*magnify));
   let factor=1;
-  if(catalogLensDistance(x+dx,y+dy,lens).distance<.15){
+  if(!catalogLensContains(x+dx,y+dy,lens)){
    let lo=0,hi=1;
-   for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(catalogLensDistance(x+dx*mid,y+dy*mid,lens).distance>=.15)lo=mid;else hi=mid;}
+   for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(catalogLensContains(x+dx*mid,y+dy*mid,lens))lo=mid;else hi=mid;}
    factor=lo;
   }
   x+=dx*factor;y+=dy*factor;
@@ -355,10 +363,14 @@ const catalogOptics=(()=>{
  });
  function updatePlanes(){
   for(let depth=0;depth<planes.length;depth++){
-   const plane=planes[depth],clip=catalogGlassClip(surfaces.filter(s=>s.depth===depth));
-   plane.hidden=!clip;
-   if(clip)plane.style.clipPath='path("'+clip+'")';
-   else plane.style.removeProperty("clip-path");
+   const plane=planes[depth],group=surfaces.filter(s=>s.depth===depth);
+   plane.hidden=!group.length;
+   if(!group.length){plane.style.removeProperty("clip-path");continue;}
+   const left=Math.min(...group.map(s=>s.x)),top=Math.min(...group.map(s=>s.y)),right=Math.max(...group.map(s=>s.x+s.w)),bottom=Math.max(...group.map(s=>s.y+s.h));
+   // Restrict compositor backing stores to actual glass bounds, especially the small selected tab.
+   plane.style.left=left+"px";plane.style.top=top+"px";plane.style.width=(right-left)+"px";plane.style.height=(bottom-top)+"px";
+   const clip=catalogGlassClip(group.map(s=>({...s,x:s.x-left,y:s.y-top})));
+   plane.style.clipPath='path("'+clip+'")';
   }
  }
  const profiles=[
@@ -455,7 +467,7 @@ function meshConnections(nodes,radius,maxLinks=4){
 
 function meshRefractPoint(x,y,r){
  const ax=x-r.x-r.w/2,ay=y-r.y-r.h/2,qx=Math.abs(ax)-(r.w/2-r.radius),qy=Math.abs(ay)-(r.h/2-r.radius);
- const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
+ const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.sqrt(ox*ox+oy*oy);
  const distance=r.radius-length-Math.min(Math.max(qx,qy),0);
  let nx=0,ny=0;
  if(length>0){nx=ox/length*Math.sign(ax);ny=oy/length*Math.sign(ay);}
@@ -726,21 +738,37 @@ function initAmbientMesh(){
  }
  function rgba(c,a){return "rgba("+c+","+Math.min(1,Math.max(0,a))+")";}
  function nearGlass(a,b){return Math.max(a.x,b.x)>=lens.x-120&&Math.min(a.x,b.x)<=lens.x+lens.w+120&&Math.max(a.y,b.y)>=lens.y-120&&Math.min(a.y,b.y)<=lens.y+lens.h+120;}
- function drawScene(glass){
-  const boost=glass?1.58:1,R=radius();
+ // Compute edge geometry once and omit the original strokes that the glass
+ // pass will entirely replace. The convex rounded panel contains the whole
+ // quadratic curve when all three defining points are inside its safe inset.
+ const paintEdges=[];
+ function prepareEdges(){
+  paintEdges.length=0;const R=radius();
   for(const e of edges.values()){
-   const a=visual(e.a),b=visual(e.b),dist=Math.hypot(a.x-b.x,a.y-b.y);
+   const a=visual(e.a),b=visual(e.b),dx=a.x-b.x,dy=a.y-b.y,dist=Math.sqrt(dx*dx+dy*dy);
    const k=Math.max(0,1-dist/R)*Math.min(e.a.alpha,e.b.alpha)*e.opacity;
-   if(k<.009||(glass&&!nearGlass(a,b)))continue;
+   if(k<.009)continue;
    const mx=(a.x+b.x)/2+Math.sin(clock*.48+e.a.phase)*12*k,my=(a.y+b.y)/2+Math.cos(clock*.48+e.b.phase)*12*k;
+   const under=!!lens&&nearGlass(a,b);
+   const covered=under&&catalogLensContains(a.x,a.y,lens,4)&&catalogLensContains(b.x,b.y,lens,4)&&catalogLensContains(mx,my,lens,4);
+   const p=e.paint||(e.paint={});
+   p.a=a;p.b=b;p.dist=dist;p.k=k;p.mx=mx;p.my=my;p.under=under;p.covered=covered;
+   p.color=e.a.color;p.contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
+   paintEdges.push(p);
+  }
+ }
+ function drawScene(glass){
+  const boost=glass?1.58:1;
+  for(const e of paintEdges){
+   if(glass?!e.under:e.covered)continue;
+   const {a,b,dist,k,mx,my,contactLight}=e;
    ctx.beginPath();
    if(!glass){ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,b.x,b.y);}
    else{
     const steps=Math.max(3,Math.ceil(dist/5));
     for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
    }
-   const contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
-   ctx.strokeStyle=rgba(e.a.color,k*(.34+contactLight*.52)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.48)*(glass?1.22:1);ctx.stroke();
+   ctx.strokeStyle=rgba(e.color,k*(.34+contactLight*.52)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.48)*(glass?1.22:1);ctx.stroke();
   }
   // A recognizable moving packet: launch sparks, a graduated beam and
   // two small accompanying flecks, all rendered in the same refracted mesh.
@@ -777,6 +805,7 @@ function initAmbientMesh(){
   for(const n of nodes){
    const alpha=n.alpha*boost;if(alpha<.014)continue;
    const v=visual(n);if(glass&&!nearGlass(v,v))continue;
+   if(!glass&&lens&&catalogLensContains(v.x,v.y,lens,n.r+2))continue;
    const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53)+(n.contactLight||0)*alpha*.19);ctx.fill();
   }
  }
@@ -787,7 +816,7 @@ function initAmbientMesh(){
  function draw(){
   if(dirty)updateLens();
   ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
-  drawScene(false);
+  prepareEdges();drawScene(false);
   if(!lens||lens.x>=w||lens.y>=h||lens.x+lens.w<=0||lens.y+lens.h<=0)return;
   // Replace rather than overlay the original mesh under the glass; foreground content is unaffected.
   ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(true);ctx.restore();
