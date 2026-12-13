@@ -265,3 +265,26 @@ test("nested glass projection is continuous, rounded, ordered and covers each re
  assert.match(js,/catalogOptics.subscribe\(\(\)=>\{for\(const state of layers\)project\(state\);\}\)/);
  assert.ok(!js.includes("flowLensFilter("));
 });
+
+test("glass refraction is visibly stronger and blur is spatially layered",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function catalogLensDistance("),js.indexOf("const catalogOptics=")),context);
+ const rail={x:20,y:20,w:780,h:66,radius:33,bevel:26,strength:22,magnify:.12};
+ const tab={x:610,y:26,w:184,h:54,radius:27,bevel:22,strength:30,magnify:.19};
+ const movement=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+ let max=0,extra=0;
+ for(let y=21;y<85;y++)for(let x=635;x<770;x+=5){
+  const p={x,y},a=context.catalogGlassPoint(x,y,[rail]),b=context.catalogGlassPoint(x,y,[rail,tab]);
+  max=Math.max(max,movement(p,a));extra=Math.max(extra,movement(a,b));
+  assert.ok(Number.isFinite(b.x)&&Number.isFinite(b.y));
+ }
+ assert.ok(max>=12);assert.ok(extra>=14);
+ assert.equal(JSON.stringify(context.catalogGlassPoint(450,20,[rail])),JSON.stringify({x:450,y:20}));
+ assert.match(js,/catalogGlassBlur=\[1.05,1.8\]/);
+ assert.match(js,/feGaussianBlur/);
+ assert.match(js,/state.masks\[1\].replaceChildren/);
+ assert.match(js,/view.append\(use\)/);
+ assert.match(js,/drawScene\(true\);blurGlassMesh\(\)/);
+});
