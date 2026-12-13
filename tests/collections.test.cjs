@@ -62,3 +62,13 @@ test("iOS close hover has delayed continuous stress animations and a captured re
  assert.match(js,/captureCloseFrame\("burst"\)/);
  assert.match(js,/releaseCloseCracks\(paths\);releaseCloseChips\(chips\)/);
 });
+
+test("held close glyph uses visible lateral travel and a stronger pulse without changing crack timing",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const css=fs.readFileSync(path.join(__dirname,"../collections.css"),"utf8");
+ const stress=css.match(/@keyframes ios-cross-stress\{[\s\S]*?\n\}/)[0];
+ assert.match(stress,/translate\(-2\.2px,-\.65px\) rotate\(-4\.5deg\) scale\(1\.23\)/);
+ assert.match(stress,/translate\(2px,-\.35px\) rotate\(4deg\) scale\(1\.19\)/);
+ assert.match(stress,/scale\(\.99\)/);
+ assert.match(stress,/0%,100%\{transform:translate\(0,0\) rotate\(0\) scale\(1\.06\)\}/);
+});
