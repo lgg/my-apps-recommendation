@@ -27,7 +27,7 @@ jobs:
       - name: Stage website
         run: |
           mkdir -p _site
-          cp index.html style.css app.js .nojekyll _site/
+          cp index.html style.css app.js open.html open.js .nojekyll _site/
           cp -R assets sources _site/
           python scripts/build_assets.py _site
       - uses: actions/configure-pages@v5
