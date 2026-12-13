@@ -148,3 +148,39 @@ test("contact trails are faster connected ambient strips, not isolated drawn bea
  assert.match(js,/const limit=w<700\?20:36/);
  assert.ok(!js.includes("for(const ray of wave.rays)"));
 });
+
+test("console fractures are varied, bounded, edge-aware and progressively deepen on hold",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function buildConsoleCrackPattern("),js.indexOf("function initConsoleFractures(")),context);
+ function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+ const a=context.buildConsoleCrackPattern(400,200,800,400,seeded(10));
+ const b=context.buildConsoleCrackPattern(400,200,800,400,seeded(99));
+ const edge=context.buildConsoleCrackPattern(3,200,800,400,seeded(10));
+ assert.notEqual(JSON.stringify(a),JSON.stringify(b));
+ assert.equal(a.nearEdge,false);assert.equal(edge.nearEdge,true);
+ assert.ok(a.paths.some(p=>p.stage===0&&p.kind==="main"));
+ assert.ok(a.paths.some(p=>p.stage===1));assert.ok(a.paths.some(p=>p.stage===2));
+ assert.ok(edge.paths.filter(p=>p.stage===0&&p.kind==="main").every(p=>p.points.at(-1).x>edge.origin.x));
+ for(const pattern of [a,b,edge])for(const line of pattern.paths){
+  assert.ok(line.length>=5);assert.ok(line.points.length>=2);
+  assert.ok(line.points.every(p=>p.x>=1&&p.x<=799&&p.y>=1&&p.y<=399));
+ }
+ assert.equal(context.consoleCrackStage(50),0);assert.equal(context.consoleCrackStage(300),1);assert.equal(context.consoleCrackStage(800),2);
+ assert.equal(context.consoleCrackStage(10,.9),2);
+});
+test("console fracture lifecycle excludes controls and heals from the live animation frame",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const css=fs.readFileSync(path.join(__dirname,"../style.css"),"utf8");
+ assert.match(js,/!target.closest\(interactive\)/);
+ assert.match(js,/button,a,input,select,textarea/);
+ assert.match(js,/layers.size>=3/);
+ assert.match(js,/pointercancel/);
+ assert.match(js,/style.strokeDashoffset,opacity:style.opacity,transform:style.transform/);
+ assert.match(js,/state.layer.classList.add\("is-healing"\)/);
+ assert.match(css,/stroke-dashoffset:var\(--heal-from,0\)/);
+ assert.match(css,/console-crack-retract/);
+ assert.match(css,/console-fracture-layer\{display:none!important\}/);
+});
