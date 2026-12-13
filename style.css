@@ -172,9 +172,9 @@
 .catalog-page .panel[data-active-platform="windows"] .copy>svg:not(.art-copy){display:none}
 .catalog-page .panel[data-active-platform="windows"] .copy .art-copy{display:block;width:25px;height:25px;overflow:visible;stroke:none;fill:none}
 .catalog-page .panel[data-active-platform="windows"] .custom-art{--art-ease:cubic-bezier(.2,.8,.2,1);color:#c6cbd6;stroke-linecap:round;stroke-linejoin:round}
-.catalog-page .panel[data-active-platform="windows"] .art-subscribe{color:#39434a;--accent:#0b8d64;--glow:#29d6a467}
-.catalog-page .panel[data-active-platform="windows"] .art-preview{--accent:#8bdfff;--glow:#3ca5ff70}
-.catalog-page .panel[data-active-platform="windows"] .art-json{--accent:#f4a1db;--glow:#e46ac759}
+.catalog-page .panel[data-active-platform="windows"] .art-subscribe{color:#39434a;--accent:#668c72;--glow:#91b69d40}
+.catalog-page .panel[data-active-platform="windows"] .art-preview{--accent:#a9c1d5;--glow:#8faac340}
+.catalog-page .panel[data-active-platform="windows"] .art-json{--accent:#c5ab98;--glow:#b49a8940}
 .catalog-page .panel[data-active-platform="windows"] .art-copy{--accent:#ffd47d;--glow:#edab4c66}
 .catalog-page .panel[data-active-platform="windows"] .art-manager{--accent:#cbb6ff;--glow:#a986fa70}
 .catalog-page .panel[data-active-platform="windows"] .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
@@ -186,43 +186,55 @@
 .catalog-page .panel[data-active-platform="windows"] .custom-art .art-particle{opacity:0;stroke:none;transform-box:view-box;transform-origin:center}
 .catalog-page .panel[data-active-platform="windows"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-particle{animation:catalog-art-spark .72s var(--art-ease) var(--delay,0s) both}
 @keyframes catalog-art-spark{0%{opacity:0;transform:translate(0,0) scale(.65)}24%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.12)}}
-/* Updainium: three crystal facets assemble around the download emblem. */
-.catalog-page .art-manager .art-aura{opacity:0;transition:opacity .5s}
-.catalog-page .art-manager .orbit-base{stroke-dasharray:2.2 3.4;transform-origin:20px 20px;transition:transform .7s,stroke .42s}
-.catalog-page .art-manager .manager-shard{transform-box:view-box;transform-origin:20px 20px;transition:transform .55s cubic-bezier(.2,.85,.25,1.15)}
-.catalog-page .art-manager .shard-top{transform:translateY(-2.2px)}
-.catalog-page .art-manager .shard-left{transform:translate(-2px,1.8px)}
-.catalog-page .art-manager .shard-right{transform:translate(2px,1.8px)}
-.catalog-page .art-manager .manager-emblem{transform-origin:20px 20px;transition:transform .45s,opacity .45s;opacity:.74}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .art-aura{opacity:1}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .orbit-base{transform:rotate(70deg);stroke:#cbb6ff}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-shard{transform:translate(0,0)}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .shard-left{transition-delay:.05s}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .shard-right{transition-delay:.1s}
-.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-emblem{opacity:1;transform:scale(1.06)}
-/* Subscribe: a payload descends into a glass receiving dock. */
-.catalog-page .art-subscribe .download-payload{transform-box:view-box;transform-origin:16px 10px;transition:transform .45s var(--art-ease)}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .download-payload{animation:catalog-payload .68s var(--art-ease) both}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .download-shell .art-detail{stroke:#124f3d}
-@keyframes catalog-payload{0%{transform:translateY(0)}25%{transform:translateY(-2px) scale(.94)}65%{transform:translateY(3px) scale(1.02)}100%{transform:translateY(1px)}}
-/* Preview: independently moving lids close over the iris, not a rotated eye. */
-.catalog-page .art-preview .eye-lid{fill:#15171d;stroke:none;transform-box:view-box;transform-origin:16px 16px}
-.catalog-page .art-preview .eye-aperture{opacity:0;transform-origin:16px 16px;transition:opacity .42s,transform .6s var(--art-ease)}
-.catalog-page .art-preview .eye-rim{transition:stroke .42s}
-.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-lid-upper{animation:catalog-lid-upper .68s var(--art-ease)}
-.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-lid-lower{animation:catalog-lid-lower .68s var(--art-ease)}
-.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-aperture{opacity:1;transform:rotate(30deg)}
-.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-rim{stroke:#8bdfff}
-@keyframes catalog-lid-upper{0%,100%{transform:translateY(0)}34%,43%{transform:translateY(10px)}}
-@keyframes catalog-lid-lower{0%,100%{transform:translateY(0)}34%,43%{transform:translateY(-10px)}}
-/* JSON: translucent folded document and expanding, inked code symbols. */
-.catalog-page .art-json .json-symbol{stroke:currentColor;stroke-width:1.65;transition:stroke .42s}
-.catalog-page .art-json .json-document,.catalog-page .art-json :is(.json-brace-left,.json-brace-right){transform-box:view-box;transform-origin:16px 16px;transition:transform .48s var(--art-ease)}
-.catalog-page .art-control-json:is(:hover,:focus-visible) .json-document{transform:translateY(-1px)}
-.catalog-page .art-control-json:is(:hover,:focus-visible) .json-symbol{stroke:#421735}
-.catalog-page .art-control-json:is(:hover,:focus-visible) .json-brace-left{transform:translateX(-1px)}
-.catalog-page .art-control-json:is(:hover,:focus-visible) .json-brace-right{transform:translateX(1px)}
-.catalog-page .art-control-json:is(:hover,:focus-visible) .json-tokens{stroke:#5a1c50}
+
+/* Updainium: an idle download dock dissolves into independently materializing boxes. */
+.catalog-page .art-manager .manager-dock{opacity:1;transform-origin:20px 20px;transition:opacity .42s,transform .65s var(--art-ease)}
+.catalog-page .art-manager .manager-cube{opacity:0;transform-box:view-box;transform-origin:20px 20px;transform:translate(var(--mx),var(--my)) rotate(var(--mr)) scale(.25);transition:opacity .55s ease,transform .86s var(--art-ease);transition-delay:0s}
+.catalog-page .art-manager .manager-core,.catalog-page .art-manager .manager-wave{opacity:0;transform-origin:20px 20px;transform:scale(.6);transition:opacity .45s,transform .75s var(--art-ease)}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-dock{opacity:0;transform:scale(.65)}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-cube{opacity:1;transform:translate(0,0) rotate(0) scale(1);transition-delay:var(--lag)}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-core{opacity:1;transform:scale(1);transition-delay:.55s}
+.catalog-page .windows-manager:is(:hover,:focus-visible) .manager-wave{animation:manager-materialize-wave 1.35s ease-out .23s both}
+@keyframes manager-materialize-wave{0%{opacity:0;transform:scale(.55)}35%{opacity:.65}100%{opacity:0;transform:scale(1.16)}}
+/* Subscribe: a plus becomes a download, progress draws across the dock, then a check.
+   This is a hover illustration, not a claim that the collection was installed. */
+.catalog-page .art-subscribe .sub-fill{opacity:0;transition:opacity .65s}
+.catalog-page .art-subscribe .sub-plus{opacity:1;transform-origin:16px 16px;transition:opacity .35s,transform .5s var(--art-ease)}
+.catalog-page .art-subscribe .sub-download,.catalog-page .art-subscribe .sub-success,.catalog-page .art-subscribe .sub-ring{opacity:0;transform-origin:16px 16px;transform:scale(.76);transition:opacity .4s,transform .5s var(--art-ease)}
+.catalog-page .art-subscribe .sub-progress,.catalog-page .art-subscribe .sub-check{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .4s}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-fill{opacity:1}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-plus{opacity:0;transform:scale(.45) rotate(90deg)}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-download{animation:subscribe-download-stage 1.5s ease .18s both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-progress{stroke-dashoffset:0;transition:stroke-dashoffset .92s linear .46s}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-success{opacity:1;transform:scale(1);transition-delay:1.55s}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-check{stroke-dashoffset:0;transition-delay:1.68s}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-ring{animation:subscribe-confirm-ring .7s ease-out 1.65s both}
+@keyframes subscribe-download-stage{0%{opacity:0;transform:translateY(-3px) scale(.8)}17%{opacity:1;transform:translateY(0) scale(1)}77%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(2px) scale(.82)}}
+@keyframes subscribe-confirm-ring{0%{opacity:0;transform:scale(.78)}27%{opacity:.6}100%{opacity:0;transform:scale(1.15)}}
+/* Preview: closed lid curves morph to an open eye, revealing the iris through a clipping aperture. */
+.catalog-page .art-preview .eye-opening{transform-box:view-box;transform-origin:16px 16px;transform:scaleY(0);transition:transform .65s var(--art-ease)}
+.catalog-page .art-preview .eye-upper,.catalog-page .art-preview .eye-lower{transition:d .65s var(--art-ease),stroke .5s}
+.catalog-page .art-preview .eye-lashes{opacity:1;transition:opacity .25s}
+.catalog-page .art-preview .eye-aperture{transform-origin:16px 16px;transition:transform 1.15s var(--art-ease)}
+.catalog-page .art-preview .eye-glint{opacity:0;transform-origin:25px 8px;transform:scale(.3);transition:opacity .45s,transform .6s var(--art-ease)}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-opening{transform:scaleY(1)}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-upper{d:path("M2.5 16Q8 6.3 16 6.3T29.5 16");stroke:#b1c6d9}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-lower{d:path("M2.5 16Q8 25.7 16 25.7T29.5 16");stroke:#b1c6d9}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-lashes{opacity:0}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-aperture{transform:rotate(36deg)}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-glint{opacity:.85;transform:scale(1);transition-delay:.48s}
+/* JSON: a miniature syntax editor expands and writes structured code in four steps. */
+.catalog-page .art-json .json-idle{opacity:1;transform-origin:16px 16px;transition:opacity .38s,transform .55s var(--art-ease)}
+.catalog-page .art-json .json-editor,.catalog-page .art-json .json-fold{opacity:0;transform-origin:16px 16px;transform:scale(.63,.35);transition:opacity .45s,transform .64s var(--art-ease)}
+.catalog-page .art-json .json-line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .33s ease}
+.catalog-page .art-json .json-cursor,.catalog-page .art-json .json-scan{opacity:0;transition:opacity .3s}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-idle{opacity:0;transform:scale(.65)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) :is(.json-editor,.json-fold){opacity:1;transform:scale(1)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-line{stroke-dashoffset:0;transition-delay:var(--lag)}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-cursor{opacity:1;transition-delay:1s;animation:json-cursor-tick .8s step-end 1.05s 2}
+.catalog-page .art-control-json:is(:hover,:focus-visible) .json-scan{animation:json-scan-reveal .95s ease-out .12s both}
+@keyframes json-cursor-tick{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes json-scan-reveal{0%{opacity:0;transform:translateY(-1px)}25%{opacity:.65}100%{opacity:0;transform:translateY(13px)}}
 /* Copy: independent stacked sheets align and warm ink appears. */
 .catalog-page .art-copy :is(.copy-back,.copy-front){transform-box:view-box;transform-origin:16px 16px;transition:transform .46s var(--art-ease)}
 .catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
@@ -245,3 +257,13 @@
 @keyframes catalog-qr-expand{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.catalog-page .qr-preview[open] #qr-preview-image{animation:none!important}}
+
+/* Keep the eye usable in engines without CSS path interpolation: the aperture still opens. */
+@supports not (d:path("M0 0L1 1")){
+ .catalog-page .art-control-preview:is(:hover,:focus-visible) :is(.eye-upper,.eye-lower){opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-download{display:none}
+ .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-success{opacity:1;transform:none}
+ .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-check{stroke-dashoffset:0}
+}
