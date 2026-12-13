@@ -137,16 +137,20 @@
   }
   // iOS is a read-only catalog: build the list once, then filter the existing nodes.
   const iosArt={
-    media:'<rect x="3" y="5" width="18" height="14" rx="4" fill="currentColor" fill-opacity=".09"/><path class="ios-art-motion" d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/><path d="M5 8h2m10 8h2" opacity=".55"/>',
-    install:'<path d="M5 10 12 6l7 4v8l-7 4-7-4z" fill="currentColor" fill-opacity=".1"/><path d="m5 10 7 4 7-4M12 14v8" opacity=".55"/><path class="ios-art-motion" d="M12 2v8m-3-3 3 3 3-3" stroke-width="1.8"/>',
-    devices:'<rect x="2.5" y="4" width="15" height="11" rx="2.3" fill="currentColor" fill-opacity=".09"/><path d="M7 19h6m-3-4v4"/><g class="ios-art-motion"><rect x="15" y="9" width="6.5" height="12" rx="2" fill="#222831"/><path d="M17.5 18.5h1.5"/></g>',
-    utilities:'<path d="M4 6h16M4 12h16M4 18h16" opacity=".65"/><g class="ios-art-motion" fill="#25292d"><circle cx="9" cy="6" r="2.7"/><circle cx="15" cy="12" r="2.7"/><circle cx="8" cy="18" r="2.7"/></g>',
-    code:'<rect x="2.5" y="4.5" width="19" height="15" rx="3.5" fill="currentColor" fill-opacity=".08"/><path d="M3 8h18" opacity=".5"/><g class="ios-art-motion"><path d="m8 11-2.5 2.5L8 16m8-5 2.5 2.5L16 16m-3-5.5-2 6" stroke-width="1.6"/></g>',
-    info:'<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".06"/><g class="ios-art-motion"><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></g>'
+    media:`<g class="cat-base"><rect x="7" y="5" width="25" height="22" rx="6" fill="#604c48" stroke="#9e8178"/><rect x="3.5" y="10" width="28" height="22" rx="6" fill="url(#face)" stroke="#d3b9ab"/><path d="M7 25h21" stroke="#d6b7a4" opacity=".45"/></g><g class="cat-detail"><path d="M13 14.5 22 20l-9 5.5z" fill="#ebd5c6" stroke="none"/><path d="M8 28h7m3 0h8" stroke="#e2c6b6" opacity=".65"/></g><g class="cat-active"><path d="M7 26h3l2-4 3 6 3-8 3 6 2-3h5" stroke="#ffdfc8" stroke-width="1.45" fill="none" pathLength="1" class="cat-trace"/><circle cx="30" cy="8" r="2" fill="#f3d9b8" stroke="none" class="cat-spark"/></g>`,
+    install:`<g class="cat-base"><path d="m18 13 13 6v11l-13 6-13-6V19z" fill="url(#face)" stroke="#bfa9df"/><path d="m5 19 13 6 13-6M18 25v11" stroke="#d3bfea" opacity=".7"/><path d="m5 19 6-6 7 3 7-3 6 6-13 6z" fill="#77708f" stroke="#c7b7e4"/></g><g class="cat-detail cat-insert"><rect x="13" y="3" width="10" height="12" rx="3" fill="#d5c5ee" stroke="#f0e5ff"/><path d="M18 5.5v6m-2.5-2.5L18 11.5 20.5 9" stroke="#655781" stroke-width="1.5"/></g><g class="cat-active"><path d="M8 26v3l7 3m13-6v3l-7 3" stroke="#efe1ff" pathLength="1" class="cat-trace"/><path d="m30 7 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#e1d1fb" stroke="none" class="cat-spark"/></g>`,
+    devices:`<g class="cat-base"><rect x="2.5" y="5" width="25" height="20" rx="4" fill="url(#face)" stroke="#a9c5e1"/><path d="M3 9h24M15 25v5m-6 0h12" stroke="#bdd5e9"/><path d="m7 13 4 3-4 3m7 0h5" stroke="#e0eaf4" stroke-width="1.5"/></g><g class="cat-detail cat-phone"><rect x="23" y="12" width="11" height="22" rx="3.6" fill="#34485c" stroke="#c6dcec"/><rect x="25" y="15" width="7" height="14" rx="1.6" fill="#8eaec6" fill-opacity=".26" stroke="none"/><path d="M27 31h3" stroke="#d8e6f4"/></g><g class="cat-active"><path d="M15 23c2-5 5-7 9-7" stroke="#d3efff" pathLength="1" class="cat-trace"/><circle cx="29" cy="20" r="2.1" fill="#d1eaff" stroke="none" class="cat-spark"/></g>`,
+    utilities:`<g class="cat-base"><rect x="4" y="4" width="28" height="28" rx="8" fill="url(#face)" stroke="#a9c1b4"/><path d="M9 11h18M9 18h18M9 25h18" stroke="#b4cabb" stroke-width="1.6" opacity=".68"/></g><g class="cat-detail" stroke="#e0e9df"><rect class="cat-knob cat-knob-one" x="11" y="8" width="7" height="6" rx="2.6" fill="#a2b9a9"/><rect class="cat-knob cat-knob-two" x="20" y="15" width="7" height="6" rx="2.6" fill="#c1d0c0"/><rect class="cat-knob cat-knob-three" x="13" y="22" width="7" height="6" rx="2.6" fill="#a2b9a9"/></g><g class="cat-active"><path d="m30 4 1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#e1eddd" stroke="none" class="cat-spark"/></g>`,
+    code:`<g class="cat-base"><rect x="4" y="5" width="28" height="26" rx="5.5" fill="url(#face)" stroke="#bfb3e4"/><path d="M4 11h28" stroke="#b5a6d7" opacity=".65"/><g stroke="none"><circle cx="8" cy="8" r="1" fill="#d3b5c6"/><circle cx="11.5" cy="8" r="1" fill="#dec8ac"/><circle cx="15" cy="8" r="1" fill="#b9c9b9"/></g></g><g class="cat-detail cat-code" stroke="#e2d9fa" stroke-width="1.6"><path d="m12 15-5 5 5 5m12-10 5 5-5 5m-5-11-3 12"/></g><g class="cat-active"><path d="M9 28h5m2 0h7m2 0h3" stroke="#d5c1ff" pathLength="1" class="cat-trace"/><path d="M28 13v4" stroke="#f1deff" class="cat-spark"/></g>`,
+    info:`<g class="cat-base"><rect x="5" y="5" width="26" height="26" rx="8" fill="url(#face)" stroke="#a3a9ba" stroke-dasharray="3 2"/><circle cx="18" cy="18" r="9" fill="#8c96ae" fill-opacity=".12" stroke="#c6cddd"/></g><g class="cat-detail"><circle cx="18" cy="13" r="1.45" fill="#d9e0ed" stroke="none"/><path d="M18 17v6" stroke="#e3e7f1" stroke-width="2.3" stroke-linecap="round"/></g><g class="cat-active"><path d="M7 11 4 11V4h7m18 21h3v7h-7" stroke="#d8deee" pathLength="1" class="cat-trace"/><circle cx="30" cy="7" r="1.5" fill="#e0e4ee" stroke="none" class="cat-spark"/></g>`
   };
   function iosCategoryKind(name){return /^utilities$/i.test(name)?"utilities":kindFor(name);}
   function iosIcon(kind){
-    const el=svg(kind,"ios-category-art");if(iosArt[kind])el.innerHTML=iosArt[kind];return el;
+    const el=svg(kind,"ios-category-art");if(!iosArt[kind])return el;
+    const palette={media:["#594645","#2e282c"],install:["#4c405e","#272633"],devices:["#394f61","#232d39"],utilities:["#405549","#282e30"],code:["#48415e","#272637"],info:["#434958","#292c35"]}[kind];
+    el.setAttribute("viewBox","0 0 36 36");
+    el.innerHTML='<defs><linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+palette[0]+'"/><stop offset="1" stop-color="'+palette[1]+'"/></linearGradient></defs>'+iosArt[kind];
+    namespaceArt(el,"ios-cat-"+kind+"-");return el;
   }
   function namespaceArt(art,prefix){
     for(const node of art.querySelectorAll("[id]")){
@@ -164,7 +168,7 @@
   const closeButton=$("collection-close"),originalClose=closeButton.firstElementChild.cloneNode(true);
   function iosCloseArt(){
     const art=svg("apps","ios-close-art");art.setAttribute("viewBox","0 0 36 36");
-    art.innerHTML='<defs><linearGradient id="ios-close-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f5fc"/><stop offset=".5" stop-color="#b9c9dd"/><stop offset="1" stop-color="#78889e"/></linearGradient></defs><g class="ios-close-orbit"><circle cx="18" cy="18" r="13" pathLength="1" fill="none" stroke="#adbed7" stroke-width=".8" stroke-dasharray=".19 .81" stroke-linecap="round"/><circle cx="18" cy="18" r="10.8" pathLength="1" fill="none" stroke="#d7e5f7" stroke-width=".6" stroke-dasharray=".12 .88" stroke-dashoffset="-.5"/></g><g class="ios-close-cross" fill="none" stroke-linecap="round"><path class="ios-close-arm arm-a" d="M11 11 25 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-b" d="M25 11 11 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-a" d="M11 10.7 25 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/><path class="ios-close-arm arm-b" d="M25 10.7 11 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/></g><g class="ios-close-flare" fill="#dbe9fc" stroke="none"><path d="m28 6 .8 2.2L31 9l-2.2.8L28 12l-.8-2.2L25 9l2.2-.8z"/><circle cx="7" cy="26" r="1"/></g>';
+    art.innerHTML='<defs><linearGradient id="ios-close-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f5fc"/><stop offset=".5" stop-color="#b9c9dd"/><stop offset="1" stop-color="#78889e"/></linearGradient></defs><g class="ios-close-orbit"><circle cx="18" cy="18" r="13" pathLength="1" fill="none" stroke="#adbed7" stroke-width=".8" stroke-dasharray=".19 .81" stroke-linecap="round"/><circle cx="18" cy="18" r="10.8" pathLength="1" fill="none" stroke="#d7e5f7" stroke-width=".6" stroke-dasharray=".12 .88" stroke-dashoffset="-.5"/></g><g class="ios-close-cross" fill="none" stroke-linecap="round"><path class="ios-close-arm arm-a" d="M11 11 25 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-b" d="M25 11 11 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-a" d="M11 10.7 25 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/><path class="ios-close-arm arm-b" d="M25 10.7 11 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/></g><g class="ios-close-flare" fill="#dbe9fc" stroke="none"><path d="m28 6 .8 2.2L31 9l-2.2.8L28 12l-.8-2.2L25 9l2.2-.8z"/><circle cx="7" cy="26" r="1"/></g><g class="ios-close-fragments" fill="#dce8f8" stroke="none"><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:12px"/><circle cx="18" cy="18" r="1" style="--dx:0px;--dy:-15px"/><circle cx="18" cy="18" r="1" style="--dx:15px;--dy:0px"/></g>';
     closeButton.replaceChildren(art);
   }
   const searchWrap=search.parentElement,searchLight=create("span","ios-search-light");
@@ -245,10 +249,17 @@
       if(entry.unavailable)unavailable+=visible;else installed+=visible;
     }
     iosView.empty.hidden=installed+unavailable>0;iosView.empty.textContent=q?"No matching apps.":"This collection has no published apps yet.";
-    const status=$("collection-count"),number=create("strong","ios-match-number",String(installed)),label=create("span","ios-match-label",q?" of "+rows.length+" apps":" apps available");
-    status.replaceChildren(number,label);
-    if(q&&unavailable)status.append(create("span","ios-match-unavailable"," · "+unavailable+" unavailable"));
-    $("collection-meter").style.width=(rows.length?100*installed/rows.length:0)+"%";
+    const status=$("collection-count");
+    let bar=status.querySelector(".ios-storage-bar");
+    if(!bar){
+      bar=create("span","ios-storage-bar");const fill=create("span","ios-storage-fill"),text=create("span","ios-storage-text");
+      fill.setAttribute("aria-hidden","true");bar.append(fill,text);status.replaceChildren(bar);
+    }
+    const ratio=rows.length?100*installed/rows.length:0;
+    bar.querySelector(".ios-storage-fill").style.width=ratio+"%";
+    const text=bar.querySelector(".ios-storage-text");
+    text.textContent=(q?installed+" of "+rows.length+" apps":rows.length+" apps available")+(q&&unavailable?" · "+unavailable+" unavailable":"");
+    $("collection-meter").style.width=ratio+"%";
     dialog.classList.toggle("ios-is-filtered",!!q);
   }
   function render(focusKey){
@@ -338,7 +349,7 @@
     if(platform!=="ios"||reduceMotion.matches){dialog.close();return;}
     if(dialog.classList.contains("ios-closing"))return;
     dialog.classList.add("ios-closing");const n=revision;
-    setTimeout(()=>{if(dialog.open&&n===revision)dialog.close();},185);
+    setTimeout(()=>{if(dialog.open&&n===revision)dialog.close();},235);
   });
   dialog.addEventListener("click",e=>{if(e.target!==dialog)return;if(platform!=="ios"){dialog.close();return;}const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
   dialog.addEventListener("close",()=>{dialog.classList.remove("ios-closing");revision++;trigger.focus({preventScroll:true});});
