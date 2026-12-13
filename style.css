@@ -175,7 +175,7 @@
 .catalog-page .panel[data-active-platform="windows"] .art-subscribe{color:#39434a;--accent:#668c72;--glow:#91b69d40}
 .catalog-page .panel[data-active-platform="windows"] .art-preview{--accent:#a9c1d5;--glow:#8faac340}
 .catalog-page .panel[data-active-platform="windows"] .art-json{--accent:#c5ab98;--glow:#b49a8940}
-.catalog-page .panel[data-active-platform="windows"] .art-copy{--accent:#ffd47d;--glow:#edab4c66}
+.catalog-page .panel[data-active-platform="windows"] .art-copy{--accent:#d4ba91;--glow:#b49a7640}
 .catalog-page .panel[data-active-platform="windows"] .art-manager{--accent:#cbb6ff;--glow:#a986fa70}
 .catalog-page .panel[data-active-platform="windows"] .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
 .catalog-page .panel[data-active-platform="windows"] .custom-art .art-detail{fill:none;stroke:currentColor;stroke-width:1.25;transition:stroke .42s}
@@ -196,21 +196,25 @@
 .catalog-page .windows-manager:is(:hover,:focus-visible) .manager-core{opacity:1;transform:scale(1);transition-delay:.55s}
 .catalog-page .windows-manager:is(:hover,:focus-visible) .manager-wave{animation:manager-materialize-wave 1.35s ease-out .23s both}
 @keyframes manager-materialize-wave{0%{opacity:0;transform:scale(.55)}35%{opacity:.65}100%{opacity:0;transform:scale(1.16)}}
-/* Subscribe: a plus becomes a download, progress draws across the dock, then a check.
-   This is a hover illustration, not a claim that the collection was installed. */
-.catalog-page .art-subscribe .sub-fill{opacity:0;transition:opacity .65s}
-.catalog-page .art-subscribe .sub-plus{opacity:1;transform-origin:16px 16px;transition:opacity .35s,transform .5s var(--art-ease)}
-.catalog-page .art-subscribe .sub-download,.catalog-page .art-subscribe .sub-success,.catalog-page .art-subscribe .sub-ring{opacity:0;transform-origin:16px 16px;transform:scale(.76);transition:opacity .4s,transform .5s var(--art-ease)}
-.catalog-page .art-subscribe .sub-progress,.catalog-page .art-subscribe .sub-check{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .4s}
+
+/* Subscribe: one shared timeline with non-overlapping symbols. Hover is illustrative only. */
+.catalog-page .art-subscribe .sub-fill{opacity:0;transition:opacity .55s}
+.catalog-page .art-subscribe .sub-plus{opacity:1;transform-origin:16px 16px}
+.catalog-page .art-subscribe :is(.sub-download,.sub-success,.sub-ring){opacity:0;transform-origin:16px 16px}
+.catalog-page .art-subscribe :is(.sub-progress,.sub-check){stroke-dasharray:1;stroke-dashoffset:1}
 .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-fill{opacity:1}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-plus{opacity:0;transform:scale(.45) rotate(90deg)}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-download{animation:subscribe-download-stage 1.5s ease .18s both}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-progress{stroke-dashoffset:0;transition:stroke-dashoffset .92s linear .46s}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-success{opacity:1;transform:scale(1);transition-delay:1.55s}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-check{stroke-dashoffset:0;transition-delay:1.68s}
-.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-ring{animation:subscribe-confirm-ring .7s ease-out 1.65s both}
-@keyframes subscribe-download-stage{0%{opacity:0;transform:translateY(-3px) scale(.8)}17%{opacity:1;transform:translateY(0) scale(1)}77%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(2px) scale(.82)}}
-@keyframes subscribe-confirm-ring{0%{opacity:0;transform:scale(.78)}27%{opacity:.6}100%{opacity:0;transform:scale(1.15)}}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-plus{animation:subscribe-plus-v2 3.2s linear both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-download{animation:subscribe-download-v2 3.2s linear both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-progress{animation:subscribe-progress-v2 3.2s linear both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-success{animation:subscribe-success-v2 3.2s linear both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-check{animation:subscribe-check-v2 3.2s linear both}
+.catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-ring{animation:subscribe-ring-v2 3.2s linear both}
+@keyframes subscribe-plus-v2{0%,9%{opacity:1;transform:scale(1)}13%,100%{opacity:0;transform:scale(.5) rotate(60deg)}}
+@keyframes subscribe-download-v2{0%,16%{opacity:0;transform:translateY(-2px) scale(.86)}23%,75%{opacity:1;transform:translateY(0) scale(1)}83%,100%{opacity:0;transform:translateY(2px) scale(.86)}}
+@keyframes subscribe-progress-v2{0%,26%{stroke-dashoffset:1}72%,100%{stroke-dashoffset:0}}
+@keyframes subscribe-success-v2{0%,86%{opacity:0;transform:scale(.78)}94%,100%{opacity:1;transform:scale(1)}}
+@keyframes subscribe-check-v2{0%,88%{stroke-dashoffset:1}99%,100%{stroke-dashoffset:0}}
+@keyframes subscribe-ring-v2{0%,87%{opacity:0;transform:scale(.8)}91%{opacity:.55}100%{opacity:0;transform:scale(1.13)}}
 /* Preview: closed lid curves morph to an open eye, revealing the iris through a clipping aperture. */
 .catalog-page .art-preview .eye-opening{transform-box:view-box;transform-origin:16px 16px;transform:scaleY(0);transition:transform .65s var(--art-ease)}
 .catalog-page .art-preview .eye-upper,.catalog-page .art-preview .eye-lower{transition:d .65s var(--art-ease),stroke .5s}
@@ -239,8 +243,8 @@
 .catalog-page .art-copy :is(.copy-back,.copy-front){transform-box:view-box;transform-origin:16px 16px;transition:transform .46s var(--art-ease)}
 .catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
 .catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front{transform:translate(1px,1px)}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#60401b}
-.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .art-trace{stroke:#70491d}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#594b3b}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .art-trace{stroke:#62513e}
 @media(max-width:700px){.catalog-page .windows-manager-mark{width:34px;height:34px}.catalog-page .panel[data-active-platform="windows"] .actions .custom-art{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){.catalog-page .panel[data-active-platform="windows"] .custom-art *{animation:none!important;transition:none!important}.catalog-page .panel[data-active-platform="windows"] .custom-art .art-particle{display:none}}
 
@@ -266,4 +270,15 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
  .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-download{display:none}
  .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-success{opacity:1;transform:none}
  .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-check{stroke-dashoffset:0}
+}
+
+/* A restrained optical burst starts after the eyelids open; the iris palette is unchanged. */
+.catalog-page .art-preview .eye-spark{opacity:0;stroke:none;transform-box:fill-box;transform-origin:center}
+.catalog-page .art-control-preview:is(:hover,:focus-visible) .eye-spark{animation:preview-eye-burst .85s cubic-bezier(.15,.7,.25,1) var(--delay) both}
+@keyframes preview-eye-burst{0%{opacity:0;transform:translate(0,0) scale(.3)}24%{opacity:1;transform:translate(calc(var(--dx) * .32),calc(var(--dy) * .32)) scale(1.1)}65%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.5)}}
+@media(prefers-reduced-motion:reduce){
+ .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-plus{opacity:0}
+ .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-success{opacity:1;transform:none}
+ .catalog-page .art-control-subscribe:is(:hover,:focus-visible) .sub-check{stroke-dashoffset:0}
+ .catalog-page .art-preview .eye-sparks{display:none}
 }
