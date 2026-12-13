@@ -16,13 +16,9 @@
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Install via Updainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/action-updainium.svg" width="244" height="36" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></p>
   <br>
   <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a></p>
-  <p>
-    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="https://img.shields.io/badge/Add%20to%20Updainium-181717?style=for-the-badge" height="28" alt="Add to Updainium"></a>
-    <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="https://img.shields.io/badge/Open%20JSON-30363D?style=for-the-badge&amp;logo=json&amp;logoColor=white" height="28" alt="Open JSON"></a>
-  </p>
 </div>
 
 ```text
@@ -32,13 +28,9 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/#macos"><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Install via Updainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/#macos"><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="assets/readme/action-updainium.svg" width="244" height="36" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></p>
   <br>
   <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a></p>
-  <p>
-    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="https://img.shields.io/badge/Add%20to%20Updainium-181717?style=for-the-badge" height="28" alt="Add to Updainium"></a>
-    <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="https://img.shields.io/badge/Open%20JSON-30363D?style=for-the-badge&amp;logo=json&amp;logoColor=white" height="28" alt="Open JSON"></a>
-  </p>
 </div>
 
 ```text
