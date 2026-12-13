@@ -283,8 +283,44 @@ test("glass refraction is visibly stronger and blur is spatially layered",()=>{
  assert.ok(max>=12);assert.ok(extra>=14);
  assert.equal(JSON.stringify(context.catalogGlassPoint(450,20,[rail])),JSON.stringify({x:450,y:20}));
  assert.match(js,/catalogGlassBlur=\[1.05,1.8\]/);
- assert.match(js,/feGaussianBlur/);
- assert.match(js,/state.masks\[1\].replaceChildren/);
- assert.match(js,/view.append\(use\)/);
- assert.match(js,/drawScene\(true\);blurGlassMesh\(\)/);
+ const css=fs.readFileSync(path.join(__dirname,"../style.css"),"utf8");
+ assert.match(js,/const planes=\[0,1\].map/);
+ assert.match(js,/catalogGlassClip\(group.map/);
+ assert.match(js,/card.insertBefore\(layer,catalogOptics.firstPlane\)/);
+ assert.match(css,/backdrop-filter:blur\(var\(--optical-blur\)\)/);
+ assert.ok(!js.includes("blurGlassMesh("));
+ assert.ok(!js.includes('svg("feGaussianBlur"'));
+ const clip=context.catalogGlassClip([rail,tab]);
+ assert.equal(clip.split(" Z").length,3);
+});
+
+test("optical performance keeps one fracture network and no per-frame canvas copies",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const css=fs.readFileSync(path.join(__dirname,"../style.css"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function catalogLensDistance("),js.indexOf("const catalogOptics=")),context);
+ assert.equal(context.catalogOpticalPath([{x:0,y:0},{x:200,y:0}],[]),"M0.00 0.00 L200.00 0.00");
+ assert.ok(!js.includes("blurBuffer"));assert.ok(!js.includes('svg("mask"'));
+ assert.ok(!js.includes('svg("use",{href:"#"+id+"-network"})'));
+ assert.match(js,/card.insertBefore\(layer,catalogOptics.firstPlane\)/);
+ assert.match(css,/\.console-fracture-network\{filter:drop-shadow/);
+ assert.ok(!/\.console-fracture-line\{[^}]*filter:drop-shadow/.test(css));
+});
+
+test("optical hot path preserves rounded boundaries and culls only fully covered original art",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function catalogLensDistance("),js.indexOf("const catalogOptics=")),context);
+ for(const radius of [0,5,20,27]){
+  const lens={x:20,y:10,w:184,h:54,radius};
+  for(let y=8;y<=66;y+=.5)for(let x=18;x<=206;x+=.5){
+   const expected=context.catalogLensDistance(x,y,lens).distance>=.15;
+   assert.equal(context.catalogLensContains(x,y,lens),expected);
+  }
+ }
+ assert.match(js,/prepareEdges\(\);drawScene\(false\)/);
+ assert.match(js,/catalogLensContains\(mx,my,lens,4\)/);
+ assert.match(js,/plane.style.width=\(right-left\)/);
 });

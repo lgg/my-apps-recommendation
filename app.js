@@ -285,12 +285,20 @@ const flowLensReduced=matchMedia("(prefers-reduced-transparency: reduce)");
 function catalogLensDistance(x,y,lens){
  const ax=x-lens.x-lens.w/2,ay=y-lens.y-lens.h/2;
  const qx=Math.abs(ax)-(lens.w/2-lens.radius),qy=Math.abs(ay)-(lens.h/2-lens.radius);
- const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
+ const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.sqrt(ox*ox+oy*oy);
  const distance=lens.radius-length-Math.min(Math.max(qx,qy),0);
  let nx=0,ny=0;
  if(length>0){nx=ox/length*Math.sign(ax);ny=oy/length*Math.sign(ay);}
  else if(qx>=qy)nx=Math.sign(ax);else ny=Math.sign(ay);
  return {distance,nx,ny,ax,ay};
+}
+function catalogLensContains(x,y,lens,margin=.15){
+ const qx=Math.abs(x-lens.x-lens.w/2)-(lens.w/2-lens.radius),qy=Math.abs(y-lens.y-lens.h/2)-(lens.h/2-lens.radius);
+ const max=Math.max(qx,qy),limit=lens.radius-margin;
+ if(max<=0)return max<=limit;
+ if(limit<0)return false;
+ const ox=Math.max(qx,0),oy=Math.max(qy,0);
+ return ox*ox+oy*oy<=limit*limit;
 }
 function catalogGlassPoint(x,y,surfaces){
  // Parent then child. No displacement outside the rounded shape, and no
@@ -302,15 +310,15 @@ function catalogGlassPoint(x,y,surfaces){
   const t=Math.min(1,distance/lens.bevel);
   // Bend into the glass instead of squeezing the entire displacement into
   // the narrow distance to its nearest edge. The perimeter remains continuous.
-  const edge=Math.sin(Math.PI*t)*lens.strength;
+  const edge=t===1?0:Math.sin(Math.PI*t)*lens.strength;
   const taper=Math.min(1,distance/(lens.bevel*.85));
   const magnify=lens.magnify*taper;
   const dx=-nx*edge+Math.max(-lens.strength*.8,Math.min(lens.strength*.8,ax*magnify));
   const dy=-ny*edge+Math.max(-lens.strength*.8,Math.min(lens.strength*.8,ay*magnify));
   let factor=1;
-  if(catalogLensDistance(x+dx,y+dy,lens).distance<.15){
+  if(!catalogLensContains(x+dx,y+dy,lens)){
    let lo=0,hi=1;
-   for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(catalogLensDistance(x+dx*mid,y+dy*mid,lens).distance>=.15)lo=mid;else hi=mid;}
+   for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(catalogLensContains(x+dx*mid,y+dy*mid,lens))lo=mid;else hi=mid;}
    factor=lo;
   }
   x+=dx*factor;y+=dy*factor;
@@ -319,6 +327,13 @@ function catalogGlassPoint(x,y,surfaces){
 }
 // One blur tier for the rail and ordinary glass, another for the nested selection.
 const catalogGlassBlur=[1.05,1.8];
+function catalogGlassClip(surfaces){
+ // Positive winding makes overlapping rounded rectangles a union.
+ return surfaces.map(({x,y,w,h,radius:r})=>{
+  const a=x+w,b=y+h;
+  return "M "+(x+r)+" "+y+" H "+(a-r)+" Q "+a+" "+y+" "+a+" "+(y+r)+" V "+(b-r)+" Q "+a+" "+b+" "+(a-r)+" "+b+" H "+(x+r)+" Q "+x+" "+b+" "+x+" "+(b-r)+" V "+(y+r)+" Q "+x+" "+y+" "+(x+r)+" "+y+" Z";
+ }).join(" ");
+}
 function catalogOpticalPath(points,surfaces,closed=false){
  if(!points.length)return "";
  const out=[],src=closed?[...points,points[0]]:points;
@@ -326,7 +341,9 @@ function catalogOpticalPath(points,surfaces,closed=false){
  put(src[0]);
  // Resolve bevel crossings even when a crack segment's endpoints lie outside a lens.
  for(let i=1;i<src.length;i++){
-  const a=src[i-1],b=src[i],steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2.5));
+  const a=src[i-1],b=src[i],left=Math.min(a.x,b.x),right=Math.max(a.x,b.x),top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y);
+  const intersects=surfaces.some(s=>right>=s.x&&left<=s.x+s.w&&bottom>=s.y&&top<=s.y+s.h);
+  const steps=intersects?Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2.5)):1;
   for(let j=1;j<=steps;j++){const t=j/steps;put({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}
  }
  return out.join(" ")+(closed?" Z":"");
@@ -335,6 +352,27 @@ const catalogOptics=(()=>{
  const card=document.querySelector(".catalog-page .console"),bar=card.querySelector(".tabs"),panel=card.querySelector(".panel");
  let surfaces=[],signature="",scheduled=0,revision=0;
  const listeners=new Set();
+ // Two persistent compositor planes sample both the background mesh and the
+ // single fracture SVG. No canvas copies, no per-impact masks/blur surfaces.
+ const planes=[0,1].map(depth=>{
+  const el=document.createElement("span");el.className="catalog-optical-plane";el.setAttribute("aria-hidden","true");el.hidden=true;
+  const sigma=depth===0?catalogGlassBlur[0]:Math.sqrt(catalogGlassBlur[1]**2-catalogGlassBlur[0]**2);
+  el.style.setProperty("--optical-blur",sigma+"px");
+  el.style.setProperty("--optical-light",depth===0?"1.22":"1.16");
+  card.append(el);return el;
+ });
+ function updatePlanes(){
+  for(let depth=0;depth<planes.length;depth++){
+   const plane=planes[depth],group=surfaces.filter(s=>s.depth===depth);
+   plane.hidden=!group.length;
+   if(!group.length){plane.style.removeProperty("clip-path");continue;}
+   const left=Math.min(...group.map(s=>s.x)),top=Math.min(...group.map(s=>s.y)),right=Math.max(...group.map(s=>s.x+s.w)),bottom=Math.max(...group.map(s=>s.y+s.h));
+   // Restrict compositor backing stores to actual glass bounds, especially the small selected tab.
+   plane.style.left=left+"px";plane.style.top=top+"px";plane.style.width=(right-left)+"px";plane.style.height=(bottom-top)+"px";
+   const clip=catalogGlassClip(group.map(s=>({...s,x:s.x-left,y:s.y-top})));
+   plane.style.clipPath='path("'+clip+'")';
+  }
+ }
  const profiles=[
   {selector:".tabs",type:"rail",depth:0,strength:22,magnify:.12,bevel:26},
   {selector:".tabs button[aria-selected=true]",type:"selection",depth:1,strength:30,magnify:.19,bevel:22},
@@ -371,6 +409,7 @@ const catalogOptics=(()=>{
   const key=JSON.stringify(next);
   if(key===signature)return;
   signature=key;surfaces=next;revision++;
+  updatePlanes();
   card.dataset.opticalSurfaces=String(surfaces.length);card.dataset.opticalRevision=String(revision);
   for(const listener of listeners)listener(surfaces);
  }
@@ -387,7 +426,7 @@ const catalogOptics=(()=>{
  for(const media of [flowLensReduced,motionReduced])media.addEventListener("change",schedule);
  document.addEventListener("visibilitychange",schedule);
  refresh();
- return {get surfaces(){return surfaces;},refresh,subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
+ return {get surfaces(){return surfaces;},firstPlane:planes[0],refresh,subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
 })();
  
 // Large-card lighting uses the same translated, cached-geometry highlight as the reference buttons.
@@ -428,7 +467,7 @@ function meshConnections(nodes,radius,maxLinks=4){
 
 function meshRefractPoint(x,y,r){
  const ax=x-r.x-r.w/2,ay=y-r.y-r.h/2,qx=Math.abs(ax)-(r.w/2-r.radius),qy=Math.abs(ay)-(r.h/2-r.radius);
- const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
+ const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.sqrt(ox*ox+oy*oy);
  const distance=r.radius-length-Math.min(Math.max(qx,qy),0);
  let nx=0,ny=0;
  if(length>0){nx=ox/length*Math.sign(ax);ny=oy/length*Math.sign(ay);}
@@ -523,7 +562,6 @@ function meshContactTracks(x,y,width,height,random=Math.random){
 }
 function initAmbientMesh(){
  const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
- const blurBuffer=document.createElement("canvas"),blurCtx=blurBuffer.getContext("2d");
  const card=document.querySelector(".catalog-page .console");
  const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
  let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],contacts=[],lens=null,dirty=true,id=0,impactWasActive=false;
@@ -700,21 +738,37 @@ function initAmbientMesh(){
  }
  function rgba(c,a){return "rgba("+c+","+Math.min(1,Math.max(0,a))+")";}
  function nearGlass(a,b){return Math.max(a.x,b.x)>=lens.x-120&&Math.min(a.x,b.x)<=lens.x+lens.w+120&&Math.max(a.y,b.y)>=lens.y-120&&Math.min(a.y,b.y)<=lens.y+lens.h+120;}
- function drawScene(glass){
-  const boost=glass?1.58:1,R=radius();
+ // Compute edge geometry once and omit the original strokes that the glass
+ // pass will entirely replace. The convex rounded panel contains the whole
+ // quadratic curve when all three defining points are inside its safe inset.
+ const paintEdges=[];
+ function prepareEdges(){
+  paintEdges.length=0;const R=radius();
   for(const e of edges.values()){
-   const a=visual(e.a),b=visual(e.b),dist=Math.hypot(a.x-b.x,a.y-b.y);
+   const a=visual(e.a),b=visual(e.b),dx=a.x-b.x,dy=a.y-b.y,dist=Math.sqrt(dx*dx+dy*dy);
    const k=Math.max(0,1-dist/R)*Math.min(e.a.alpha,e.b.alpha)*e.opacity;
-   if(k<.009||(glass&&!nearGlass(a,b)))continue;
+   if(k<.009)continue;
    const mx=(a.x+b.x)/2+Math.sin(clock*.48+e.a.phase)*12*k,my=(a.y+b.y)/2+Math.cos(clock*.48+e.b.phase)*12*k;
+   const under=!!lens&&nearGlass(a,b);
+   const covered=under&&catalogLensContains(a.x,a.y,lens,4)&&catalogLensContains(b.x,b.y,lens,4)&&catalogLensContains(mx,my,lens,4);
+   const p=e.paint||(e.paint={});
+   p.a=a;p.b=b;p.dist=dist;p.k=k;p.mx=mx;p.my=my;p.under=under;p.covered=covered;
+   p.color=e.a.color;p.contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
+   paintEdges.push(p);
+  }
+ }
+ function drawScene(glass){
+  const boost=glass?1.58:1;
+  for(const e of paintEdges){
+   if(glass?!e.under:e.covered)continue;
+   const {a,b,dist,k,mx,my,contactLight}=e;
    ctx.beginPath();
    if(!glass){ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,b.x,b.y);}
    else{
     const steps=Math.max(3,Math.ceil(dist/5));
     for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
    }
-   const contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
-   ctx.strokeStyle=rgba(e.a.color,k*(.34+contactLight*.52)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.48)*(glass?1.22:1);ctx.stroke();
+   ctx.strokeStyle=rgba(e.color,k*(.34+contactLight*.52)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.48)*(glass?1.22:1);ctx.stroke();
   }
   // A recognizable moving packet: launch sparks, a graduated beam and
   // two small accompanying flecks, all rendered in the same refracted mesh.
@@ -751,6 +805,7 @@ function initAmbientMesh(){
   for(const n of nodes){
    const alpha=n.alpha*boost;if(alpha<.014)continue;
    const v=visual(n);if(glass&&!nearGlass(v,v))continue;
+   if(!glass&&lens&&catalogLensContains(v.x,v.y,lens,n.r+2))continue;
    const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53)+(n.contactLight||0)*alpha*.19);ctx.fill();
   }
  }
@@ -758,36 +813,13 @@ function initAmbientMesh(){
   const {x,y,w,h,radius:q}=r;
   ctx.beginPath();ctx.moveTo(x+q,y);ctx.lineTo(x+w-q,y);ctx.quadraticCurveTo(x+w,y,x+w,y+q);ctx.lineTo(x+w,y+h-q);ctx.quadraticCurveTo(x+w,y+h,x+w-q,y+h);ctx.lineTo(x+q,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-q);ctx.lineTo(x,y+q);ctx.quadraticCurveTo(x,y,x+q,y);ctx.closePath();
  }
- function blurGlassMesh(){
-  if(!blurCtx||!("filter" in ctx)||!catalogOptics.surfaces.length)return;
-  // Crop only the console, not the full viewport. Copy once for each optical
-  // depth, then replace the clipped pixels rather than layering a ghost image.
-  const dpr=canvas.width/w,dprY=canvas.height/h;
-  const x=Math.max(0,Math.floor((lens.x-8)*dpr)),y=Math.max(0,Math.floor((lens.y-8)*dprY));
-  const right=Math.min(canvas.width,Math.ceil((lens.x+lens.w+8)*dpr)),bottom=Math.min(canvas.height,Math.ceil((lens.y+lens.h+8)*dprY));
-  const bw=right-x,bh=bottom-y;if(bw<1||bh<1)return;
-  if(blurBuffer.width!==bw||blurBuffer.height!==bh){blurBuffer.width=bw;blurBuffer.height=bh;}
-  for(let depth=0;depth<2;depth++){
-   const surfaces=catalogOptics.surfaces.filter(s=>s.depth===depth);if(!surfaces.length)continue;
-   blurCtx.clearRect(0,0,bw,bh);blurCtx.drawImage(canvas,x,y,bw,bh,0,0,bw,bh);
-   ctx.save();ctx.beginPath();
-   for(const s of surfaces){
-    const px=lens.x+(s.x+lens.insetX)*lens.sx,py=lens.y+(s.y+lens.insetY)*lens.sy;
-    ctx.roundRect(px,py,s.w*lens.sx,s.h*lens.sy,s.radius*Math.min(lens.sx,lens.sy));
-   }
-   ctx.clip();ctx.clearRect(x/dpr,y/dprY,bw/dpr,bh/dprY);
-   const sigma=depth===0?catalogGlassBlur[0]:Math.sqrt(catalogGlassBlur[1]**2-catalogGlassBlur[0]**2);
-   ctx.filter="blur("+(sigma*dpr)+"px)";
-   ctx.drawImage(blurBuffer,x/dpr,y/dprY,bw/dpr,bh/dprY);ctx.restore();
-  }
- }
  function draw(){
   if(dirty)updateLens();
   ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
-  drawScene(false);
+  prepareEdges();drawScene(false);
   if(!lens||lens.x>=w||lens.y>=h||lens.x+lens.w<=0||lens.y+lens.h<=0)return;
   // Replace rather than overlay the original mesh under the glass; foreground content is unaffected.
-  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(true);blurGlassMesh();ctx.restore();
+  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(true);ctx.restore();
  }
  function resize(){
   const nw=canvas.clientWidth,nh=canvas.clientHeight;if(!nw||!nh)return;
@@ -1044,18 +1076,8 @@ function initConsoleFractures(){
   state.flash.classList.remove("is-impacting");void state.flash.offsetWidth;state.flash.classList.add("is-impacting");
  }
  const interactive="button,a,input,select,textarea,label,summary,[role=button],[role=link],[role=tab],[contenteditable]:not([contenteditable=false]),[tabindex]:not([tabindex='-1']),.note,.panel-heading,.source-row,.catalog-panel-probe,dialog";
- function updateFractureMasks(state,surfaces){
-  const rect=(lens,fill)=>svg("rect",{x:lens.x,y:lens.y,width:lens.w,height:lens.h,rx:lens.radius,fill});
-  const full=fill=>svg("rect",{x:0,y:0,width:state.width,height:state.height,fill});
-  const ordinary=surfaces.filter(s=>s.depth===0),nested=surfaces.filter(s=>s.depth===1);
-  // Mutually exclusive masks: the same animated network is sampled exactly once.
-  state.masks[0].replaceChildren(full("white"),...surfaces.map(s=>rect(s,"black")));
-  state.masks[1].replaceChildren(full("black"),...ordinary.map(s=>rect(s,"white")),...nested.map(s=>rect(s,"black")));
-  state.masks[2].replaceChildren(full("black"),...nested.map(s=>rect(s,"white")));
- }
  function project(state){
   const surfaces=catalogOptics.surfaces;
-  updateFractureMasks(state,surfaces);
   for(const item of state.artwork)item.el.setAttribute("d",catalogOpticalPath(item.points,surfaces,item.closed));
   const p=catalogGlassPoint(state.pattern.origin.x,state.pattern.origin.y,surfaces);
   state.layer.style.setProperty("--impact-x",p.x+"px");state.layer.style.setProperty("--impact-y",p.y+"px");
@@ -1143,25 +1165,10 @@ function initConsoleFractures(){
   const gradient=svg("radialGradient",{id,gradientUnits:"userSpaceOnUse",cx:pattern.origin.x,cy:pattern.origin.y,r:Math.max(120,Math.min(300,Math.min(width,height)*.8))});
   for(const [offset,color,opacity] of [[0,"#f1f6ff",.95],[.34,"#c6d9ed",.82],[1,"#91a9c3",.34]])gradient.append(svg("stop",{offset,"stop-color":color,"stop-opacity":opacity}));
   defs.append(gradient);art.append(defs);
-  const network=svg("g",{id:id+"-network",stroke:"url(#"+id+")"});defs.append(network);
-  const masks=[];
-  for(let tier=0;tier<3;tier++){
-   const maskId=id+"-mask-"+tier,mask=svg("mask",{id:maskId,maskUnits:"userSpaceOnUse",maskContentUnits:"userSpaceOnUse",x:0,y:0,width,height,"mask-type":"luminance"});
-   defs.append(mask);masks.push(mask);
-   const use=svg("use",{href:"#"+id+"-network"});
-   const view=svg("g",{mask:"url(#"+maskId+")"});
-   if(tier){
-    const filterId=id+"-blur-"+tier,filter=svg("filter",{id:filterId,filterUnits:"userSpaceOnUse",x:-8,y:-8,width:width+16,height:height+16,"color-interpolation-filters":"sRGB"});
-    filter.append(svg("feGaussianBlur",{stdDeviation:catalogGlassBlur[tier-1]}));
-    // Preserve the luminous core without adding a second sharp ghost.
-    const transfer=svg("feComponentTransfer");transfer.append(svg("feFuncA",{type:"linear",slope:tier===1?1.32:1.55}));filter.append(transfer);defs.append(filter);
-    use.setAttribute("filter","url(#"+filterId+")");
-   }
-   view.append(use);art.append(view);
-  }
+  const network=svg("g",{class:"console-fracture-network",stroke:"url(#"+id+")"});art.append(network);
   const flash=document.createElement("span");flash.className="console-fracture-flash";
-  layer.append(flash,art);card.append(layer);
-  const state={layer,network,pattern,flash,masks,width,height,artwork:[],timers:new Set(),stage:-1,started:performance.now(),lastGrowth:0,pressure:e.pointerType==="pen"?e.pressure:0,pointerId:e.pointerId,x:e.clientX,y:e.clientY,healing:false};
+  layer.append(flash,art);card.insertBefore(layer,catalogOptics.firstPlane);
+  const state={layer,network,pattern,flash,artwork:[],timers:new Set(),stage:-1,started:performance.now(),lastGrowth:0,pressure:e.pointerType==="pen"?e.pressure:0,pointerId:e.pointerId,x:e.clientX,y:e.clientY,healing:false};
   layers.add(state);held=state;
   catalogOptics.refresh();project(state);
   showStage(state,consoleCrackStage(0,state.pressure));

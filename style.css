@@ -822,12 +822,12 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 .console-fracture-line{
  fill:none;stroke-width:.92;stroke-linecap:round;stroke-linejoin:round;
  stroke-dasharray:1;stroke-dashoffset:1;opacity:var(--crack-light,.8);
- filter:drop-shadow(.6px .85px .45px #000b);
  animation:console-crack-grow var(--crack-grow,320ms) cubic-bezier(.16,.66,.23,1) var(--crack-lag,0ms) both,
  console-crack-stress var(--crack-period,900ms) ease-in-out calc(var(--crack-grow,320ms) + var(--crack-lag,0ms)) infinite;
 }
 .console-fracture-line.branch{stroke-width:.67}
-.console-fracture-line.facet{stroke-width:.5;filter:drop-shadow(.4px .6px .3px #0009)}
+.console-fracture-line.facet{stroke-width:.5}
+.console-fracture-network{filter:drop-shadow(.6px .85px .45px #000b)}
 @keyframes console-crack-grow{0%{stroke-dashoffset:1}32%{stroke-dashoffset:.52}71%{stroke-dashoffset:.17}100%{stroke-dashoffset:0}}
 @keyframes console-crack-stress{
  0%,100%{opacity:var(--crack-light,.8)}
@@ -898,3 +898,16 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 }
 .console-fracture-layer:has(.console-fracture-flash.is-impacting)::after{animation:console-glass-edge-impact 440ms ease-out both}
 @keyframes console-glass-edge-impact{0%{opacity:0}13%{opacity:.9}42%{opacity:.33}100%{opacity:0}}
+
+/* One shared optical compositing plane per depth, above all transmitted art
+   but below the controls. Parent and selected tab are siblings, so the second
+   pass samples the first without a nested backdrop-root boundary. */
+.catalog-page .console>.catalog-optical-plane{
+ position:absolute;left:0;top:0;z-index:0;pointer-events:none;
+ backdrop-filter:blur(var(--optical-blur)) brightness(var(--optical-light,1));
+ -webkit-backdrop-filter:blur(var(--optical-blur)) brightness(var(--optical-light,1));
+}
+.catalog-page .console>.catalog-optical-plane[hidden]{display:none}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){
+ .catalog-page .console>.catalog-optical-plane{display:none!important}
+}
