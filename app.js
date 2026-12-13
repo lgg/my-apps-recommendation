@@ -199,8 +199,8 @@ function meshRefractPoint(x,y,r){
  else if(qx>=qy)nx=Math.sign(ax);else ny=Math.sign(ay);
  // Wider convex bevel and a distinct magnification throughout the transmitted image.
  const t=Math.max(0,Math.min(1,distance/r.bevel));
- const bend=distance>=0?Math.sin(Math.PI*t)*42+12*(1-t):12*Math.max(0,1+distance/48);
- return {x:x+ax*.075-nx*bend,y:y+ay*.075-ny*bend};
+ const bend=distance>=0?Math.sin(Math.PI*t)*62+20*(1-t):20*Math.max(0,1+distance/56);
+ return {x:x+ax*.115-nx*bend,y:y+ay*.115-ny*bend};
 }
 
 function meshSignalPath(w,h,lens,random=Math.random){
@@ -253,13 +253,13 @@ function initAmbientMesh(){
  }
  function pushNode(n){nodes.push({...n,id:++id,alpha:0,dx:0,dy:0});}
  function startSignal(initial=false){
-  const path=meshSignalPath(w,h,lens),speed=rnd(105,165),color=pick(palette);
+  const path=meshSignalPath(w,h,lens),speed=rnd(155,215),color=pick(palette);
   const s={path,speed,color,head:0,next:0,station:0};
   signals.push(s);
   if(initial){s.head=Math.min(path.total*.34,speed*3);s.next=Math.max(0,s.head-speed*2.7);emitSignal(s);}
  }
  function emitSignal(s){
-  const spacing=w<700?46:42;
+  const spacing=w<700?42:38;
   while(s.next<=Math.min(s.head,s.path.total)){
    const p=meshPathPoint(s.path,s.next),count=Math.min(room("ambient"),s.station%3===0?3:2);
    for(let i=0;i<count;i++){
@@ -298,7 +298,7 @@ function initAmbientMesh(){
  }
  function updateLens(){
   dirty=false;const r=card.getBoundingClientRect();
-  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(66,r.width/3,r.height/3)}:null;
+  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(80,r.width/3,r.height/3)}:null;
  }
  function visual(n){return {x:n.x+n.dx,y:n.y+n.dy};}
  function updateTopology(dt){
@@ -315,7 +315,7 @@ function initAmbientMesh(){
  function rgba(c,a){return "rgba("+c+","+Math.min(1,Math.max(0,a))+")";}
  function nearGlass(a,b){return Math.max(a.x,b.x)>=lens.x-120&&Math.min(a.x,b.x)<=lens.x+lens.w+120&&Math.max(a.y,b.y)>=lens.y-120&&Math.min(a.y,b.y)<=lens.y+lens.h+120;}
  function drawScene(glass){
-  const boost=glass?1.38:1,R=radius();
+  const boost=glass?1.58:1,R=radius();
   for(const e of edges.values()){
    const a=visual(e.a),b=visual(e.b),dist=Math.hypot(a.x-b.x,a.y-b.y);
    const k=Math.max(0,1-dist/R)*Math.min(e.a.alpha,e.b.alpha)*e.opacity;
@@ -327,12 +327,12 @@ function initAmbientMesh(){
     const steps=Math.max(3,Math.ceil(dist/5));
     for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
    }
-   ctx.strokeStyle=rgba(e.a.color,k*.34*boost);ctx.lineWidth=(.55+k*.58)*(glass?1.12:1);ctx.stroke();
+   ctx.strokeStyle=rgba(e.a.color,k*.34*boost);ctx.lineWidth=(.55+k*.58)*(glass?1.22:1);ctx.stroke();
   }
   for(const n of nodes){
    const alpha=n.alpha*boost;if(alpha<.014)continue;
    const v=visual(n);if(glass&&!nearGlass(v,v))continue;
-   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*.53);ctx.fill();
+   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53));ctx.fill();
   }
  }
  function roundedPath(r){
@@ -355,7 +355,7 @@ function initAmbientMesh(){
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   dirty=true;updateLens();budget=clamp(budget,minBudget(),maxBudget());
-  if(!nodes.length&&!signals.length&&w>32&&h>32){startSignal(true);next=clock+rnd(5,8);}
+  if(!nodes.length&&!signals.length&&w>32&&h>32){startSignal(true);next=clock+rnd(3.8,6);}
   if(changed)topologyAt=clock;draw();
  }
  function resetStats(now=0){stats={start:now,draws:0,cost:0,raf:0,rafCount:0,lastRaf:0};}
@@ -368,7 +368,7 @@ function initAmbientMesh(){
   const elapsed=now-last;if(elapsed>=1000/30-1){
    last=now;const start=performance.now(),dt=Math.min(elapsed/1000,.07);clock+=dt;
    if(dirty)updateLens();
-   if(clock>=next&&w>32&&h>32){if(signals.length<(w<700?2:3))startSignal();next=clock+rnd(5,8);}
+   if(clock>=next&&w>32&&h>32){if(signals.length<(w<700?2:3))startSignal();next=clock+rnd(3.8,6);}
    advance(dt);updateTopology(dt);draw();
    stats.draws++;stats.cost+=performance.now()-start;
   }
