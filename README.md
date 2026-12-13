@@ -1,15 +1,15 @@
 <div align="center">
   <a href="https://github.com/lgg/my-apps-recommendation"><img src="assets/icon.svg" width="120" alt="LGG Recommended Apps repository"></a>
-  <p><a href="https://github.com/lgg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/lgg-dark.svg"><img src="assets/readme/lgg-light.svg" width="45" height="35" alt="lgg"></picture></a> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-dark.svg"><img src="assets/readme/title-light.svg" width="274" height="39" alt="Recommended Apps"></picture></p>
-  <p>One collection. All your devices.</p>
+  <p><a href="https://github.com/lgg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/lgg-dark.svg"><img src="assets/readme/lgg-light.svg" width="45" height="35" alt="lgg"></picture></a> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-dark.svg"><img src="assets/readme/title-light.svg" width="274" height="39" alt="Recommended Apps"></picture><br>
+  One collection. All your devices.</p>
 </div>
 
 ---
 
 <div align="center">
   <p>
-    <a href="https://lgg.github.io/my-apps-recommendation/"><img src="https://img.shields.io/badge/Open%20the%20catalog-181717?style=for-the-badge&amp;logo=bookstack&amp;logoColor=white" height="34" alt="Open the catalog"></a>&nbsp;&nbsp;&nbsp;
-    <a href="https://github.com/lgg"><img src="https://img.shields.io/badge/Follow%20me%20on%20GitHub-30363D?style=for-the-badge&amp;logo=github&amp;logoColor=white" height="34" alt="Follow me on GitHub"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/"><img src="assets/readme/catalog.svg" width="224" height="64" alt="Open the catalog"></a>&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/lgg"><img src="assets/readme/follow.svg" width="224" height="64" alt="Follow me on GitHub"></a>
   </p>
 </div>
 
