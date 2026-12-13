@@ -35,13 +35,24 @@ async function load(file){if(!cache.has(file)){const pending=fetch("sources/"+fi
 async function select(platform,writeHash=false){const n=++revision,c=configs[platform],url=root+"sources/"+c.file+".json";
  if(writeHash&&location.hash!=="#"+platform)history.replaceState(null,"","#"+platform);
  tabs.forEach(b=>{const selected=b.dataset.platform===platform;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
- $("panel").setAttribute("aria-labelledby","tab-"+platform);$("panel").dataset.activePlatform=platform;$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);$("qr-link").href=url;$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=platform==="windows"?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;$("note").textContent=platform==="windows"?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":c.note;$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
+ $("panel").setAttribute("aria-labelledby","tab-"+platform);$("panel").dataset.activePlatform=platform;$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);if($("qr-preview").open)$("qr-preview").close();$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=platform==="windows"?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;$("note").textContent=platform==="windows"?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":c.note;$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
  if(platform==="windows"){const preview=$("actions").querySelector('a[href^="updainium://action/catalog?"]');if(preview)preview.title="Preview the catalog in Updainium";}
  try{const data=await load(c.file);if(n!==revision)return;const count=c.file==="updainium"?data.apps.filter(a=>Array.isArray(a.variants)&&a.variants.some(v=>(v.platform===platform||v.platform==="any")&&v.provider!=="metadata")).length:data.apps.length;
  $("count").textContent=count?count+" "+(count===1?"app":"apps")+" in this collection":"No apps in this collection yet";if(platform==="android")actionsFor(platform,url,data);
  }catch(e){if(n!==revision)return;$("count").textContent="Collection unavailable · try reloading";if(platform==="android")actionsFor(platform,url,null);}
 }
 tabs.forEach((b,i)=>{b.addEventListener("click",()=>select(b.dataset.platform,true));b.addEventListener("keydown",e=>{let j;if(e.key==="ArrowRight")j=(i+1)%tabs.length;else if(e.key==="ArrowLeft")j=(i+tabs.length-1)%tabs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;else return;e.preventDefault();tabs[j].focus();select(tabs[j].dataset.platform,true);});});
+const qrPreview=$("qr-preview"),qrPreviewImage=$("qr-preview-image");
+$("qr-link").addEventListener("click",()=>{
+ const qr=$("qr");
+ if(qrPreview.open||$("qr-link").hidden||!qr.complete||!qr.naturalWidth)return;
+ qrPreviewImage.src=qr.currentSrc||qr.src;qrPreviewImage.alt=qr.alt;
+ qrPreview.showModal();
+});
+$("qr-preview-close").addEventListener("click",()=>qrPreview.close());
+qrPreview.addEventListener("click",e=>{if(e.target===qrPreview)qrPreview.close();});
+qrPreview.addEventListener("close",()=>{qrPreviewImage.removeAttribute("src");qrPreviewImage.alt="";if(!$("qr-link").hidden)$("qr-link").focus({preventScroll:true});});
+qrPreviewImage.addEventListener("error",()=>{if(qrPreview.open)qrPreview.close();});
 $("qr").addEventListener("error",()=>{$("qr-link").hidden=true;});
 function toast(s){$("toast").textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").textContent="",2400);}
 $("copy").addEventListener("click",async()=>{const el=$("source");try{await navigator.clipboard.writeText(el.value);toast("Source URL copied");}catch{el.focus();el.select();try{if(document.execCommand("copy"))toast("Source URL copied");else toast("Select and copy the URL");}catch{toast("Select and copy the URL");}}});
