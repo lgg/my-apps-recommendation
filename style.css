@@ -53,7 +53,9 @@
 .catalog-page .tabs button.flow-refractive[aria-selected=true]{backdrop-filter:var(--flow-lens) saturate(125%);-webkit-backdrop-filter:var(--flow-lens) saturate(125%)}
 .catalog-page .panel{grid-template-columns:minmax(0,1fr) 150px;gap:15px 20px;align-items:center;padding:25px 6px 6px}
 .panel-heading{grid-column:1/-1;text-align:center}
-.catalog-page h2{margin:0 0 7px;font-size:clamp(23px,3vw,30px);letter-spacing:-.04em;font-weight:650}
+.catalog-page h2{margin:0 0 10px;font-size:clamp(23px,3vw,30px);letter-spacing:-.04em;font-weight:650}
+.catalog-page .manager-caption{font-size:14px;font-weight:550;line-height:1.45;color:var(--muted);margin:0 0 7px}
+.catalog-page .manager-caption a{color:var(--fg)}
 #manager a{color:inherit;text-decoration:underline;text-decoration-color:#ffffff38;text-decoration-thickness:1px;text-underline-offset:5px;transition:text-decoration-color .25s}
 #manager a:hover,#manager a:focus-visible{text-decoration-color:currentColor}
 .manager-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 12px}
