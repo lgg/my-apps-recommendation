@@ -79,43 +79,45 @@ https://lgg.github.io/my-apps-recommendation/sources/altstore.json
 
 GitHub's README renderer restricts custom URI schemes in clickable links, so the buttons use a minimal HTTPS launcher. The native links below use the same public JSON URLs and can be copied into a compatible launcher. AltStore PAL is not supported by this Classic-format source.
 
-**Updainium (Windows / macOS)**
+<p align="center"><strong>Updainium (Windows / macOS)</strong></p>
 
 ```text
 updainium://action/subscribe-catalog?url=https%3A%2F%2Flgg.github.io%2Fmy-apps-recommendation%2Fsources%2Fupdainium.json
 ```
 
-**LiveContainer**
+<p align="center"><strong>LiveContainer</strong></p>
 
 ```text
 livecontainer://source?url=https%3A%2F%2Flgg.github.io%2Fmy-apps-recommendation%2Fsources%2Faltstore.json
 ```
 
-**AltStore Classic**
+<p align="center"><strong>AltStore Classic</strong></p>
 
 ```text
 altstore-classic://source?url=https%3A%2F%2Flgg.github.io%2Fmy-apps-recommendation%2Fsources%2Faltstore.json
 ```
 
-**SideStore**
+<p align="center"><strong>SideStore</strong></p>
 
 ```text
 sidestore://source?url=https%3A%2F%2Flgg.github.io%2Fmy-apps-recommendation%2Fsources%2Faltstore.json
 ```
 
-**Feather**
+<p align="center"><strong>Feather</strong></p>
 
 ```text
 feather://source/https://lgg.github.io/my-apps-recommendation/sources/altstore.json
 ```
 
-**AltLoad**
+<p align="center"><strong>AltLoad</strong></p>
 
 ```text
 altload://source?url=https%3A%2F%2Flgg.github.io%2Fmy-apps-recommendation%2Fsources%2Faltstore.json
 ```
 
-**Obtainium:** bulk import uses `obtainium://apps/<URL-encoded JSON array>`, not a remote JSON URL. The import button reads the current collection and builds this payload. Empty collections have nothing to import.
+<p align="center"><strong>Obtainium</strong></p>
+
+bulk import uses `obtainium://apps/<URL-encoded JSON array>`, not a remote JSON URL. The import button reads the current collection and builds this payload. Empty collections have nothing to import.
 
 ---
 
