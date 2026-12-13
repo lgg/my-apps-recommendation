@@ -388,3 +388,20 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
  .catalog-page .panel[data-active-platform="ios"]{grid-template-areas:"manager" "qr" "info";grid-template-rows:auto auto auto}
  .catalog-page .ios-manager .ios-manager-art{width:28px;height:28px}
 }
+
+/* Final iOS polish: quiet brand tints at rest, full color on interaction. */
+.catalog-page .ios-manager .ios-manager-idle{color:color-mix(in srgb,var(--manager-color) 36%,#b9bdcb)}
+.catalog-page .panel[data-active-platform="ios"] .actions .ios-add-prefix{opacity:.83}
+@media(max-width:560px){
+ .catalog-page .panel[data-active-platform="ios"] .ios-managers{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .catalog-page .ios-manager:nth-child(-n+2){grid-column:span 3}
+ .catalog-page .ios-manager:nth-child(n+3){grid-column:span 2}
+ .catalog-page .ios-manager{min-height:50px;padding:7px 5px}
+ .catalog-page .ios-manager>.ios-manager-label{overflow-wrap:anywhere}
+}
+@media(max-width:400px){
+ .catalog-page .ios-manager:nth-child(n+3){flex-direction:column;gap:4px;min-height:58px}
+ .catalog-page .ios-manager:nth-child(n+3) .ios-manager-art{width:26px;height:26px}
+ .catalog-page .panel[data-active-platform="ios"] .actions>*{font-size:11px;gap:5px}
+ .catalog-page .panel[data-active-platform="ios"] .actions .custom-art{width:23px;height:23px}
+}
