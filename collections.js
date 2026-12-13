@@ -204,9 +204,38 @@
     fracture.innerHTML='<defs><radialGradient id="ios-fracture-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="155"><stop stop-color="#f2f7ff" stop-opacity=".85"/><stop offset=".45" stop-color="#cad9ed" stop-opacity=".65"/><stop offset="1" stop-color="#91a9c8" stop-opacity=".14"/></radialGradient><radialGradient id="ios-fracture-impact" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="295"><stop stop-color="#e6efff" stop-opacity=".78"/><stop offset=".55" stop-color="#b5c8e1" stop-opacity=".45"/><stop offset="1" stop-color="#a7bddb" stop-opacity=".06"/></radialGradient></defs>'+
       '<g class="glass-crack-network" stroke="url(#ios-fracture-light)">'+lines(cracks,"crack-main")+lines(branches,"crack-branch")+'</g>'+
       '<g class="glass-crack-impact" stroke="url(#ios-fracture-impact)">'+lines(impact,"crack-impact")+'</g>'+
-      '<g class="glass-hover-chips" fill="#dbe8f9"><path d="M-19 -12l4 -1 -1 4z" style="--dx:-13px;--dy:-9px;--lag:.12s"/><path d="M-25 8l3 -2 1 4z" style="--dx:-20px;--dy:6px;--lag:.16s"/><path d="M-8 22l3 -2 1 4z" style="--dx:-10px;--dy:17px;--lag:.2s"/><path d="M11 17l3 1 -2 3z" style="--dx:9px;--dy:15px;--lag:.18s"/></g>';
+      '<g class="glass-hover-chips" fill="#dbe8f9"></g>';
     closeButton.classList.remove("ios-close-striking","ios-close-healing");
     closeButton.replaceChildren(fracture,art);
+  }
+  // Randomize only the small hover chips, not the crack network or the click fragments.
+  function scatterHoverChips(){
+    const group=closeButton.querySelector(".glass-hover-chips");
+    if(!group)return;
+    const ns="http://www.w3.org/2000/svg",random=(min,max)=>min+Math.random()*(max-min);
+    const count=8+Math.floor(Math.random()*4),phase=random(-.18,.18),chips=[];
+    for(let i=0;i<count;i++){
+      // Spread over the visible glass below and to the left of the corner.
+      const angle=.24+phase+(i+.5)*3.65/count+random(-.16,.16);
+      const ux=Math.cos(angle),uy=Math.sin(angle),radius=random(12,23),size=random(1.4,3.8);
+      const x=ux*radius,y=uy*radius,travel=random(9,24),side=random(-5,5);
+      const chip=document.createElementNS(ns,i%4===0?"circle":"path");
+      if(i%4===0){
+        chip.setAttribute("cx",x.toFixed(2));chip.setAttribute("cy",y.toFixed(2));chip.setAttribute("r",(size*.32).toFixed(2));
+      }else{
+        const a=angle+random(-1.1,1.1),vx=Math.cos(a)*size,vy=Math.sin(a)*size;
+        chip.setAttribute("d","M"+x.toFixed(2)+" "+y.toFixed(2)+"l"+vx.toFixed(2)+" "+vy.toFixed(2)+" "+(-vx*.62-vy*.58).toFixed(2)+" "+(-vy*.62+vx*.58).toFixed(2)+"z");
+      }
+      chip.setAttribute("fill",["#e9f2ff","#c5d8ef","#dce8f9"][i%3]);
+      chip.style.setProperty("--dx",(ux*travel-uy*side).toFixed(2)+"px");
+      chip.style.setProperty("--dy",(uy*travel+ux*side).toFixed(2)+"px");
+      chip.style.setProperty("--lag",random(.32,.43).toFixed(3)+"s");
+      chip.style.setProperty("--chip-opacity",random(.48,.83).toFixed(2));
+      chips.push(chip);
+    }
+    group.replaceChildren(...chips);
+    // Materialize the hidden state before the hover class triggers the outward transition.
+    if(chips.length)getComputedStyle(chips[0]).transform;
   }
   // Preserve the currently drawn fraction across interrupted hover, recovery and dismissal.
   function closeCrackPaths(){return Array.from(closeButton.querySelectorAll(".crack-main,.crack-branch"));}
@@ -227,6 +256,7 @@
     const paths=closeCrackPaths();
     paths.forEach(path=>path.style.setProperty("--crack-from",getComputedStyle(path).strokeDashoffset));
     closeButton.classList.remove("ios-close-healing");
+    scatterHoverChips();
     closeButton.classList.add("ios-close-striking");
   });
   function healCloseGlass(){

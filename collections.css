@@ -344,8 +344,8 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .26s;
 }
 @media(hover:hover){
-  .collection-dialog[data-platform="ios"] .collection-close:hover .glass-hover-chips>*{
-    opacity:.7;transform:translate(var(--dx),var(--dy)) scale(1);transition-delay:var(--lag,0s)
+  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .glass-hover-chips>*{
+    opacity:var(--chip-opacity,.7);transform:translate(var(--dx),var(--dy)) scale(1);transition-delay:var(--lag,0s)
   }
 }
 .collection-dialog[data-platform="ios"].ios-closing .ios-glass-fracture .glass-crack{
@@ -375,15 +375,15 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   will-change:transform;
 }
 @keyframes ios-cross-strike{
-  0%{transform:translateY(0px) scale(1.06)}
-  12%{transform:translateY(-2px) scale(1.34)}
-  25%{transform:translateY(1px) scale(.79)}
-  38%{transform:translateY(-.6px) scale(1.15)}
-  48%{transform:translateY(0px) scale(1.06)}
-  60%{transform:translateY(-1.7px) scale(1.30)}
-  73%{transform:translateY(.8px) scale(.82)}
-  87%{transform:translateY(-.5px) scale(1.13)}
-  100%{transform:translateY(0px) scale(1.06)}
+  0%{transform:translate(0px,0px) rotate(0deg) scale(1.06)}
+  12%{transform:translate(-.3px,-2px) rotate(-2deg) scale(1.34)}
+  25%{transform:translate(.75px,1px) rotate(8deg) scale(.79)}
+  38%{transform:translate(.25px,-.6px) rotate(2deg) scale(1.15)}
+  48%{transform:translate(0px,0px) rotate(0deg) scale(1.06)}
+  60%{transform:translate(.3px,-1.7px) rotate(2deg) scale(1.30)}
+  73%{transform:translate(-.75px,.8px) rotate(-7deg) scale(.82)}
+  87%{transform:translate(-.25px,-.5px) rotate(-2deg) scale(1.13)}
+  100%{transform:translate(0px,0px) rotate(0deg) scale(1.06)}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-pressure{
   animation:ios-pressure-out 1.56s ease-out both;
