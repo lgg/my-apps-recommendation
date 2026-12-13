@@ -169,7 +169,43 @@
   function iosCloseArt(){
     const art=svg("apps","ios-close-art");art.setAttribute("viewBox","0 0 36 36");
     art.innerHTML='<defs><linearGradient id="ios-close-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f5fc"/><stop offset=".5" stop-color="#b9c9dd"/><stop offset="1" stop-color="#78889e"/></linearGradient></defs><g class="ios-close-orbit"><circle cx="18" cy="18" r="13" pathLength="1" fill="none" stroke="#adbed7" stroke-width=".8" stroke-dasharray=".19 .81" stroke-linecap="round"/><circle cx="18" cy="18" r="10.8" pathLength="1" fill="none" stroke="#d7e5f7" stroke-width=".6" stroke-dasharray=".12 .88" stroke-dashoffset="-.5"/></g><g class="ios-close-cross" fill="none" stroke-linecap="round"><path class="ios-close-arm arm-a" d="M11 11 25 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-b" d="M25 11 11 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-a" d="M11 10.7 25 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/><path class="ios-close-arm arm-b" d="M25 10.7 11 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/></g><g class="ios-close-flare" fill="#dbe9fc" stroke="none"><path d="m28 6 .8 2.2L31 9l-2.2.8L28 12l-.8-2.2L25 9l2.2-.8z"/><circle cx="7" cy="26" r="1"/></g><g class="ios-close-fragments" fill="#dce8f8" stroke="none"><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:12px"/><circle cx="18" cy="18" r="1" style="--dx:0px;--dy:-15px"/><circle cx="18" cy="18" r="1" style="--dx:15px;--dy:0px"/></g>';
-    closeButton.replaceChildren(art);
+    const fracture=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    fracture.setAttribute("class","ios-glass-fracture");
+    fracture.setAttribute("viewBox","-300 -88 390 388");
+    fracture.setAttribute("aria-hidden","true");fracture.setAttribute("focusable","false");
+    // All coordinates originate at the close button's optical center, in CSS pixels.
+    const cracks=[
+      ["M0 0 -12 -9 -24 -8 -34 -19 -48 -23 -58 -36",0],
+      ["M0 0 -15 5 -25 2 -40 13 -57 10 -76 24 -99 20 -120 34",.025],
+      ["M0 0 -8 16 -18 25 -15 37 -31 55 -34 75 -48 88",.045],
+      ["M0 0 7 15 3 27 15 39 11 55 24 76",.065],
+      ["M0 0 12 -5 22 -17 34 -20 43 -33",.035],
+      ["M0 0 -3 -12 3 -23 -4 -36",.05]
+    ];
+    const branches=[
+      ["M-34 -19 -39 -9 -53 -4",.15],
+      ["M-40 13 -46 28 -65 37 -71 49",.14],
+      ["M-76 24 -85 13 -99 7",.19],
+      ["M-31 55 -49 58 -62 69",.18],
+      ["M-15 37 -5 43 -7 57",.16],
+      ["M15 39 29 44 35 58",.18],
+      ["M-24 -8 -31 0",.12]
+    ];
+    const impact=[
+      ["M-120 34 -142 22 -165 37 -190 29 -218 46 -252 40 -290 60",0],
+      ["M-48 88 -60 113 -55 140 -76 168 -69 199 -96 237 -109 278",.015],
+      ["M-71 49 -88 63 -107 60 -126 82 -155 87 -181 107",.025],
+      ["M24 76 17 104 32 131 25 163 43 198",.02],
+      ["M-58 -36 -87 -39 -108 -57 -140 -55",.03],
+      ["M-165 37 -172 12 -196 1",.045],
+      ["M-76 168 -110 163 -130 184 -157 177",.045]
+    ];
+    const lines=(items,kind)=>items.map(([d,delay])=>'<path class="glass-crack '+kind+'" d="'+d+'" pathLength="1" style="--lag:'+delay+'s"/>').join("");
+    fracture.innerHTML='<defs><radialGradient id="ios-fracture-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="155"><stop stop-color="#f2f7ff" stop-opacity=".85"/><stop offset=".45" stop-color="#cad9ed" stop-opacity=".65"/><stop offset="1" stop-color="#91a9c8" stop-opacity=".14"/></radialGradient><radialGradient id="ios-fracture-impact" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="295"><stop stop-color="#e6efff" stop-opacity=".78"/><stop offset=".55" stop-color="#b5c8e1" stop-opacity=".45"/><stop offset="1" stop-color="#a7bddb" stop-opacity=".06"/></radialGradient></defs>'+
+      '<g class="glass-crack-network" stroke="url(#ios-fracture-light)">'+lines(cracks,"crack-main")+lines(branches,"crack-branch")+'</g>'+
+      '<g class="glass-crack-impact" stroke="url(#ios-fracture-impact)">'+lines(impact,"crack-impact")+'</g>'+
+      '<g class="glass-hover-chips" fill="#dbe8f9"><path d="M-19 -12l4 -1 -1 4z" style="--dx:-13px;--dy:-9px;--lag:.12s"/><path d="M-25 8l3 -2 1 4z" style="--dx:-20px;--dy:6px;--lag:.16s"/><path d="M-8 22l3 -2 1 4z" style="--dx:-10px;--dy:17px;--lag:.2s"/><path d="M11 17l3 1 -2 3z" style="--dx:9px;--dy:15px;--lag:.18s"/></g>';
+    closeButton.replaceChildren(fracture,art);
   }
   const searchWrap=search.parentElement,searchLight=create("span","ios-search-light");
   searchLight.setAttribute("aria-hidden","true");searchWrap.prepend(searchLight);
