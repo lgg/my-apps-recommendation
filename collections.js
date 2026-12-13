@@ -208,9 +208,24 @@
     closeButton.classList.remove("ios-close-striking","ios-close-healing");
     closeButton.replaceChildren(fracture,art);
   }
+  // Preserve the currently drawn fraction across interrupted hover, recovery and dismissal.
+  function closeCrackPaths(){return Array.from(closeButton.querySelectorAll(".crack-main,.crack-branch"));}
+  function freezeCloseCracks(){
+    const paths=closeCrackPaths(),offsets=paths.map(path=>getComputedStyle(path).strokeDashoffset);
+    paths.forEach((path,i)=>{path.style.strokeDashoffset=offsets[i];});
+    return paths;
+  }
+  function releaseCloseCracks(paths){
+    // Commit the captured frame before restoring the ordinary recovery/dismiss transition.
+    if(paths.length)getComputedStyle(paths[0]).strokeDashoffset;
+    paths.forEach(path=>path.style.removeProperty("stroke-dashoffset"));
+  }
   // Start recovery only after a real pointer interaction, never on initial dialog focus.
   closeButton.addEventListener("pointerenter",e=>{
     if(platform!=="ios"||e.pointerType==="touch"||reduceMotion.matches||dialog.classList.contains("ios-closing"))return;
+    if(closeButton.classList.contains("ios-close-striking"))return;
+    const paths=closeCrackPaths();
+    paths.forEach(path=>path.style.setProperty("--crack-from",getComputedStyle(path).strokeDashoffset));
     closeButton.classList.remove("ios-close-healing");
     closeButton.classList.add("ios-close-striking");
   });
@@ -218,8 +233,10 @@
     if(!closeButton.classList.contains("ios-close-striking"))return;
     const cross=closeButton.querySelector(".ios-close-cross");
     if(cross)cross.style.setProperty("--heal-from",getComputedStyle(cross).transform);
+    const paths=freezeCloseCracks();
     closeButton.classList.remove("ios-close-striking");
     if(dialog.open&&!dialog.classList.contains("ios-closing")&&!reduceMotion.matches)closeButton.classList.add("ios-close-healing");
+    releaseCloseCracks(paths);
   }
   closeButton.addEventListener("pointerleave",healCloseGlass);
   closeButton.addEventListener("pointercancel",healCloseGlass);
@@ -405,8 +422,9 @@
     if(dialog.classList.contains("ios-closing"))return;
     const cross=closeButton.querySelector(".ios-close-cross");
     if(cross)cross.style.setProperty("--burst-from",getComputedStyle(cross).transform);
+    const paths=freezeCloseCracks();
     closeButton.classList.remove("ios-close-striking","ios-close-healing");
-    dialog.classList.add("ios-closing");const n=revision;
+    dialog.classList.add("ios-closing");releaseCloseCracks(paths);const n=revision;
     setTimeout(()=>{if(dialog.open&&n===revision)dialog.close();},340);
   });
   dialog.addEventListener("click",e=>{if(e.target!==dialog)return;if(platform!=="ios"){dialog.close();return;}const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});

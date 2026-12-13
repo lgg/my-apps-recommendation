@@ -344,9 +344,6 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .26s;
 }
 @media(hover:hover){
-  .collection-dialog[data-platform="ios"] .collection-close:hover :is(.crack-main,.crack-branch){
-    stroke-dashoffset:0;transition-delay:var(--lag,0s);transition-timing-function:cubic-bezier(.15,.7,.25,1)
-  }
   .collection-dialog[data-platform="ios"] .collection-close:hover .glass-hover-chips>*{
     opacity:.7;transform:translate(var(--dx),var(--dy)) scale(1);transition-delay:var(--lag,0s)
   }
@@ -400,16 +397,28 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   73%{opacity:.84;transform:scale(.85)}
   100%{opacity:0;transform:scale(2.05)}
 }
-@media(hover:hover){
-  .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:hover .crack-main{
-    transition-delay:calc(.29s + var(--lag,0s));transition-duration:1.2s;
-    transition-timing-function:cubic-bezier(.65,.12,.3,.92);
-    transition-timing-function:linear(0, .04 8%, .15 25%, .28 48%, .43 69%, .78 84%, .96 96%, 1);
-  }
-  .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:hover .crack-branch{
-    transition-delay:calc(.91s + var(--lag,0s));transition-duration:.44s;
-    transition-timing-function:cubic-bezier(.45,.1,.2,1);
-  }
+/* CSS animations, not transitions, share the glyph's animation start time.
+   Keep the first strike at 25%, the second at 73%, and finish together. */
+.collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking .crack-main{
+  animation:ios-crack-grow 1.56s linear both;transition:none;
+}
+.collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking .crack-branch{
+  animation:ios-crack-branch-grow 1.56s linear both;transition:none;
+}
+@keyframes ios-crack-grow{
+  0%,25%{stroke-dashoffset:var(--crack-from,1)}
+  38%{stroke-dashoffset:calc(var(--crack-from,1) * .94)}
+  60%{stroke-dashoffset:calc(var(--crack-from,1) * .78)}
+  73%{stroke-dashoffset:calc(var(--crack-from,1) * .65)}
+  84%{stroke-dashoffset:calc(var(--crack-from,1) * .32)}
+  96%{stroke-dashoffset:calc(var(--crack-from,1) * .04)}
+  100%{stroke-dashoffset:0}
+}
+@keyframes ios-crack-branch-grow{
+  0%,73%{stroke-dashoffset:var(--crack-from,1)}
+  81%{stroke-dashoffset:calc(var(--crack-from,1) * .88)}
+  93%{stroke-dashoffset:calc(var(--crack-from,1) * .22)}
+  100%{stroke-dashoffset:0}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-cross{
   animation:ios-cross-heal .85s cubic-bezier(.2,.7,.25,1) both;
