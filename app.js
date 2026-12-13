@@ -817,6 +817,188 @@ function initStableCatalogPanel(){
  desktop.addEventListener("change",()=>schedule(true));
  document.fonts?.ready.then(()=>schedule(true));
 }
+
+/* Empty console glass: a bounded, staged fracture with independent growth and healing.
+   Geometry is in the console's local CSS pixels, never in viewport coordinates. */
+function buildConsoleCrackPattern(x,y,width,height,random=Math.random){
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)),rnd=(a,b)=>a+random()*(b-a);
+ const inset=1,w=Math.max(2,width),h=Math.max(2,height);
+ const point=(px,py)=>({x:clamp(px,inset,w-inset),y:clamp(py,inset,h-inset)});
+ const origin=point(x,y),edge=Math.min(origin.x,w-origin.x,origin.y,h-origin.y);
+ const size=Math.min(w,h),nearEdge=edge<Math.min(48,size*.18);
+ const paths=[],chips=[];
+ function distance(p,angle){
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  const a=dx>0?(w-inset-p.x)/dx:dx<0?(inset-p.x)/dx:Infinity;
+  const b=dy>0?(h-inset-p.y)/dy:dy<0?(inset-p.y)/dy:Infinity;
+  return Math.max(0,Math.min(a,b));
+ }
+ function route(p,angle,length,steps){
+  const points=[p];let direction=angle,sign=random()<.5?-1:1;
+  for(let i=0;i<steps;i++){
+   const prev=points.at(-1);
+   if(i>0){direction+=sign*rnd(.15,.55);sign*=-1;}
+   const step=Math.min(length/steps*rnd(.80,1.15),distance(prev,direction)*.96);
+   if(step<3)break;
+   points.push(point(prev.x+Math.cos(direction)*step,prev.y+Math.sin(direction)*step));
+  }
+  return points;
+ }
+ function add(points,stage,kind){
+  if(points.length<2)return false;
+  const length=points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);
+  if(length<5)return false;
+  paths.push({points,length,stage,kind,delay:rnd(0,kind==="main"?65:125),period:rnd(650,1200),opacity:kind==="main"?rnd(.62,.95):rnd(.32,.68)});
+  return true;
+ }
+ function branch(p,angle,reach,stage){
+  const direction=angle+(random()<.5?-1:1)*rnd(.65,1.32);
+  add(route(p,direction,Math.min(reach*rnd(.18,.37),distance(p,direction)*.92),2+Math.floor(random()*2)),stage,"branch");
+ }
+ const heading=rnd(0,Math.PI*2),count=nearEdge?9:7+Math.floor(random()*2);
+ const candidates=[];
+ for(let i=0;i<count;i++){
+  const angle=heading+i/count*Math.PI*2+rnd(-.19,.19),room=distance(origin,angle);
+  if(room>12)candidates.push({angle,room});
+ }
+ // Edge impacts favor directions that actually have glass ahead of them.
+ // The center keeps a more balanced radial distribution.
+ if(nearEdge)candidates.sort((a,b)=>b.room-a.room);
+ const primary=Math.min(candidates.length,nearEdge?3:4);
+ candidates.forEach(({angle,room},i)=>{
+  const stage=i<primary?0:i<primary+2?1:2;
+  const reach=Math.min(room*.95,Math.min(w,h)*rnd(.28,.61)+Math.max(w,h)*rnd(.035,.12),265);
+  const points=route(origin,angle,reach,4+Math.floor(random()*3));
+  if(!add(points,stage,"main"))return;
+  const junction=points[Math.min(points.length-1,2+Math.floor(random()*2))];
+  branch(junction,angle,reach,stage);
+  if(stage<2&&points.length>=4){
+   const tip=points.at(-1),prev=points.at(-2),direction=Math.atan2(tip.y-prev.y,tip.x-prev.x)+rnd(-.45,.45);
+   add(route(tip,direction,Math.min(reach*.48,distance(tip,direction)*.9),3),stage+1,"branch");
+   branch(points[1],angle,reach,stage+1);
+  }
+  if(chips.length<10){
+   const p=points[1],s=rnd(1.3,3.8),turn=rnd(-1,1);
+   const cx=Math.cos(angle),cy=Math.sin(angle);
+   chips.push({x:p.x,y:p.y,size:s,angle,dx:cx*rnd(2,7)-cy*turn*2,dy:cy*rnd(2,7)+cx*turn*2,stage,delay:rnd(45,170)});
+  }
+ });
+ return {origin,nearEdge,paths,chips};
+}
+function consoleCrackStage(holdMs,pressure=0){
+ return holdMs>=720||pressure>.85?2:holdMs>=250||pressure>.65?1:0;
+}
+function initConsoleFractures(){
+ const card=document.querySelector(".catalog-page .console");if(!card)return;
+ const ns="http://www.w3.org/2000/svg",layers=new Set();let held=null,serial=0;
+ const interactive="button,a,input,select,textarea,label,summary,[role=button],[role=link],[role=tab],[contenteditable]:not([contenteditable=false]),[tabindex]:not([tabindex='-1']),.note,.panel-heading,.source-row,.catalog-panel-probe,dialog";
+ function svg(tag,attrs={}){
+  const el=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+  return el;
+ }
+ function eligible(target){return target instanceof Element&&card.contains(target)&&!target.closest(interactive);}
+ function dispose(state){
+  if(!layers.has(state))return;
+  for(const timer of state.timers)clearTimeout(timer);
+  state.layer.remove();layers.delete(state);if(held===state)held=null;
+ }
+ function later(state,fn,ms){
+  const id=setTimeout(()=>{state.timers.delete(id);if(layers.has(state))fn();},ms);
+  state.timers.add(id);
+ }
+ function showStage(state,stage){
+  if(state.healing||stage<=state.stage)return;
+  state.lastGrowth=performance.now();
+  for(const line of state.pattern.paths){
+   if(line.stage<=state.stage||line.stage>stage)continue;
+   const d=line.points.map((p,i)=>(i?"L":"M")+p.x.toFixed(2)+" "+p.y.toFixed(2)).join(" ");
+   const path=svg("path",{d,pathLength:1,class:"console-fracture-line "+line.kind});
+   path.style.setProperty("--crack-lag",line.delay.toFixed(0)+"ms");
+   path.style.setProperty("--crack-grow",Math.round(165+Math.min(210,line.length*.85))+"ms");
+   path.style.setProperty("--crack-period",line.period.toFixed(0)+"ms");
+   path.style.setProperty("--crack-light",line.opacity.toFixed(2));
+   path.style.setProperty("--crack-heal-lag",Math.round(Math.min(155,line.stage*38+(line.kind==="main"?65:0)+line.delay*.25))+"ms");
+   state.network.append(path);
+  }
+  for(const chip of state.pattern.chips){
+   if(chip.stage<=state.stage||chip.stage>stage)continue;
+   const {x,y,size:s,angle}=chip,c=Math.cos(angle),v=Math.sin(angle);
+   const points=[[x,y],[x+c*s-v*s*.6,y+v*s+c*s*.6],[x+c*s*1.7,y+v*s*1.7]].map(p=>p.map(n=>n.toFixed(2)).join(",")).join(" ");
+   const shard=svg("polygon",{points,class:"console-fracture-chip"});
+   shard.style.setProperty("--chip-x",chip.dx.toFixed(2)+"px");shard.style.setProperty("--chip-y",chip.dy.toFixed(2)+"px");
+   shard.style.setProperty("--chip-lag",chip.delay.toFixed(0)+"ms");
+   shard.style.setProperty("--crack-period",Math.round(770+chip.delay*2)+"ms");
+   state.network.append(shard);
+  }
+  state.stage=stage;
+ }
+ function heal(state){
+  if(state.healing)return;state.healing=true;
+  const duration=560+state.stage*145;
+  state.layer.style.setProperty("--heal-duration",duration+"ms");
+  // Read every current frame before changing any animation state.
+  const parts=[...state.network.children].map(el=>{
+   const style=getComputedStyle(el);return {el,offset:style.strokeDashoffset,opacity:style.opacity,transform:style.transform};
+  });
+  for(const {el,offset,opacity,transform} of parts){
+   el.style.setProperty("--heal-from",offset);
+   el.style.setProperty("--heal-opacity",opacity);
+   el.style.setProperty("--heal-transform",transform==="none"?"translate(0,0)":transform);
+  }
+  state.layer.classList.add("is-healing");
+  later(state,()=>dispose(state),duration+230);
+ }
+ function release(state,cancelled=false){
+  if(held!==state)return;held=null;
+  for(const timer of state.timers)clearTimeout(timer);state.timers.clear();
+  if(!cancelled)showStage(state,consoleCrackStage(performance.now()-state.started,state.pressure));
+  const remaining=cancelled?0:Math.max(0,480-(performance.now()-state.lastGrowth));
+  later(state,()=>heal(state),remaining);
+ }
+ card.addEventListener("pointerdown",e=>{
+  if(e.button!==0||!e.isPrimary||held||motionReduced.matches||flowLensReduced.matches||!eligible(e.target))return;
+  const rect=card.getBoundingClientRect(),width=card.clientWidth,height=card.clientHeight;
+  if(width<32||height<32)return;
+  const x=e.clientX-rect.left-card.clientLeft,y=e.clientY-rect.top-card.clientTop;
+  const pattern=buildConsoleCrackPattern(x,y,width,height);
+  if(!pattern.paths.length)return;
+  if(layers.size>=3)dispose(layers.values().next().value);
+  const layer=document.createElement("span");layer.className="console-fracture-layer";layer.setAttribute("aria-hidden","true");
+  layer.style.setProperty("--impact-x",pattern.origin.x+"px");layer.style.setProperty("--impact-y",pattern.origin.y+"px");
+  const art=svg("svg",{viewBox:"0 0 "+width+" "+height,preserveAspectRatio:"none",focusable:"false"});
+  const defs=svg("defs"),id="console-fracture-light-"+(++serial);
+  const gradient=svg("radialGradient",{id,gradientUnits:"userSpaceOnUse",cx:pattern.origin.x,cy:pattern.origin.y,r:Math.max(120,Math.min(300,Math.min(width,height)*.8))});
+  for(const [offset,color,opacity] of [[0,"#f1f6ff",.95],[.34,"#c6d9ed",.82],[1,"#91a9c3",.34]])gradient.append(svg("stop",{offset,"stop-color":color,"stop-opacity":opacity}));
+  defs.append(gradient);art.append(defs);
+  const network=svg("g",{stroke:"url(#"+id+")"});art.append(network);
+  const flash=document.createElement("span");flash.className="console-fracture-flash";
+  layer.append(flash,art);card.append(layer);
+  const state={layer,network,pattern,timers:new Set(),stage:-1,started:performance.now(),lastGrowth:0,pressure:e.pointerType==="pen"?e.pressure:0,pointerId:e.pointerId,x:e.clientX,y:e.clientY,healing:false};
+  layers.add(state);held=state;
+  showStage(state,consoleCrackStage(0,state.pressure));
+  later(state,()=>{if(held===state)showStage(state,1);},250);
+  later(state,()=>{if(held===state)showStage(state,2);},720);
+ },{passive:true});
+ document.addEventListener("pointermove",e=>{
+  if(held?.pointerId!==e.pointerId)return;
+  if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>13){release(held,true);return;}
+  if(e.pointerType==="pen"){held.pressure=Math.max(held.pressure,e.pressure);showStage(held,consoleCrackStage(performance.now()-held.started,held.pressure));}
+ },{passive:true});
+ document.addEventListener("pointerup",e=>{if(held?.pointerId===e.pointerId)release(held,!eligible(e.target));},{capture:true,passive:true});
+ document.addEventListener("pointercancel",e=>{if(held?.pointerId===e.pointerId)release(held,true);},{passive:true});
+ window.addEventListener("blur",()=>{if(held)release(held,true);});
+ function clear(){for(const state of [...layers])dispose(state);}
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)clear();});
+ motionReduced.addEventListener("change",()=>{if(motionReduced.matches)clear();});
+ flowLensReduced.addEventListener("change",()=>{if(flowLensReduced.matches)clear();});
+ if(typeof ResizeObserver!=="undefined"){
+  let width=card.clientWidth,height=card.clientHeight;
+  new ResizeObserver(()=>{if(card.clientWidth!==width||card.clientHeight!==height){width=card.clientWidth;height=card.clientHeight;clear();}}).observe(card);
+ }
+}
+
 initStableCatalogPanel();
+initConsoleFractures();
 initAmbientMesh();
 select(currentHash()||detect());

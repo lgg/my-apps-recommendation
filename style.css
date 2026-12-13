@@ -813,3 +813,77 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 @media(max-width:700px){
  .catalog-page .panel[data-active-platform="android"] .note{display:none}
 }
+
+/* Local fracture artwork lives inside the rounded glass, behind interactive content. */
+.catalog-page .console>.console-fracture-layer{
+ position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none;isolation:isolate;
+}
+.console-fracture-layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.console-fracture-line{
+ fill:none;stroke-width:.92;stroke-linecap:round;stroke-linejoin:round;
+ stroke-dasharray:1;stroke-dashoffset:1;opacity:var(--crack-light,.8);
+ filter:drop-shadow(.6px .85px .45px #000b);
+ animation:console-crack-grow var(--crack-grow,320ms) cubic-bezier(.16,.66,.23,1) var(--crack-lag,0ms) both,
+ console-crack-stress var(--crack-period,900ms) ease-in-out calc(var(--crack-grow,320ms) + var(--crack-lag,0ms)) infinite;
+}
+.console-fracture-line.branch{stroke-width:.62}
+@keyframes console-crack-grow{0%{stroke-dashoffset:1}32%{stroke-dashoffset:.52}71%{stroke-dashoffset:.17}100%{stroke-dashoffset:0}}
+@keyframes console-crack-stress{
+ 0%,100%{opacity:var(--crack-light,.8)}
+ 31%{opacity:calc(var(--crack-light,.8)*.62)}
+ 44%{opacity:var(--crack-light,.8)}
+ 48%{opacity:calc(var(--crack-light,.8)*.47)}
+ 58%{opacity:calc(var(--crack-light,.8)*.95)}
+ 79%{opacity:calc(var(--crack-light,.8)*.74)}
+}
+.console-fracture-chip{
+ fill:#dcecff;stroke:none;opacity:0;transform-box:fill-box;transform-origin:center;
+ animation:console-chip-rise 310ms cubic-bezier(.18,.65,.25,1) var(--chip-lag,0ms) both,
+ console-chip-stress var(--crack-period,900ms) ease-in-out calc(310ms + var(--chip-lag,0ms)) infinite;
+}
+@keyframes console-chip-rise{from{opacity:0;transform:scale(.3)}to{opacity:.59;transform:translate(var(--chip-x),var(--chip-y)) scale(1)}}
+@keyframes console-chip-stress{
+ 0%,100%{opacity:.59;transform:translate(var(--chip-x),var(--chip-y)) scale(1)}
+ 35%{opacity:.3;transform:translate(calc(var(--chip-x)*.8),calc(var(--chip-y)*1.25)) rotate(10deg) scale(.91)}
+ 53%{opacity:.69;transform:translate(calc(var(--chip-x)*1.2),calc(var(--chip-y)*.85)) rotate(-8deg) scale(1.06)}
+ 77%{opacity:.42;transform:translate(var(--chip-x),var(--chip-y)) scale(.95)}
+}
+.console-fracture-flash{
+ position:absolute;left:var(--impact-x);top:var(--impact-y);width:174px;height:174px;border-radius:50%;
+ background:radial-gradient(circle,#e5f1ff47 0%,#bbd2f424 18%,transparent 66%);
+ opacity:0;transform:translate(-50%,-50%) scale(.12);pointer-events:none;
+ animation:console-fracture-pulse 620ms cubic-bezier(.13,.63,.24,1) both;
+}
+.console-fracture-flash::after{
+ content:"";position:absolute;inset:13%;border:1px solid #d5e5ff55;border-radius:50%;
+ box-shadow:0 0 11px #b8d2f52b;
+}
+@keyframes console-fracture-pulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}15%{opacity:.95}45%{opacity:.43}100%{opacity:0;transform:translate(-50%,-50%) scale(1.13)}}
+.console-fracture-layer.is-healing .console-fracture-line{
+ animation:console-crack-retract var(--heal-duration,700ms) cubic-bezier(.46,0,.24,1) var(--crack-heal-lag,0ms) both;
+}
+@keyframes console-crack-retract{
+ 0%{stroke-dashoffset:var(--heal-from,0);opacity:var(--heal-opacity,.8)}
+ 25%{opacity:var(--heal-opacity,.8)}
+ 76%{opacity:calc(var(--heal-opacity,.8)*.75)}
+ 100%{stroke-dashoffset:1;opacity:0}
+}
+.console-fracture-layer.is-healing .console-fracture-chip{
+ animation:console-chip-retract var(--heal-duration,700ms) cubic-bezier(.35,0,.2,1) both;
+}
+@keyframes console-chip-retract{
+ 0%{opacity:var(--heal-opacity,.6);transform:var(--heal-transform,translate(0,0))}
+ 100%{opacity:0;transform:translate(0,0) scale(.12)}
+}
+.console-fracture-layer.is-healing .console-fracture-flash{
+ animation:console-fracture-rejoin var(--heal-duration,700ms) ease-out both;
+}
+@keyframes console-fracture-rejoin{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}
+ 48%{opacity:.3;transform:translate(-50%,-50%) scale(.43)}
+ 76%{opacity:.72;transform:translate(-50%,-50%) scale(.13)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(.05)}
+}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){
+ .catalog-page .console>.console-fracture-layer{display:none!important}
+}
