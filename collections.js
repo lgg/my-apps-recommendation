@@ -105,10 +105,14 @@
     if(readOnly){
       const url=new URL("sources/altstore.json",location.href).href;
       for(const [name,prefix] of iosManagers){
-        const a=create("a","collection-button");decorate(a,"Add to "+name,"add");
+        const a=create("a","collection-button");actionContent(a,"Add to "+name);flowGlassAction(a);
         a.href=prefix+(name==="Feather"?url:encodeURIComponent(url));footer.append(a);
       }
-      footer.append(action("Copy source URL",()=>copy(url)));
+      const copyButton=create("button","collection-button ios-copy-action");copyButton.type="button";
+      const copyArt=$("copy").querySelector(".art-copy")?.cloneNode(true);
+      if(copyArt){namespaceArt(copyArt,"ios-modal-copy-");copyButton.append(copyArt);}else copyButton.append(svg("copy"));
+      copyButton.append(create("span","collection-action-label","Copy source URL"));flowGlassAction(copyButton);
+      copyButton.addEventListener("click",()=>copy(url));footer.append(copyButton);
     }else{
       const share=action("Copy collection link",()=>copy(personalUrl()));
       const dl=action("Download JSON",download);
@@ -144,16 +148,36 @@
   function iosIcon(kind){
     const el=svg(kind,"ios-category-art");if(iosArt[kind])el.innerHTML=iosArt[kind];return el;
   }
+  function namespaceArt(art,prefix){
+    for(const node of art.querySelectorAll("[id]")){
+      const old=node.id,nodeId=prefix+old;node.id=nodeId;
+      for(const ref of art.querySelectorAll("[fill],[stroke],[clip-path],[mask],[filter]"))for(const attr of ["fill","stroke","clip-path","mask","filter"])if(ref.getAttribute(attr)==="url(#"+old+")")ref.setAttribute(attr,"url(#"+nodeId+")");
+    }
+  }
   function iosEmblem(){
     const emblem=$("collection-emblem"),art=trigger.querySelector(".collection-art")?.cloneNode(true);
     if(!art)return;
-    for(const node of art.querySelectorAll("[id]")){
-      const old=node.id,nodeId="ios-modal-"+old;node.id=nodeId;
-      for(const ref of art.querySelectorAll("[fill],[stroke],[clip-path]"))for(const attr of ["fill","stroke","clip-path"])if(ref.getAttribute(attr)==="url(#"+old+")")ref.setAttribute(attr,"url(#"+nodeId+")");
-    }
+    namespaceArt(art,"ios-modal-");
     art.querySelectorAll(".collection-art-adjust,.collection-art-frame,.collection-art-idle").forEach(e=>e.remove());
     emblem.replaceChildren(art);
   }
+  const closeButton=$("collection-close"),originalClose=closeButton.firstElementChild.cloneNode(true);
+  function iosCloseArt(){
+    const art=svg("apps","ios-close-art");art.setAttribute("viewBox","0 0 36 36");
+    art.innerHTML='<defs><linearGradient id="ios-close-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f5fc"/><stop offset=".5" stop-color="#b9c9dd"/><stop offset="1" stop-color="#78889e"/></linearGradient></defs><g class="ios-close-orbit"><circle cx="18" cy="18" r="13" pathLength="1" fill="none" stroke="#adbed7" stroke-width=".8" stroke-dasharray=".19 .81" stroke-linecap="round"/><circle cx="18" cy="18" r="10.8" pathLength="1" fill="none" stroke="#d7e5f7" stroke-width=".6" stroke-dasharray=".12 .88" stroke-dashoffset="-.5"/></g><g class="ios-close-cross" fill="none" stroke-linecap="round"><path class="ios-close-arm arm-a" d="M11 11 25 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-b" d="M25 11 11 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-a" d="M11 10.7 25 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/><path class="ios-close-arm arm-b" d="M25 10.7 11 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/></g><g class="ios-close-flare" fill="#dbe9fc" stroke="none"><path d="m28 6 .8 2.2L31 9l-2.2.8L28 12l-.8-2.2L25 9l2.2-.8z"/><circle cx="7" cy="26" r="1"/></g>';
+    closeButton.replaceChildren(art);
+  }
+  const searchWrap=search.parentElement,searchLight=create("span","ios-search-light");
+  searchLight.setAttribute("aria-hidden","true");searchWrap.prepend(searchLight);
+  let searchLightFrame=0,searchLightPoint=null;
+  function resetSearchLight(){cancelAnimationFrame(searchLightFrame);searchLightFrame=0;searchLightPoint=null;searchWrap.classList.remove("ios-search-lit");}
+  searchWrap.addEventListener("pointermove",e=>{
+    if(platform!=="ios"||e.pointerType==="touch"||reduceMotion.matches||reduceTransparency.matches)return;
+    searchLightPoint={x:e.clientX,y:e.clientY};if(searchLightFrame)return;
+    searchLightFrame=requestAnimationFrame(()=>{searchLightFrame=0;if(!searchLightPoint||!dialog.open)return;const r=searchWrap.getBoundingClientRect();searchLight.style.transform="translate3d("+Math.round(searchLightPoint.x-r.left-115)+"px,"+Math.round(searchLightPoint.y-r.top-48)+"px,0)";searchWrap.classList.add("ios-search-lit");});
+  },{passive:true});
+  for(const name of ["pointerleave","pointercancel"])searchWrap.addEventListener(name,resetSearchLight);
+  dialog.addEventListener("close",resetSearchLight);
   const clearSearch=create("button","ios-search-clear");
   clearSearch.type="button";clearSearch.hidden=true;clearSearch.setAttribute("aria-label","Clear search");
   const clearGlyph=svg("apps");clearGlyph.innerHTML='<path d="m7 7 10 10M17 7 7 17"/>';clearSearch.append(clearGlyph);search.after(clearSearch);
@@ -221,7 +245,11 @@
       if(entry.unavailable)unavailable+=visible;else installed+=visible;
     }
     iosView.empty.hidden=installed+unavailable>0;iosView.empty.textContent=q?"No matching apps.":"This collection has no published apps yet.";
-    $("collection-count").textContent=q?installed+" of "+rows.length+" apps"+(unavailable?" · "+unavailable+" unavailable":""):rows.length+" apps available";
+    const status=$("collection-count"),number=create("strong","ios-match-number",String(installed)),label=create("span","ios-match-label",q?" of "+rows.length+" apps":" apps available");
+    status.replaceChildren(number,label);
+    if(q&&unavailable)status.append(create("span","ios-match-unavailable"," · "+unavailable+" unavailable"));
+    $("collection-meter").style.width=(rows.length?100*installed/rows.length:0)+"%";
+    dialog.classList.toggle("ios-is-filtered",!!q);
   }
   function render(focusKey){
     if(platform==="ios"){if(!iosView)buildIosView();updateIosView();return;}
@@ -281,9 +309,9 @@
   async function open(){
     const n=++revision;
     platform=$("panel").dataset.activePlatform;dialog.dataset.platform=platform;const emblem=$("collection-emblem");emblem.replaceChildren(svg(platform==="ios"?"apps":platform==="android"?"install":"display"));
-    $("collection-title").textContent=platform==="ios"?"Explore iOS collection":"Customize "+labels[platform]+" collection";
+    $("collection-title").textContent=platform==="ios"?"Explore iOS Collection":"Customize "+labels[platform]+" collection";
     $("collection-subtitle").textContent=platform==="ios"?"One curated source, ready for your app manager.":"Build a personal collection from the apps you need.";
-    iosView=null;clearSearch.hidden=true;if(platform==="ios")iosEmblem();data=null;rows=[];selected=new Set();pending=[];notes={};list.replaceChildren(create("p","collection-empty","Loading collection…"));footer.replaceChildren();
+    iosView=null;clearSearch.hidden=true;if(platform==="ios"){iosEmblem();iosCloseArt();}else closeButton.replaceChildren(originalClose.cloneNode(true));dialog.classList.remove("ios-is-filtered","ios-closing");data=null;rows=[];selected=new Set();pending=[];notes={};list.replaceChildren(create("p","collection-empty","Loading collection…"));footer.replaceChildren();
     search.value="";$("collection-share").hidden=true;$("collection-message").textContent="";$("collection-count").textContent="";$("collection-meter").style.width="0%";
     $("collection-select-all").hidden=true;$("collection-clear").hidden=true;
     if(!dialog.open)dialog.showModal();
@@ -306,9 +334,14 @@
     }catch(error){if(n===revision){list.replaceChildren(create("p","collection-empty",error.message));}}
   }
   trigger.addEventListener("click",open);
-  $("collection-close").addEventListener("click",()=>dialog.close());
+  closeButton.addEventListener("click",()=>{
+    if(platform!=="ios"||reduceMotion.matches){dialog.close();return;}
+    if(dialog.classList.contains("ios-closing"))return;
+    dialog.classList.add("ios-closing");const n=revision;
+    setTimeout(()=>{if(dialog.open&&n===revision)dialog.close();},185);
+  });
   dialog.addEventListener("click",e=>{if(e.target!==dialog)return;if(platform!=="ios"){dialog.close();return;}const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
-  dialog.addEventListener("close",()=>{revision++;trigger.focus({preventScroll:true});});
+  dialog.addEventListener("close",()=>{dialog.classList.remove("ios-closing");revision++;trigger.focus({preventScroll:true});});
   search.addEventListener("input",()=>{if(data)render();});
   $("collection-select-all").addEventListener("click",()=>{if(data){selected=defaults();save();render();}});
   $("collection-clear").addEventListener("click",()=>{if(data){selected=new Set();save();render();}});

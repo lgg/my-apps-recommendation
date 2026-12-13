@@ -142,6 +142,7 @@
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .windows-source-link:hover,.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .windows-source-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy{width:36px;height:36px;background:transparent;border-color:transparent;box-shadow:none;overflow:visible}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy:is(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none}
+.catalog-page .collection-dialog[data-platform="ios"] .ios-copy-action:is(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy .flow-star-shine{width:36px;height:36px;inset:0;transform:none!important;background:radial-gradient(ellipse at center,#d4ba9133,transparent 72%)}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy .flow-star-sweep{display:none}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy:is(:hover,:focus-visible) .flow-star-shine{opacity:1}
@@ -175,20 +176,31 @@
 .catalog-page .copy .art-copy{display:none}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy>svg:not(.art-copy){display:none}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy .art-copy{display:block;width:25px;height:25px;overflow:visible;stroke:none;fill:none}
+.catalog-page .collection-dialog[data-platform="ios"] .ios-copy-action .art-copy{display:block;width:25px;height:25px;overflow:visible;stroke:none;fill:none}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art{--art-ease:cubic-bezier(.2,.8,.2,1);color:#c6cbd6;stroke-linecap:round;stroke-linejoin:round}
+.catalog-page .collection-dialog[data-platform="ios"] .custom-art{--art-ease:cubic-bezier(.2,.8,.2,1);color:#c6cbd6;stroke-linecap:round;stroke-linejoin:round}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .art-subscribe{color:#39434a;--accent:#668c72;--glow:#91b69d40}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .art-preview{--accent:#a9c1d5;--glow:#8faac340}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .art-json{--accent:#c5ab98;--glow:#b49a8940}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .art-copy{--accent:#d4ba91;--glow:#b49a7640}
+.catalog-page .collection-dialog[data-platform="ios"] .art-copy{--accent:#d4ba91;--glow:#b49a7640}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .art-manager{--accent:#cbb6ff;--glow:#a986fa70}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
+.catalog-page .collection-dialog[data-platform="ios"] .custom-art .art-surface{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-width:1.05;transition:stroke .42s,fill-opacity .42s}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art .art-detail{fill:none;stroke:currentColor;stroke-width:1.25;transition:stroke .42s}
+.catalog-page .collection-dialog[data-platform="ios"] .custom-art .art-detail{fill:none;stroke:currentColor;stroke-width:1.25;transition:stroke .42s}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art .art-lit{opacity:0;stroke:none;transition:opacity .42s ease,filter .42s ease}
+.catalog-page .collection-dialog[data-platform="ios"] .custom-art .art-lit{opacity:0;stroke:none;transition:opacity .42s ease,filter .42s ease}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) :is(a,button):is(:hover,:focus-visible) .custom-art .art-lit{opacity:1;filter:drop-shadow(0 0 2px var(--glow))}
+.catalog-page .collection-dialog[data-platform="ios"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-lit{opacity:1;filter:drop-shadow(0 0 2px var(--glow))}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art .art-trace{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .48s var(--art-ease),opacity .42s}
+.catalog-page .collection-dialog[data-platform="ios"] .custom-art .art-trace{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .48s var(--art-ease),opacity .42s}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) :is(a,button):is(:hover,:focus-visible) .custom-art .art-trace{stroke-dashoffset:0;opacity:1;transition-delay:.16s,0s}
+.catalog-page .collection-dialog[data-platform="ios"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-trace{stroke-dashoffset:0;opacity:1;transition-delay:.16s,0s}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art .art-particle{opacity:0;stroke:none;transform-box:view-box;transform-origin:center}
+.catalog-page .collection-dialog[data-platform="ios"] .custom-art .art-particle{opacity:0;stroke:none;transform-box:view-box;transform-origin:center}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) :is(a,button):is(:hover,:focus-visible) .custom-art .art-particle{animation:catalog-art-spark .72s var(--art-ease) var(--delay,0s) both}
+.catalog-page .collection-dialog[data-platform="ios"] :is(a,button):is(:hover,:focus-visible) .custom-art .art-particle{animation:catalog-art-spark .72s var(--art-ease) var(--delay,0s) both}
 @keyframes catalog-art-spark{0%{opacity:0;transform:translate(0,0) scale(.65)}24%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.12)}}
 
 /* Updainium: an idle download dock dissolves into independently materializing boxes. */
@@ -253,9 +265,13 @@
 /* Copy: independent stacked sheets align and warm ink appears. */
 .catalog-page .art-copy :is(.copy-back,.copy-front){transform-box:view-box;transform-origin:16px 16px;transition:transform .46s var(--art-ease)}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
+.catalog-page .collection-dialog[data-platform="ios"] .ios-copy-action:is(:hover,:focus-visible) .copy-back{transform:translate(-1px,-1px)}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy:is(:hover,:focus-visible) .copy-front{transform:translate(1px,1px)}
+.catalog-page .collection-dialog[data-platform="ios"] .ios-copy-action:is(:hover,:focus-visible) .copy-front{transform:translate(1px,1px)}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#594b3b}
+.catalog-page .collection-dialog[data-platform="ios"] .ios-copy-action:is(:hover,:focus-visible) .copy-front .art-detail{stroke:#594b3b}
 .catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .copy:is(:hover,:focus-visible) .art-trace{stroke:#62513e}
+.catalog-page .collection-dialog[data-platform="ios"] .ios-copy-action:is(:hover,:focus-visible) .art-trace{stroke:#62513e}
 @media(max-width:700px){.catalog-page .windows-manager-mark{width:34px;height:34px}.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .actions .custom-art{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art *{animation:none!important;transition:none!important}.catalog-page .panel:is([data-active-platform="windows"],[data-active-platform="macos"],[data-active-platform="android"],[data-active-platform="ios"]) .custom-art .art-particle{display:none}}
 
@@ -366,13 +382,21 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 .catalog-page .panel[data-active-platform="ios"] .actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .catalog-page .panel[data-active-platform="ios"] .actions>*{flex-direction:row;justify-content:center;gap:7px;min-height:46px;padding:7px 8px;font-size:12px;line-height:1.18}
 .catalog-page .panel[data-active-platform="ios"] .actions .art-control-subscribe{color:#dfe3e1;background:linear-gradient(145deg,#d9e3fa1d,#ffffff09);border-color:#dce5ff36}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .art-control-subscribe{color:#dfe3e1;background:linear-gradient(145deg,#d9e3fa1d,#ffffff09);border-color:#dce5ff36}
 .catalog-page .panel[data-active-platform="ios"] .actions .art-control-subscribe .sub-add path{stroke:#d6ded8}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .art-control-subscribe .sub-add path{stroke:#d6ded8}
 .catalog-page .panel[data-active-platform="ios"] .actions .art-control-subscribe .sub-add rect{stroke:#8b9b91}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .art-control-subscribe .sub-add rect{stroke:#8b9b91}
 .catalog-page .panel[data-active-platform="ios"] .actions .art-control-subscribe .sub-transfer path{stroke:#a8c9b0}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .art-control-subscribe .sub-transfer path{stroke:#a8c9b0}
 .catalog-page .panel[data-active-platform="ios"] .actions .art-control-subscribe .sub-transfer rect:first-of-type{fill:#4a5850}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .art-control-subscribe .sub-transfer rect:first-of-type{fill:#4a5850}
 .catalog-page .panel[data-active-platform="ios"] .actions .art-control-subscribe .sub-bar{fill:#a3c5ad}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .art-control-subscribe .sub-bar{fill:#a3c5ad}
 .catalog-page .panel[data-active-platform="ios"] .actions .ios-add-prefix{display:inline;font-size:inherit;opacity:.72;font-weight:500}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .ios-add-prefix{display:inline;font-size:inherit;opacity:.72;font-weight:500}
 .catalog-page .panel[data-active-platform="ios"] .actions .ios-add-target{display:inline;overflow-wrap:normal}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .ios-add-target{display:inline;overflow-wrap:normal}
 @media(max-width:780px){
  .catalog-page .ios-manager{flex-direction:column;text-align:center;gap:4px;min-height:65px;padding:6px 3px;font-size:11px}
  .catalog-page .ios-manager .ios-manager-art{width:31px;height:31px}
@@ -392,6 +416,7 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 /* Final iOS polish: quiet brand tints at rest, full color on interaction. */
 .catalog-page .ios-manager .ios-manager-idle{color:color-mix(in srgb,var(--manager-color) 36%,#b9bdcb)}
 .catalog-page .panel[data-active-platform="ios"] .actions .ios-add-prefix{opacity:.83}
+.catalog-page .collection-dialog[data-platform="ios"] .collection-footer .ios-add-prefix{opacity:.83}
 @media(max-width:560px){
  .catalog-page .panel[data-active-platform="ios"] .ios-managers{grid-template-columns:repeat(6,minmax(0,1fr))}
  .catalog-page .ios-manager:nth-child(-n+2){grid-column:span 3}
