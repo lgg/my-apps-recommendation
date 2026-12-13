@@ -5,6 +5,9 @@ const configs={
  macos:{name:"Updainium",platform:"macos",file:"updainium",prefix:"updainium://action/subscribe-catalog?url="},
  livecontainer:{name:"LiveContainer",platform:"ios",file:"altstore",prefix:"livecontainer://source?url="},
  altstore:{name:"AltStore Classic",platform:"ios",file:"altstore",prefix:"altstore-classic://source?url="},
+ sidestore:{name:"SideStore",platform:"ios",file:"altstore",prefix:"sidestore://source?url="},
+ feather:{name:"Feather",platform:"ios",file:"altstore",prefix:"feather://source/",rawUrl:true},
+ altload:{name:"AltLoad",platform:"ios",file:"altstore",prefix:"altload://source?url="},
  obtainium:{name:"Obtainium",platform:"android",file:"obtainium"}
 };
 const $=id=>document.getElementById(id);
@@ -20,7 +23,7 @@ async function start(){
    $("copy-source").addEventListener("click",copy);await copy();return;
  }
  let uri;
- if(c.prefix)uri=c.prefix+encodeURIComponent(url);
+ if(c.prefix)uri=c.prefix+(c.rawUrl?url:encodeURIComponent(url));
  else{
    try{const response=await fetch(url,{cache:"no-cache"});if(!response.ok)throw Error("Unavailable");const data=await response.json();if(!Array.isArray(data.apps))throw Error("Invalid source");
     if(!data.apps.length){$("status").textContent="No apps yet. The Obtainium collection is being curated.";return;}

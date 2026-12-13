@@ -1,7 +1,7 @@
 "use strict";
 const root="https://lgg.github.io/my-apps-recommendation/";
 const configs={
- ios:{label:"iOS",name:"AltStore & LiveContainer",file:"altstore",description:"One source for AltStore Classic and LiveContainer. Add it once and refresh the catalog in your app.",note:"For AltStore Classic, not AltStore PAL. An empty source has no apps to install."},
+ ios:{label:"iOS",name:"iOS app sources",file:"altstore",description:"One source for LiveContainer, AltStore Classic, SideStore, Feather and AltLoad. Add it once and refresh in your app.",note:"For AltStore Classic, not AltStore PAL. An empty source has no apps to install."},
  android:{label:"Android",name:"Obtainium",file:"obtainium",description:"Import the curated apps into Obtainium and track updates from their original publishers.",note:"This is a one-time bulk import, not a remote subscription."},
  windows:{label:"Windows",name:"Updainium",file:"updainium",description:"Subscribe to the desktop catalog and review Windows-compatible applications.",note:"If the portable app has no registered URI handler, paste the URL in Catalogs."},
  macos:{label:"macOS",name:"Updainium",file:"updainium",description:"Subscribe to the desktop catalog and review macOS-compatible applications.",note:"Use a compatible Updainium build with Catalogs support; paste the URL if the URI handler is unavailable."}
@@ -14,7 +14,7 @@ let revision=0,toastTimer;
 function action(label,href,kind="secondary",download=false){const a=document.createElement("a");a.className=kind;a.textContent=label;a.href=href;if(download)a.download="";$("actions").append(a);}
 function disabledAction(label){const b=document.createElement("button");b.className="primary";b.textContent=label;b.disabled=true;$("actions").append(b);}
 function actionsFor(platform,url,data){$("actions").replaceChildren();const encoded=encodeURIComponent(url);
- if(platform==="ios"){action("Add to LiveContainer","livecontainer://source?url="+encoded,"primary");action("Add to AltStore","altstore-classic://source?url="+encoded);action("JSON",url);}
+ if(platform==="ios"){action("Add to LiveContainer","livecontainer://source?url="+encoded,"primary");action("Add to AltStore Classic","altstore-classic://source?url="+encoded);action("Add to SideStore","sidestore://source?url="+encoded);action("Add to Feather","feather://source/"+url);action("Add to AltLoad","altload://source?url="+encoded);action("JSON",url);}
  else if(platform==="android"){const apps=data?.apps;if(Array.isArray(apps)&&apps.length){const uri="obtainium://apps/"+encodeURIComponent(JSON.stringify(apps));if(uri.length<=7500)action("Import into Obtainium",uri,"primary");else action("Download import file",url,"primary",true);}else disabledAction("Import into Obtainium");action("Download JSON",url,"secondary",true);}
  else{action("Subscribe in Updainium","updainium://action/subscribe-catalog?url="+encoded,"primary");action("Preview","updainium://action/catalog?url="+encoded);action("JSON",url);}
 }
