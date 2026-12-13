@@ -16,70 +16,99 @@
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></p>
-  <p><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="154" height="32" alt="Updainium"></a></p>
+  <p><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="154" height="32" alt="Updainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a></p>
 </div>
+
+<table align="center" width="78%">
+<tr>
+<td width="640">
 
 ```text
 https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ```
+
+</td>
+</tr>
+</table>
 
 <div align="center">
   <p>
     <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="https://img.shields.io/badge/Add%20to%20Updainium-181717?style=for-the-badge" height="28" alt="Add to Updainium"></a>
     <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="https://img.shields.io/badge/Open%20JSON-30363D?style=for-the-badge&amp;logo=json&amp;logoColor=white" height="28" alt="Open JSON"></a>
   </p>
-  <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a>
 </div>
 
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></p>
-  <p><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="154" height="32" alt="Updainium"></a></p>
+  <p><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="154" height="32" alt="Updainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a></p>
 </div>
+
+<table align="center" width="78%">
+<tr>
+<td width="640">
 
 ```text
 https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ```
+
+</td>
+</tr>
+</table>
 
 <div align="center">
   <p>
     <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="https://img.shields.io/badge/Add%20to%20Updainium-181717?style=for-the-badge" height="28" alt="Add to Updainium"></a>
     <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="https://img.shields.io/badge/Open%20JSON-30363D?style=for-the-badge&amp;logo=json&amp;logoColor=white" height="28" alt="Open JSON"></a>
   </p>
-  <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a>
 </div>
 
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"></p>
-  <p><a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="154" height="32" alt="Obtainium"></a></p>
+  <p><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"><br><a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="154" height="32" alt="Obtainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="225" height="225" alt="QR code for Android source"></a></p>
 </div>
+
+<table align="center" width="78%">
+<tr>
+<td width="640">
 
 ```text
 https://lgg.github.io/my-apps-recommendation/sources/obtainium.json
 ```
+
+</td>
+</tr>
+</table>
 
 <div align="center">
   <p>
     <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=obtainium"><img src="https://img.shields.io/badge/Import%20into%20Obtainium-181717?style=for-the-badge&amp;logo=android&amp;logoColor=white" height="28" alt="Import into Obtainium"></a>
     <a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="https://img.shields.io/badge/Open%20JSON-30363D?style=for-the-badge&amp;logo=json&amp;logoColor=white" height="28" alt="Open JSON"></a>
   </p>
-  <a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="225" height="225" alt="QR code for Android source"></a>
 </div>
 
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"></p>
-  <p><a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="154" height="32" alt="LiveContainer"></a>&nbsp;<a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="154" height="32" alt="AltStore Classic"></a>&nbsp;<a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="154" height="32" alt="SideStore"></a><br><a href="https://github.com/claration/feather"><img src="assets/readme/manager-feather.svg" width="154" height="32" alt="Feather"></a>&nbsp;<a href="https://github.com/mirazbakis/AltLoad"><img src="assets/readme/manager-altload.svg" width="154" height="32" alt="AltLoad"></a></p>
+  <p><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"><br><a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="154" height="32" alt="LiveContainer"></a>&nbsp;<a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="154" height="32" alt="AltStore Classic"></a>&nbsp;<a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="154" height="32" alt="SideStore"></a><br><a href="https://github.com/claration/feather"><img src="assets/readme/manager-feather.svg" width="154" height="32" alt="Feather"></a>&nbsp;<a href="https://github.com/mirazbakis/AltLoad"><img src="assets/readme/manager-altload.svg" width="154" height="32" alt="AltLoad"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="225" height="225" alt="QR code for iOS source"></a></p>
 </div>
+
+<table align="center" width="78%">
+<tr>
+<td width="640">
 
 ```text
 https://lgg.github.io/my-apps-recommendation/sources/altstore.json
 ```
+
+</td>
+</tr>
+</table>
 
 <div align="center">
   <p>
@@ -90,7 +119,6 @@ https://lgg.github.io/my-apps-recommendation/sources/altstore.json
     <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altload"><img src="https://img.shields.io/badge/Add%20to%20AltLoad-181717?style=for-the-badge" height="28" alt="Add to AltLoad"></a>
     <a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="https://img.shields.io/badge/Open%20JSON-30363D?style=for-the-badge&amp;logo=json&amp;logoColor=white" height="28" alt="Open JSON"></a>
   </p>
-  <a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="225" height="225" alt="QR code for iOS source"></a>
 </div>
 
 > **Catalog notes**  
