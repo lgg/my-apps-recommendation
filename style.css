@@ -801,3 +801,15 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
  position:absolute;visibility:hidden;pointer-events:none;inset:auto;left:0;top:0;
  min-height:0;max-height:none;align-content:start;contain:layout paint;
 }
+
+/* Android shares desktop grid tracks with Windows/macOS. Its note is an invisible
+   layout placeholder, not a visible or accessible instruction. */
+@media(min-width:701px){
+ .catalog-page .panel[data-active-platform="android"]{
+  grid-template-areas:"manager manager" "qr info" "qr note";align-items:start;
+ }
+ .catalog-page .panel[data-active-platform="android"] .note{visibility:hidden}
+}
+@media(max-width:700px){
+ .catalog-page .panel[data-active-platform="android"] .note{display:none}
+}

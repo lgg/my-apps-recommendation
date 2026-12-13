@@ -54,6 +54,12 @@ function actionsFor(platform,url,data){
 }
 const cache=new Map();
 async function load(file){if(!cache.has(file)){const pending=fetch("sources/"+file+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(data=>{if(!Array.isArray(data.apps))throw Error("Invalid source");return data;});cache.set(file,pending);pending.catch(()=>{if(cache.get(file)===pending)cache.delete(file);});}return cache.get(file);}
+function setPlatformNote(note,platform){
+ const desktop=isDesktopCollection(platform),placeholder=platform==="android";
+ note.textContent=desktop||placeholder?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":"";
+ note.hidden=!desktop&&!placeholder;
+ if(placeholder)note.setAttribute("aria-hidden","true");else note.removeAttribute("aria-hidden");
+}
 async function select(platform,writeHash=false){const n=++revision,c=configs[platform],url=root+"sources/"+c.file+".json";
  if(writeHash&&location.hash!=="#"+platform)history.replaceState(null,"","#"+platform);
  tabs.forEach(b=>{const selected=b.dataset.platform===platform;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
@@ -63,7 +69,7 @@ async function select(platform,writeHash=false){const n=++revision,c=configs[pla
  if(isDesktopCollection(platform)){
   $("desktop-manager-platform").textContent=c.label;
   $("windows-manager").setAttribute("aria-label","Use Updainium to manage your "+c.label+" apps — open project on GitHub");
- }$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);if($("qr-preview").open)$("qr-preview").close();$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=isStyledCollection(platform)?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;$("note").textContent=isDesktopCollection(platform)?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":c.note;$("note").hidden=!isDesktopCollection(platform);$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
+ }$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);if($("qr-preview").open)$("qr-preview").close();$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=isStyledCollection(platform)?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;setPlatformNote($("note"),platform);$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
  if(isDesktopCollection(platform)){const preview=$("actions").querySelector('a[href^="updainium://action/catalog?"]');if(preview)preview.title="Preview the catalog in Updainium";}
  try{const data=await load(c.file);if(n!==revision)return;const count=c.file==="updainium"?data.apps.filter(a=>Array.isArray(a.variants)&&a.variants.some(v=>(v.platform===platform||v.platform==="any")&&v.provider!=="metadata")).length:data.apps.length;
  $("count").textContent=count?count+" "+(count===1?"app":"apps")+" in this collection":"No apps in this collection yet";if(platform==="android")actionsFor(platform,url,data);
@@ -552,6 +558,10 @@ function initAmbientMesh(){
   const pointerCount=nodes.reduce((n,v)=>n+(v.kind==="pointer"?1:0),0);
   return Math.max(0,Math.min(budget-nodes.length,kind==="pointer"?Math.floor(budget*.64)-pointerCount:budget));
  }
+ function contactRoom(){
+  const limit=w<700?20:36,used=nodes.reduce((n,v)=>n+(v.contact?1:0),0);
+  return Math.max(0,Math.min(limit-used,budget+limit-nodes.length));
+ }
  function pushNode(n){nodes.push({...n,id:++id,alpha:0,dx:0,dy:0});}
  function startSignal(initial=false){
   const path=meshSignalPath(w,h,lens),speed=rnd(465,645),color=pick(palette);
@@ -560,17 +570,17 @@ function initAmbientMesh(){
   if(initial){s.head=Math.min(path.total*.34,s.trail*.8);s.next=Math.max(0,s.head-s.trail*.85);emitSignal(s);}
  }
  function emitSignal(s){
-  const spacing=s.logo?22:w<700?42:38;
+  const spacing=s.contact?(w<700?33:29):s.logo?22:w<700?42:38;
   // Do not backfill expired trail nodes after a slow frame.
-  if(s.logo)s.next=Math.max(s.next,Math.ceil(Math.max(0,s.head-s.trail)/spacing)*spacing);
+  if(s.logo||s.contact)s.next=Math.max(s.next,Math.ceil(Math.max(0,s.head-s.trail)/spacing)*spacing);
   while(s.next<=Math.min(s.head,s.path.total)){
-   const p=meshPathPoint(s.path,s.next),count=Math.min(room("ambient"),s.logo?3:s.station%3===0?3:2);
+   const p=meshPathPoint(s.path,s.next),count=Math.min(s.contact?contactRoom():room("ambient"),s.logo?3:s.station%3===0?3:2);
    // A fixed spatial tail makes the fade travel at the same speed as the signal front.
    const age=Math.max(0,(s.head-s.next)/s.speed),life=s.trail/s.speed;
    for(let i=0;i<count;i++){
-    const side=i%2?1:-1,spread=s.logo?rnd(3,27):i===0?rnd(5,18):rnd(28,85),along=rnd(-13,13);
+    const side=i%2?1:-1,spread=s.contact?(i===0?rnd(5,17):rnd(20,54)):s.logo?rnd(3,27):i===0?rnd(5,18):rnd(28,85),along=rnd(-13,13);
     const x=p.x+Math.cos(p.angle)*along-Math.sin(p.angle)*spread*side,y=p.y+Math.sin(p.angle)*along+Math.cos(p.angle)*spread*side;
-    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age,life,phase:rnd(0,Math.PI*2),color:s.color,r:s.logo?rnd(.85,1.85):rnd(.65,1.65),strength:s.logo?rnd(1.05,1.35):rnd(.8,1.2)});
+    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age,life,phase:rnd(0,Math.PI*2),color:s.color,r:s.logo?rnd(.85,1.85):rnd(.65,1.65),strength:s.contact?rnd(.78,1.12):s.logo?rnd(1.05,1.35):rnd(.8,1.2),contact:!!s.contact});
    }
    s.station++;s.next+=spacing;
   }
@@ -585,8 +595,15 @@ function initAmbientMesh(){
  function startContact(x,y){
   if(!active()||!w||!h)return;
   const life=Math.min(1.7,Math.max(.85,Math.hypot(Math.max(x,w-x),Math.max(y,h-y))/720+.12));
-  const rays=meshContactTracks(x,y,w,h).map(path=>({path,length:rnd(38,78),speed:rnd(320,530),delay:rnd(0,.14),color:pick(palette)}));
-  contacts.push({x,y,age:0,life,rays});if(contacts.length>4)contacts.shift();
+  contacts.push({x,y,age:0,life});if(contacts.length>4)contacts.shift();
+  // Emit the same connected particle strips as the ambient signals, only faster.
+  // Limit queued paths independently from the particle budget.
+  const paths=meshContactTracks(x,y,w,h),available=Math.max(0,12-signals.filter(s=>s.contact).length);
+  for(const path of paths.slice(0,available)){
+   const speed=rnd(690,835);
+   signals.push({path,speed,color:pick(palette),head:-rnd(0,.085)*speed,next:0,station:0,trail:rnd(230,410),contact:true});
+  }
+  topologyAt=clock;
   const count=Math.min(room("pointer"),w<700?4:6);
   for(let i=0;i<count;i++){
    const angle=rnd(0,Math.PI*2),speed=rnd(45,105);
@@ -629,7 +646,7 @@ function initAmbientMesh(){
  function visual(n){return {x:n.x+n.dx,y:n.y+n.dy};}
  function updateTopology(dt){
   if(clock>=topologyAt){
-   topologyAt=clock+.12;
+   topologyAt=clock+(contacts.length?.075:.12);
    const positions=nodes.map(visual),links=meshConnections(positions,radius(),4);
    for(const e of edges.values())e.target=0;
    for(const l of links){const a=nodes[l.i],b=nodes[l.j],key=a.id+":"+b.id;let e=edges.get(key);if(!e){e={a,b,opacity:0,target:1};edges.set(key,e);}e.target=1;}
@@ -655,30 +672,6 @@ function initAmbientMesh(){
    }
    const contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
    ctx.strokeStyle=rgba(e.a.color,k*(.34+contactLight*.52)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.48)*(glass?1.22:1);ctx.stroke();
-  }
-  // Light packets follow individually generated angular tracks, with a quiet fading tail.
-  for(const wave of contacts){
-   const fade=Math.max(0,1-wave.age/wave.life);
-   for(const ray of wave.rays){
-    const travel=(wave.age-ray.delay)*ray.speed;if(travel<=0||travel>ray.path.total+ray.length)continue;
-    const distance=Math.min(travel,ray.path.total),tail=Math.max(0,travel-ray.length);
-    if(tail>=distance)continue;
-    // Split at every bend so even short trails preserve the refracted geometry.
-    for(const segment of ray.path.segments){
-     const from=Math.max(tail,segment.from),to=Math.min(distance,segment.from+segment.len);if(to<=from)continue;
-     const a=meshPathPoint(ray.path,from),b=meshPathPoint(ray.path,to);
-     if(glass&&!nearGlass(a,b))continue;
-     const steps=Math.max(1,Math.ceil((to-from)/12));
-     for(let i=0;i<steps;i++){
-      const lo=from+(to-from)*i/steps,hi=from+(to-from)*(i+1)/steps;
-      const p=meshPathPoint(ray.path,lo),q=meshPathPoint(ray.path,hi),v=point(p.x,p.y,glass),u=point(q.x,q.y,glass);
-      const k=Math.max(0,1-(travel-hi)/ray.length);
-      ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(u.x,u.y);
-      ctx.strokeStyle=rgba(ray.color,fade*k*.10*boost);ctx.lineWidth=2.3*k;ctx.stroke();
-      ctx.strokeStyle=rgba(ray.color,fade*k*.39*boost);ctx.lineWidth=.5+k*.55;ctx.stroke();
-     }
-    }
-   }
   }
   // A recognizable moving packet: launch sparks, a graduated beam and
   // two small accompanying flecks, all rendered in the same refracted mesh.
@@ -752,7 +745,7 @@ function initAmbientMesh(){
    last=now;const start=performance.now(),dt=Math.min(elapsed/1000,.07);clock+=dt;
    if(dirty)updateLens();
    if(clock>=next&&w>32&&h>32){
-    if(signals.length<(w<700?2:3)&&room("ambient")>=Math.min(12,Math.ceil(budget*.16))){startSignal();next=clock+rnd(1.35,2.4);}
+    if(signals.filter(s=>!s.contact).length<(w<700?2:3)&&room("ambient")>=Math.min(12,Math.ceil(budget*.16))){startSignal();next=clock+rnd(1.35,2.4);}
     else next=clock+rnd(.25,.5);
    }
    advance(dt);updateTopology(dt);draw();
@@ -778,7 +771,7 @@ function initAmbientMesh(){
  const leave=()=>{mouse.active=false;pointerReady=false;};
  document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
  function logoTick(){logoFrame=0;if(!active())return;advanceLogo();logoFrame=requestAnimationFrame(logoTick);}
- function sync(){cancelAnimationFrame(frame);cancelAnimationFrame(logoFrame);frame=0;logoFrame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);logoFrame=requestAnimationFrame(logoTick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo);contacts=[];ctx.clearRect(0,0,w,h);}}
+ function sync(){cancelAnimationFrame(frame);cancelAnimationFrame(logoFrame);frame=0;logoFrame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);logoFrame=requestAnimationFrame(logoTick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo&&!s.contact);contacts=[];nodes=nodes.filter(n=>!n.contact);ctx.clearRect(0,0,w,h);}}
  window.addEventListener("resize",()=>{if(active())resize();},{passive:true});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
@@ -799,7 +792,7 @@ function initStableCatalogPanel(){
    probe.querySelector("#obtainium-manager").hidden=platform!=="android";
    probe.querySelector("#ios-managers").hidden=platform!=="ios";
    probe.querySelector("#desktop-manager-platform").textContent=configs[platform].label;
-   const note=probe.querySelector("#note");note.hidden=!isDesktopCollection(platform);note.textContent=isDesktopCollection(platform)?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":"";
+   setPlatformNote(probe.querySelector("#note"),platform);
    probe.querySelector(".collection-trigger-label").textContent=platform==="ios"?"Explore collection":"Customize collection";
    const actions=probe.querySelector(".actions");actions.replaceChildren();
    for(const [label,href,kind] of actionSpecs(platform,root+"sources/"+configs[platform].file+".json",null)){
