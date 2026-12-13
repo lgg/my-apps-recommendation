@@ -592,3 +592,62 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
  .hero-logo-art .hero-logo-cell{translate:none!important}
  .hero-logo-art .hero-cell-hover{display:none}
 }
+
+/* Narrative layers are clipped to each tile, not separate floating logos.
+   One event clock coordinates the four acts with the existing mesh release. */
+.hero-logo-art .hero-story-layer{opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center}
+.hero-logo-art .hero-idle-glass{opacity:.55}
+.hero-idle-glass path{animation:hero-idle-sheen 6.8s ease-in-out infinite;animation-delay:calc(var(--cell-lag) * 5)}
+@keyframes hero-idle-sheen{0%,18%{transform:translateX(-20px)}72%,100%{transform:translateX(185px)}}
+.hero-logo-art :is(.story-win,.story-mac,.story-droid,.story-ios,.story-import-card,.story-import-complete,.story-update-work,.story-update-success){transform-box:fill-box;transform-origin:center}
+.hero-logo-art :is(.story-mac,.story-ios,.story-import-complete,.story-update-success){opacity:0}
+.hero-logo-art .story-progress-ring,.hero-logo-art .story-success-check{stroke-dasharray:1;stroke-dashoffset:1}
+.hero-logo-art .story-progress-fill{transform-box:fill-box;transform-origin:left center;transform:scaleX(0)}
+.hero-logo-art .story-desktop-sweep{opacity:0}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .hero-story-layer{animation:hero-story-reveal var(--scene-length) ease-in-out var(--scene-delay) both}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .hero-original-glyph{animation:hero-story-original var(--scene-length) ease-in-out var(--scene-delay) both}
+.portrait[data-logo-event="showcase"] .cell-a{--scene-delay:0ms;--scene-length:3000ms}
+.portrait[data-logo-event="showcase"] .cell-b{--scene-delay:2100ms;--scene-length:3000ms}
+.portrait[data-logo-event="showcase"] .cell-c{--scene-delay:4250ms;--scene-length:2350ms}
+.portrait[data-logo-event="showcase"] .cell-d{--scene-delay:5650ms;--scene-length:2900ms}
+.portrait[data-logo-event="import"] .cell-a,.portrait[data-logo-event="import"] .cell-b,.portrait[data-logo-event="update"] .cell-a,.portrait[data-logo-event="update"] .cell-b{--scene-delay:0ms;--scene-length:1ms}
+.portrait:is([data-logo-event="import"],[data-logo-event="update"]) :is(.cell-a,.cell-b) :is(.hero-story-layer,.hero-original-glyph){animation:none}
+.portrait[data-logo-event="import"] .cell-c{--scene-delay:0ms;--scene-length:2550ms}
+.portrait[data-logo-event="import"] .cell-d{--scene-delay:1700ms;--scene-length:3000ms}
+.portrait[data-logo-event="update"] .cell-c{--scene-delay:0ms;--scene-length:1800ms}
+.portrait[data-logo-event="update"] .cell-d{--scene-delay:1000ms;--scene-length:3450ms}
+@keyframes hero-story-reveal{0%{opacity:0;transform:scale(.82)}12%,83%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}
+@keyframes hero-story-original{0%,100%{opacity:1}12%,84%{opacity:0}}
+.portrait[data-logo-event="showcase"] :is(.story-win,.story-droid){animation:hero-story-swipe-out 3s cubic-bezier(.45,.05,.22,1) var(--scene-delay) both}
+.portrait[data-logo-event="showcase"] :is(.story-mac,.story-ios){animation:hero-story-swipe-in 3s cubic-bezier(.45,.05,.22,1) var(--scene-delay) both}
+@keyframes hero-story-swipe-out{0%,38%{opacity:1;transform:translateX(0)}59%,100%{opacity:0;transform:translateX(calc(var(--story-swipe,1)*-88px))}}
+@keyframes hero-story-swipe-in{0%,38%{opacity:0;transform:translateX(calc(var(--story-swipe,1)*88px))}60%,100%{opacity:1;transform:translateX(0)}}
+.portrait[data-logo-event="showcase"] .story-desktop-sweep{animation:hero-story-screen-scan 1.1s ease-in-out .18s both}
+@keyframes hero-story-screen-scan{0%{opacity:0;transform:translateY(0)}22%{opacity:.65}100%{opacity:0;transform:translateY(60px)}}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-import-card{animation:hero-story-card 1.35s cubic-bezier(.2,.8,.2,1) calc(var(--scene-delay) + var(--card-lag) + 60ms) both}
+@keyframes hero-story-card{0%{opacity:0;transform:translateY(-28px) scale(.5)}42%{opacity:1;transform:translateY(4px) scale(1.05)}70%,100%{opacity:1;transform:none}}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-import-rails{animation:hero-story-rails 1.1s linear var(--scene-delay) both}
+@keyframes hero-story-rails{0%{opacity:0;stroke-dashoffset:18}40%{opacity:.8}100%{opacity:.35;stroke-dashoffset:0}}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-import-complete{animation:hero-story-import-ok .9s ease-out calc(var(--scene-delay) + 1150ms) both}
+@keyframes hero-story-import-ok{0%{opacity:0;transform:scale(.45)}30%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.14)}}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) :is(.story-progress-ring,.story-progress-fill){animation:hero-story-progress var(--scene-length) linear var(--scene-delay) both}
+@keyframes hero-story-progress{0%,12%{stroke-dashoffset:1;scale:0 1}30%{stroke-dashoffset:.66;scale:.34 1}47%{stroke-dashoffset:.34;scale:.66 1}58%,100%{stroke-dashoffset:0;scale:1 1}}
+/* Keep the ring circular; only the separate bar scales. */
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-progress-ring{animation-name:hero-story-ring}
+@keyframes hero-story-ring{0%,12%{stroke-dashoffset:1}30%{stroke-dashoffset:.66}47%{stroke-dashoffset:.34}58%,100%{stroke-dashoffset:0}}
+.hero-logo-art .story-progress-fill{transform:none;scale:0 1}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-update-work{animation:hero-story-work var(--scene-length) ease-in-out var(--scene-delay) both}
+@keyframes hero-story-work{0%,58%{opacity:1}68%,100%{opacity:0;transform:scale(.85)}}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-update-success{animation:hero-story-success var(--scene-length) cubic-bezier(.2,.8,.2,1) var(--scene-delay) both}
+@keyframes hero-story-success{0%,59%{opacity:0;transform:scale(.65)}69%{opacity:1;transform:scale(1.08)}78%,100%{opacity:1;transform:scale(1)}}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-success-check{animation:hero-story-check var(--scene-length) ease-out var(--scene-delay) both}
+@keyframes hero-story-check{0%,64%{stroke-dashoffset:1}79%,100%{stroke-dashoffset:0}}
+.portrait.is-story-finale .hero-logo-star{animation:hero-star-send 1.65s ease-in-out both}
+.portrait.is-story-finale .hero-logo-halo{animation:hero-halo 1.8s ease-in-out both}
+.portrait.is-story-finale .hero-logo-rim-trace{animation:hero-rim 1.65s ease-in-out both}
+.portrait.is-story-finale .hero-logo-link{animation:hero-link 1.45s ease-in-out both}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.hero-logo-art .hero-story-layer,.hero-logo-art .hero-idle-glass{display:none!important}.hero-logo-art .hero-original-glyph{opacity:1!important;animation:none!important}}
+
+.hero-logo-art .story-import-streaks{opacity:0;transform-box:fill-box;transform-origin:center}
+.portrait:is([data-logo-event="showcase"],[data-logo-event="import"],[data-logo-event="update"]) .story-import-streaks{animation:hero-story-streaks 1.5s ease-in-out calc(var(--scene-delay) + 70ms) both}
+@keyframes hero-story-streaks{0%{opacity:0;transform:translateX(-14px)}22%{opacity:.7}43%{opacity:.35;transform:translateX(10px)}62%{opacity:.75;transform:translateX(-4px)}100%{opacity:0;transform:translateX(13px)}}

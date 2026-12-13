@@ -408,35 +408,37 @@ function initAmbientMesh(){
  const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
  let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],lens=null,dirty=true,id=0;
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
- let logoNext=performance.now()+1500+Math.random()*1800,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0;
- const logoDurations={scan:1.75,relay:1.75,pulse:2.05};
- const logoRelease={scan:1.02,relay:.98,pulse:1.12};
- function clearLogo(){logoEvent=null;portrait.removeAttribute("data-logo-event");}
+ let logoNext=performance.now()+600+Math.random()*650,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0,logoDeck=["showcase","import","update"];
+ const logoDurations={scan:1.75,relay:1.75,pulse:2.05,showcase:9.3,import:5.4,update:5.25};
+ const logoRelease={scan:1.02,relay:.98,pulse:1.12,showcase:8.02,import:4.15,update:3.98};
+ function clearLogo(){logoEvent=null;portrait.removeAttribute("data-logo-event");portrait.classList.remove("is-story-finale");}
  function logoVisible(){const r=portrait.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<h&&r.right>0&&r.left<w;}
  function beginLogo(kind){
   if(!active()||w<32||h<32||logoEvent||!logoVisible())return false;
   const cells=[...portraitCells];
   for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
   cells.forEach((cell,i)=>cell.style.setProperty("--cell-lag",i*105+"ms"));
+  portrait.style.setProperty("--story-swipe",Math.random()<.5?"-1":"1");
   portrait.dataset.logoEvent=kind;
-  const sends=Math.random()<(kind==="relay"?1:kind==="pulse"?.85:.78);
-  logoEvent={kind,start:performance.now(),release:sends?logoRelease[kind]:Infinity,sent:false};
+  const story=["showcase","import","update"].includes(kind);
+  const sends=story||Math.random()<(kind==="relay"?1:kind==="pulse"?.85:.78);
+  logoEvent={kind,start:performance.now(),release:sends?logoRelease[kind]:Infinity,sent:false,story,finale:false,sideAt:kind==="showcase"?4.95:kind==="import"?.95:Infinity,sideSent:false};
   logoCount++;canvas.dataset.logoEvents=String(logoCount);
-  canvas.dataset.logoLastEvent=kind;logoNext=performance.now()+rnd(3300,7100);
+  canvas.dataset.logoLastEvent=kind;logoNext=Infinity;
   return true;
  }
- function launchLogoSignal(){
+ function launchLogoSignal(side=false){
   if(signals.filter(s=>s.logo).length>=2||!logoVisible())return false;
   const r=portrait.getBoundingClientRect();
   const ports=[[.86,.13],[.5,.035],[.965,.5],[.5,.965],[.035,.5],[.14,.86]];
-  const port=pick(ports),origin={x:r.left+r.width*port[0],y:r.top+r.height*port[1]},direction={x:port[0]-.5,y:port[1]-.5};
+  const port=side?pick([[.035,.5],[.14,.86],[.5,.965]]):pick(ports),origin={x:r.left+r.width*port[0],y:r.top+r.height*port[1]},direction={x:port[0]-.5,y:port[1]-.5};
   const path=meshLogoPath(w,h,origin,lens,Math.random,direction);if(!path.total)return false;
   const glow=portrait.querySelector(".hero-logo-port");
   glow.style.setProperty("--port-x",port[0]*100+"%");glow.style.setProperty("--port-y",port[1]*100+"%");
   glow.classList.remove("is-sending");void glow.offsetWidth;glow.classList.add("is-sending");
-  const heading=Math.atan2(direction.y,direction.x),sparkCount=6+Math.floor(Math.random()*4);
+  const heading=Math.atan2(direction.y,direction.x),sparkCount=side?3:6+Math.floor(Math.random()*4);
   const sparks=Array.from({length:sparkCount},()=>{const angle=heading+rnd(-1.25,1.25),speed=rnd(30,95);return {vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:rnd(.25,.68),r:rnd(.7,1.65)};});
-  signals.push({path,origin,sparks,speed:rnd(365,510),color:pick(palette),head:0,next:0,station:0,trail:rnd(400,610),beam:rnd(82,116),launchedAt:performance.now(),logo:true});
+  signals.push({path,origin,sparks,speed:rnd(365,510),color:pick(palette),head:0,next:0,station:0,trail:side?rnd(220,330):rnd(400,610),beam:side?rnd(48,68):rnd(82,116),launchedAt:performance.now(),logo:true,side});
   logoSent++;canvas.dataset.logoSignals=String(logoSent);
   canvas.dataset.logoLastRoute=path.segments.map(s=>Math.round(s.a.x)+","+Math.round(s.a.y)).concat(Math.round(path.segments.at(-1).b.x)+","+Math.round(path.segments.at(-1).b.y)).join(" ");
   return true;
@@ -444,15 +446,17 @@ function initAmbientMesh(){
  function advanceLogo(){
   if(logoEvent){
    const elapsed=(performance.now()-logoEvent.start)/1000;
+   if(!logoEvent.sideSent&&elapsed>=logoEvent.sideAt){logoEvent.sideSent=true;if(Math.random()<.65&&elapsed<logoEvent.release-.8)launchLogoSignal(true);}
+   if(logoEvent.story&&!logoEvent.finale&&elapsed>=logoEvent.release-.48){logoEvent.finale=true;portrait.classList.add("is-story-finale");}
    if(!logoEvent.sent&&elapsed>=logoEvent.release){
     if(launchLogoSignal()||elapsed>=logoEvent.release+.42)logoEvent.sent=true;
    }
-   if(elapsed>=logoDurations[logoEvent.kind])clearLogo();
+   if(elapsed>=logoDurations[logoEvent.kind]){clearLogo();logoNext=performance.now()+rnd(650,1650);}
   }
   if(!logoEvent&&performance.now()>=logoNext){
-   const choices=["scan","relay","pulse"].filter(k=>k!==logoLastKind);
-   const kind=logoLastKind&&Math.random()<.78?pick(choices):pick(["scan","relay","pulse"]);
-   if(beginLogo(kind))logoLastKind=kind;else logoNext=performance.now()+rnd(1800,3500);
+   if(!logoDeck.length){logoDeck=["showcase","import","update",pick(["scan","relay","pulse"])];for(let i=logoDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[logoDeck[i],logoDeck[j]]=[logoDeck[j],logoDeck[i]];}if(logoDeck[0]===logoLastKind)logoDeck.push(logoDeck.shift());}
+   const kind=logoDeck[0];
+   if(beginLogo(kind)){logoDeck.shift();logoLastKind=kind;}else logoNext=performance.now()+rnd(1800,3500);
   }
  }
  portrait.querySelector(".hero-logo-port").addEventListener("animationend",e=>{if(e.animationName==="hero-port-send")e.currentTarget.classList.remove("is-sending");});
@@ -557,7 +561,7 @@ function initAmbientMesh(){
   // two small accompanying flecks, all rendered in the same refracted mesh.
   for(const s of signals){
    if(!s.logo)continue;
-   const distance=Math.min(s.head,s.path.total),endFade=1-clamp((s.head-s.path.total)/(s.speed*.18),0,1);
+   const distance=Math.min(s.head,s.path.total),endFade=(s.side?.65:1)*(1-clamp((s.head-s.path.total)/(s.speed*.18),0,1));
    const head=meshPathPoint(s.path,distance),length=Math.min(distance,s.beam),tail=meshPathPoint(s.path,distance-length),age=s.head/s.speed;
    if(!glass||nearGlass(head,tail)){
     const steps=10;
