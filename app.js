@@ -206,18 +206,22 @@ function flowGlassAction(a){
 for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager,.ios-manager,.collection-customize"))flowGlassAction(el);
 const portrait=document.querySelector(".portrait"),portraitLight=portrait.querySelector(".portrait-reflection");
 let portraitFrame=0,portraitBounds=null,portraitPoint=null;
-function resetPortrait(){if(portraitFrame)cancelAnimationFrame(portraitFrame);portraitFrame=0;portraitBounds=null;portraitPoint=null;portrait.classList.remove("is-lit");portrait.style.setProperty("--tilt-x","0deg");portrait.style.setProperty("--tilt-y","0deg");}
+const portraitCells=[...portrait.querySelectorAll(".hero-logo-cell")],portraitCellCenters=[[.30,.35],[.59,.31],[.34,.63],[.63,.60]];
+function resetPortraitCells(){for(const cell of portraitCells){cell.style.removeProperty("--hero-lean-x");cell.style.removeProperty("--hero-lean-y");cell.style.removeProperty("--hero-local-light");}}
+function resetPortrait(){if(portraitFrame)cancelAnimationFrame(portraitFrame);portraitFrame=0;portraitBounds=null;portraitPoint=null;portrait.classList.remove("is-lit");resetPortraitCells();portrait.style.setProperty("--tilt-x","0deg");portrait.style.setProperty("--tilt-y","0deg");}
 portrait.addEventListener("pointermove",e=>{
- if(e.pointerType==="touch"||motionReduced.matches)return;
+ if(e.pointerType==="touch"||motionReduced.matches||flowLensReduced.matches)return;
  portraitPoint={x:e.clientX,y:e.clientY};if(portraitFrame)return;
  portraitFrame=requestAnimationFrame(()=>{portraitFrame=0;if(!portraitPoint)return;
   const r=portraitBounds||(portraitBounds=portrait.getBoundingClientRect()),x=Math.max(0,Math.min(1,(portraitPoint.x-r.left)/r.width)),y=Math.max(0,Math.min(1,(portraitPoint.y-r.top)/r.height));
   portrait.style.setProperty("--tilt-x",(y-.5)*-10+"deg");portrait.style.setProperty("--tilt-y",(x-.5)*10+"deg");portraitLight.style.transform="translate3d("+Math.round(x*r.width-65)+"px,"+Math.round(y*r.height-65)+"px,0)";portrait.classList.add("is-lit");
+  portraitCells.forEach((cell,i)=>{const [cx,cy]=portraitCellCenters[i],dx=x-cx,dy=y-cy,weight=Math.max(0,1-Math.hypot(dx,dy)/.5);cell.style.setProperty("--hero-lean-x",(dx*weight*18).toFixed(2)+"px");cell.style.setProperty("--hero-lean-y",(dy*weight*18).toFixed(2)+"px");cell.style.setProperty("--hero-local-light",(weight*.16).toFixed(3));});
  });
 },{passive:true});
 portrait.addEventListener("pointerleave",resetPortrait);portrait.addEventListener("pointercancel",resetPortrait);
 window.addEventListener("resize",resetPortrait);
 motionReduced.addEventListener("change",resetPortrait);
+window.addEventListener("blur",resetPortrait);window.addEventListener("scroll",resetPortrait,{passive:true});
 
 // Same rounded-lens displacement algorithm as the reference, constrained to one small tab.
 function flowLensVector(x,y,w,h,r,bevel){
@@ -348,9 +352,10 @@ function meshRefractPoint(x,y,r){
 
 function meshLogoPath(w,h,origin,lens,random=Math.random,direction=null){
  const rnd=(a,b)=>a+random()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- const destinations=[{x:12,y:rnd(h*.15,h*.86)},{x:w-12,y:rnd(h*.15,h*.86)},{x:rnd(w*.1,w*.9),y:12},{x:rnd(w*.1,w*.9),y:h-12}].filter(p=>Math.hypot(p.x-origin.x,p.y-origin.y)>Math.min(w,h)*.26);
+ const destinations=[{x:12,y:rnd(h*.15,h*.86)},{x:w-12,y:rnd(h*.15,h*.86)},{x:rnd(w*.1,w*.9),y:12},{x:rnd(w*.1,w*.9),y:h-12}];
  const ahead=p=>!direction||(p.x-origin.x)*direction.x+(p.y-origin.y)*direction.y>20;
- const outward=destinations.filter(ahead),pool=outward.length?outward:destinations;
+ const outward=destinations.filter(ahead),far=outward.filter(p=>Math.hypot(p.x-origin.x,p.y-origin.y)>Math.min(w,h)*.26);
+ const pool=far.length?far:outward.length?outward:destinations;
  const target=pool[Math.floor(random()*pool.length)]||{x:w-12,y:h-12};
  const stops=[origin];
  if(direction){const len=Math.hypot(direction.x,direction.y)||1;stops.push({x:clamp(origin.x+direction.x/len*25,8,w-8),y:clamp(origin.y+direction.y/len*25,8,h-8)});}
@@ -403,37 +408,35 @@ function initAmbientMesh(){
  const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
  let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],lens=null,dirty=true,id=0;
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
- let logoNext=performance.now()+2500+Math.random()*3000,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0,logoHover=false;
- const logoDurations={scan:1.75,relay:1.75,pulse:2.05,hover:1.8,tap:1.8,settle:1.2};
- const logoRelease={scan:1.02,relay:.98,pulse:1.12,hover:.99,tap:.98};
+ let logoNext=performance.now()+1500+Math.random()*1800,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0;
+ const logoDurations={scan:1.75,relay:1.75,pulse:2.05};
+ const logoRelease={scan:1.02,relay:.98,pulse:1.12};
  function clearLogo(){logoEvent=null;portrait.removeAttribute("data-logo-event");}
+ function logoVisible(){const r=portrait.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<h&&r.right>0&&r.left<w;}
  function beginLogo(kind){
-  if(!active()||w<32||h<32)return false;
-  const r=portrait.getBoundingClientRect();
-  if(r.bottom<0||r.top>h||r.right<0||r.left>w)return false;
-  if(logoEvent&&["scan","relay","pulse"].includes(kind))return false;
-  portrait.removeAttribute("data-logo-event");
-  const cells=[...portrait.querySelectorAll(".hero-logo-cell")];
+  if(!active()||w<32||h<32||logoEvent||!logoVisible())return false;
+  const cells=[...portraitCells];
   for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
   cells.forEach((cell,i)=>cell.style.setProperty("--cell-lag",i*105+"ms"));
-  void portrait.offsetWidth;portrait.dataset.logoEvent=kind;
-  const sends=kind==="tap"||(kind!=="settle"&&Math.random()<(kind==="hover"?.76:.84));
+  portrait.dataset.logoEvent=kind;
+  const sends=Math.random()<(kind==="relay"?1:kind==="pulse"?.85:.78);
   logoEvent={kind,start:performance.now(),release:sends?logoRelease[kind]:Infinity,sent:false};
   logoCount++;canvas.dataset.logoEvents=String(logoCount);
-  canvas.dataset.logoLastEvent=kind;logoNext=performance.now()+rnd(4500,10500);
+  canvas.dataset.logoLastEvent=kind;logoNext=performance.now()+rnd(3300,7100);
   return true;
  }
  function launchLogoSignal(){
-  if(signals.filter(s=>s.logo).length>=2)return false;
+  if(signals.filter(s=>s.logo).length>=2||!logoVisible())return false;
   const r=portrait.getBoundingClientRect();
-  if(r.bottom<0||r.top>h||r.right<0||r.left>w)return false;
-  const ports=[[.79,.25],[.5,.04],[.96,.5],[.5,.96],[.04,.5],[.25,.84]];
-  const port=pick(ports),origin={x:r.left+r.width*port[0],y:r.top+r.height*port[1]};
-  const path=meshLogoPath(w,h,origin,lens,Math.random,{x:port[0]-.5,y:port[1]-.5});if(!path.total)return false;
+  const ports=[[.86,.13],[.5,.035],[.965,.5],[.5,.965],[.035,.5],[.14,.86]];
+  const port=pick(ports),origin={x:r.left+r.width*port[0],y:r.top+r.height*port[1]},direction={x:port[0]-.5,y:port[1]-.5};
+  const path=meshLogoPath(w,h,origin,lens,Math.random,direction);if(!path.total)return false;
   const glow=portrait.querySelector(".hero-logo-port");
   glow.style.setProperty("--port-x",port[0]*100+"%");glow.style.setProperty("--port-y",port[1]*100+"%");
   glow.classList.remove("is-sending");void glow.offsetWidth;glow.classList.add("is-sending");
-  signals.push({path,speed:rnd(340,485),color:pick(palette),head:0,next:0,station:0,trail:rnd(280,430),logo:true});
+  const heading=Math.atan2(direction.y,direction.x),sparkCount=6+Math.floor(Math.random()*4);
+  const sparks=Array.from({length:sparkCount},()=>{const angle=heading+rnd(-1.25,1.25),speed=rnd(30,95);return {vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:rnd(.25,.68),r:rnd(.7,1.65)};});
+  signals.push({path,origin,sparks,speed:rnd(365,510),color:pick(palette),head:0,next:0,station:0,trail:rnd(400,610),beam:rnd(82,116),launchedAt:performance.now(),logo:true});
   logoSent++;canvas.dataset.logoSignals=String(logoSent);
   canvas.dataset.logoLastRoute=path.segments.map(s=>Math.round(s.a.x)+","+Math.round(s.a.y)).concat(Math.round(path.segments.at(-1).b.x)+","+Math.round(path.segments.at(-1).b.y)).join(" ");
   return true;
@@ -442,20 +445,16 @@ function initAmbientMesh(){
   if(logoEvent){
    const elapsed=(performance.now()-logoEvent.start)/1000;
    if(!logoEvent.sent&&elapsed>=logoEvent.release){
-    if(launchLogoSignal()||elapsed>=logoEvent.release+.30)logoEvent.sent=true;
+    if(launchLogoSignal()||elapsed>=logoEvent.release+.42)logoEvent.sent=true;
    }
    if(elapsed>=logoDurations[logoEvent.kind])clearLogo();
   }
-  if(!logoEvent&&!logoHover&&performance.now()>=logoNext){
+  if(!logoEvent&&performance.now()>=logoNext){
    const choices=["scan","relay","pulse"].filter(k=>k!==logoLastKind);
    const kind=logoLastKind&&Math.random()<.78?pick(choices):pick(["scan","relay","pulse"]);
-   if(beginLogo(kind))logoLastKind=kind;else logoNext=performance.now()+rnd(2000,4000);
+   if(beginLogo(kind))logoLastKind=kind;else logoNext=performance.now()+rnd(1800,3500);
   }
  }
- portrait.addEventListener("pointerenter",e=>{if(e.pointerType==="touch")return;logoHover=true;if(logoEvent?.kind!=="tap")beginLogo("hover");});
- const logoLeave=()=>{if(!logoHover)return;logoHover=false;if(logoEvent?.kind!=="tap")beginLogo("settle");};
- portrait.addEventListener("pointerleave",logoLeave);portrait.addEventListener("pointercancel",logoLeave);
- portrait.addEventListener("click",()=>beginLogo("tap"));
  portrait.querySelector(".hero-logo-port").addEventListener("animationend",e=>{if(e.animationName==="hero-port-send")e.currentTarget.classList.remove("is-sending");});
  const mouse={x:0,y:0,active:false};
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -476,15 +475,17 @@ function initAmbientMesh(){
   if(initial){s.head=Math.min(path.total*.34,s.trail*.8);s.next=Math.max(0,s.head-s.trail*.85);emitSignal(s);}
  }
  function emitSignal(s){
-  const spacing=s.logo?24:w<700?42:38;
+  const spacing=s.logo?22:w<700?42:38;
+  // Do not backfill expired trail nodes after a slow frame.
+  if(s.logo)s.next=Math.max(s.next,Math.ceil(Math.max(0,s.head-s.trail)/spacing)*spacing);
   while(s.next<=Math.min(s.head,s.path.total)){
-   const p=meshPathPoint(s.path,s.next),count=Math.min(room("ambient"),s.logo?2:s.station%3===0?3:2);
+   const p=meshPathPoint(s.path,s.next),count=Math.min(room("ambient"),s.logo?3:s.station%3===0?3:2);
    // A fixed spatial tail makes the fade travel at the same speed as the signal front.
    const age=Math.max(0,(s.head-s.next)/s.speed),life=s.trail/s.speed;
    for(let i=0;i<count;i++){
-    const side=i%2?1:-1,spread=s.logo?rnd(2,15):i===0?rnd(5,18):rnd(28,85),along=rnd(-13,13);
+    const side=i%2?1:-1,spread=s.logo?rnd(3,27):i===0?rnd(5,18):rnd(28,85),along=rnd(-13,13);
     const x=p.x+Math.cos(p.angle)*along-Math.sin(p.angle)*spread*side,y=p.y+Math.sin(p.angle)*along+Math.cos(p.angle)*spread*side;
-    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age,life,phase:rnd(0,Math.PI*2),color:s.color,r:rnd(.65,1.65),strength:rnd(.8,1.2)});
+    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age,life,phase:rnd(0,Math.PI*2),color:s.color,r:s.logo?rnd(.85,1.85):rnd(.65,1.65),strength:s.logo?rnd(1.05,1.35):rnd(.8,1.2)});
    }
    s.station++;s.next+=spacing;
   }
@@ -497,8 +498,12 @@ function initAmbientMesh(){
   }
  }
  function advance(dt){
-  for(const s of signals){s.head+=s.speed*dt;emitSignal(s);}
-  signals=signals.filter(s=>s.head<s.path.total+1);
+  const now=performance.now();
+  for(const s of signals){
+   s.head=s.logo?Math.max(s.head,(now-s.launchedAt)/1000*s.speed):s.head+s.speed*dt;
+   emitSignal(s);
+  }
+  signals=signals.filter(s=>s.head<s.path.total+(s.logo?s.speed*.18:1));
   for(const n of nodes){
    n.age+=dt;
    if(n.kind==="ambient"){
@@ -548,16 +553,37 @@ function initAmbientMesh(){
    }
    ctx.strokeStyle=rgba(e.a.color,k*.34*boost);ctx.lineWidth=(.55+k*.58)*(glass?1.22:1);ctx.stroke();
   }
-  // A small head and short luminous tail make the logo-origin route readable.
+  // A recognizable moving packet: launch sparks, a graduated beam and
+  // two small accompanying flecks, all rendered in the same refracted mesh.
   for(const s of signals){
-   if(!s.logo||s.head>s.path.total)continue;
-   const head=meshPathPoint(s.path,s.head);if(glass&&!nearGlass(head,head))continue;
-   const length=Math.min(s.head,48),steps=8;
-   for(let i=0;i<steps;i++){
-    const a=meshPathPoint(s.path,s.head-length*(1-i/steps)),b=meshPathPoint(s.path,s.head-length*(1-(i+1)/steps)),p=point(a.x,a.y,glass),q=point(b.x,b.y,glass);
-    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=rgba(s.color,.48*(i+1)/steps*boost);ctx.lineWidth=1.15;ctx.stroke();
+   if(!s.logo)continue;
+   const distance=Math.min(s.head,s.path.total),endFade=1-clamp((s.head-s.path.total)/(s.speed*.18),0,1);
+   const head=meshPathPoint(s.path,distance),length=Math.min(distance,s.beam),tail=meshPathPoint(s.path,distance-length),age=s.head/s.speed;
+   if(!glass||nearGlass(head,tail)){
+    const steps=10;
+    for(let i=0;i<steps;i++){
+     const a=meshPathPoint(s.path,distance-length*(1-i/steps)),b=meshPathPoint(s.path,distance-length*(1-(i+1)/steps)),p=point(a.x,a.y,glass),q=point(b.x,b.y,glass),k=(i+1)/steps;
+     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+     ctx.strokeStyle=rgba(s.color,.16*k*boost*endFade);ctx.lineWidth=4.8*k+1;ctx.stroke();
+     ctx.strokeStyle=rgba(s.color,.72*k*boost*endFade);ctx.lineWidth=.8+1.65*k;ctx.stroke();
+    }
+    const p=point(head.x,head.y,glass);
+    ctx.beginPath();ctx.arc(p.x,p.y,5.6,0,Math.PI*2);ctx.fillStyle=rgba(s.color,.16*endFade);ctx.fill();
+    ctx.beginPath();ctx.arc(p.x,p.y,2.9,0,Math.PI*2);ctx.fillStyle=rgba(s.color,.98*endFade);ctx.fill();
+    ctx.beginPath();ctx.arc(p.x,p.y,1.35,0,Math.PI*2);ctx.fillStyle=rgba("235,243,255",.96*endFade);ctx.fill();
+    for(let i=0;i<2;i++){
+     const along=8+i*8,side=(i?1:-1)*(4.5+Math.sin(age*9+i)*2);
+     const f=point(head.x-Math.cos(head.angle)*along-Math.sin(head.angle)*side,head.y-Math.sin(head.angle)*along+Math.cos(head.angle)*side,glass);
+     ctx.beginPath();ctx.arc(f.x,f.y,1.35,0,Math.PI*2);ctx.fillStyle=rgba(s.color,.62*endFade);ctx.fill();
+    }
    }
-   const p=point(head.x,head.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,Math.PI*2);ctx.fillStyle=rgba(s.color,.83);ctx.fill();
+   if(age<.7&&(!glass||nearGlass(s.origin,s.origin))){
+    for(const spark of s.sparks){
+     if(age>=spark.life)continue;
+     const t=age/spark.life,k=1-t,x=s.origin.x+spark.vx*age*(1-t*.35),y=s.origin.y+spark.vy*age*(1-t*.35),p=point(x,y,glass);
+     ctx.beginPath();ctx.arc(p.x,p.y,spark.r*(.65+k*.35),0,Math.PI*2);ctx.fillStyle=rgba(s.color,.85*k);ctx.fill();
+    }
+   }
   }
   for(const n of nodes){
    const alpha=n.alpha*boost;if(alpha<.014)continue;
@@ -624,7 +650,7 @@ function initAmbientMesh(){
  },{passive:true});
  const leave=()=>{mouse.active=false;pointerReady=false;};
  document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
- function sync(){cancelAnimationFrame(frame);frame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoHover=false;logoNext=performance.now()+rnd(3000,6000);signals=signals.filter(s=>!s.logo);ctx.clearRect(0,0,w,h);}}
+ function sync(){cancelAnimationFrame(frame);frame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo);ctx.clearRect(0,0,w,h);}}
  window.addEventListener("resize",()=>{if(active())resize();},{passive:true});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
