@@ -153,6 +153,86 @@ function initCatalogOptics(){
  desktop.addEventListener("change",refresh);flowLensReduced.addEventListener("change",refresh);motionReduced.addEventListener("change",refresh);document.addEventListener("visibilitychange",refresh);refresh();
 }
 initCatalogOptics();
-function syncAmbient(){document.documentElement.classList.toggle("ambient-paused",document.hidden||motionReduced.matches);}
-document.addEventListener("visibilitychange",syncAmbient);motionReduced.addEventListener("change",syncAmbient);syncAmbient();
+
+// Large-card lighting uses the same translated, cached-geometry highlight as the reference buttons.
+function initConsoleLight(){
+ const card=document.querySelector(".catalog-page .console"),light=card.querySelector(".console-light");
+ let frame=0,point=null,bounds=null;
+ function reset(){cancelAnimationFrame(frame);frame=0;point=null;bounds=null;card.classList.remove("is-lit");}
+ card.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch"||motionReduced.matches||flowLensReduced.matches)return;
+  point={x:e.clientX,y:e.clientY};if(frame)return;
+  frame=requestAnimationFrame(()=>{frame=0;if(!point)return;const r=bounds||(bounds=card.getBoundingClientRect());light.style.transform="translate3d("+Math.round(point.x-r.left-220)+"px,"+Math.round(point.y-r.top-180)+"px,0)";card.classList.add("is-lit");});
+ },{passive:true});
+ card.addEventListener("pointerleave",reset);card.addEventListener("pointercancel",reset);
+ window.addEventListener("resize",reset);window.addEventListener("scroll",reset,{passive:true});window.addEventListener("blur",reset);
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(reset).observe(card);
+ motionReduced.addEventListener("change",reset);flowLensReduced.addEventListener("change",reset);
+}
+initConsoleLight();
+
+// Sparse, randomized edge-to-edge network signals; no static central glow or repeated SVG shapes.
+function initAmbientMesh(){
+ const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
+ const colors=["139,168,200","161,155,196","115,177,177","191,196,211"];
+ let w=0,h=0,frame=0,last=0,clock=0,next=0,routes=[];
+ const rnd=(min,max)=>min+Math.random()*(max-min);
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function edge(side){
+  if(side===0)return {x:-24,y:rnd(h*.08,h*.92)};
+  if(side===1)return {x:w+24,y:rnd(h*.08,h*.92)};
+  if(side===2)return {x:rnd(w*.08,w*.92),y:-24};
+  return {x:rnd(w*.08,w*.92),y:h+24};
+ }
+ function route(){
+  const side=Math.floor(Math.random()*4),endSide=pick([0,1,2,3].filter(n=>n!==side));
+  const start=edge(side),end=edge(endSide),points=[start];
+  const count=Math.floor(rnd(4,7)),step=36;
+  for(let i=1;i<count;i++){
+   const t=i/count,prev=points[points.length-1],target={x:clamp(Math.round((start.x+(end.x-start.x)*t+rnd(-w*.1,w*.1))/step)*step,16,w-16),y:clamp(Math.round((start.y+(end.y-start.y)*t+rnd(-h*.1,h*.1))/step)*step,16,h-16)};
+   // Orthogonal network routes with occasional diagonal connectors.
+   if(Math.random()<.7){const horizontal=Math.abs(target.x-prev.x)>Math.abs(target.y-prev.y);const corner=horizontal?{x:target.x,y:prev.y}:{x:prev.x,y:target.y};if(Math.hypot(corner.x-prev.x,corner.y-prev.y)>5)points.push(corner);}
+   if(Math.hypot(target.x-points[points.length-1].x,target.y-points[points.length-1].y)>5)points.push(target);
+  }
+  const prev=points[points.length-1];points.push(endSide<2?{x:prev.x,y:end.y}:{x:end.x,y:prev.y},end);
+  const segments=[];let total=0;
+  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<1)continue;segments.push({a,b,len,from:total});total+=len;}
+  const branches=[];
+  for(const s of segments.slice(1,-1)){if(Math.random()>.43||branches.length>=5)continue;const a=s.b;if(a.x<16||a.x>w-16||a.y<16||a.y>h-16)continue;
+   const horizontal=Math.abs(s.b.x-s.a.x)>=Math.abs(s.b.y-s.a.y),sign=Math.random()<.5?-1:1,span=rnd(28,92),b={x:clamp(a.x+(horizontal?0:span*sign),8,w-8),y:clamp(a.y+(horizontal?span*sign:0),8,h-8)},c={x:clamp(b.x+(horizontal?rnd(20,65)*sign:0),8,w-8),y:clamp(b.y+(horizontal?0:rnd(20,65)*sign),8,h-8)};
+   branches.push({a,b,c,at:s.from+s.len});
+  }
+  return {segments,branches,total,speed:rnd(85,145),head:0,color:pick(colors),trail:rnd(170,300)};
+ }
+ function dot(x,y,r,c,a){ctx.fillStyle="rgba("+c+","+a+")";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ function line(a,b,c,alpha,width=1){ctx.strokeStyle="rgba("+c+","+alpha+")";ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+ function pos(s,d){const t=clamp((d-s.from)/s.len,0,1);return {x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t};}
+ function draw(){
+  ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
+  for(const r of routes){
+   const head=r.head,tail=head-r.trail;
+   for(const s of r.segments){
+    const from=Math.max(s.from,tail),to=Math.min(s.from+s.len,head);if(to<=from)continue;
+    const a=pos(s,from),b=pos(s,to),opacity=clamp((to-tail)/r.trail,0,1);
+    line(a,b,r.color,.10+opacity*.16,3);line(a,b,r.color,.16+opacity*.39,.85);
+    if(head>=s.from&&head<s.from+s.len){dot(b.x,b.y,4,r.color,.12);dot(b.x,b.y,1.9,r.color,.88);}
+    if(to===s.from+s.len)dot(b.x,b.y,1.4,r.color,opacity*.55);
+   }
+   for(const branch of r.branches){const age=head-branch.at;if(age<0||age>r.trail)continue;const fade=(1-age/r.trail)*Math.min(1,age/22);
+    line(branch.a,branch.b,r.color,.22*fade);line(branch.b,branch.c,r.color,.16*fade);dot(branch.a.x,branch.a.y,1.8,r.color,.6*fade);dot(branch.c.x,branch.c.y,1.3,r.color,.45*fade);
+   }
+  }
+ }
+ function resize(){w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1500000/(w*h)));canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);routes=[];next=0;if(w>32&&h>32){const first=route();first.head=first.total*.28;routes.push(first);}draw();}
+ const active=()=>!document.hidden&&!motionReduced.matches&&!flowLensReduced.matches;
+ function tick(now){frame=0;if(!active())return;if(!last)last=now;const elapsed=now-last;if(elapsed>=1000/30-1){last=now;const dt=Math.min(elapsed/1000,.07);clock+=dt;
+   if(clock>=next&&routes.length<(w<700?2:3)&&w>32&&h>32){routes.push(route());next=clock+rnd(2.6,5.4);}
+   for(const r of routes)r.head+=r.speed*dt;routes=routes.filter(r=>r.head<r.total+r.trail);draw();
+  }frame=requestAnimationFrame(tick);}
+ function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(active()){resize();frame=requestAnimationFrame(tick);}else ctx.clearRect(0,0,w,h);}
+ window.addEventListener("resize",()=>{if(active())resize();},{passive:true});
+ document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
+}
+initAmbientMesh();
 select(currentHash()||detect());
