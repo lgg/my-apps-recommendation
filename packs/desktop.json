@@ -1,0 +1,19 @@
+{
+  "format": "updainium-catalog",
+  "version": 1,
+  "id": "lgg-recommended-apps",
+  "name": "LGG Recommended Apps",
+  "author": "LGG",
+  "description": "Curated desktop applications for Windows and macOS.",
+  "website": "https://lgg.github.io/my-apps-recommendation/",
+  "icon": "https://lgg.github.io/my-apps-recommendation/assets/icon.png",
+  "apps": [],
+  "collections": [
+    {
+      "id": "recommended",
+      "name": "Recommended Apps",
+      "apps": [],
+      "groups": []
+    }
+  ]
+}
