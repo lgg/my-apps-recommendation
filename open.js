@@ -13,6 +13,12 @@ async function start(){
  if(!Object.hasOwn(configs,id)){$("status").textContent="Choose a platform in the catalog.";return;}
  const c=configs[id],url=base+"sources/"+c.file+".json";
  $("heading").textContent="Open in "+c.name;$("back").href="./#"+c.platform;$("json").href=url;$("json").hidden=false;
+ if(new URLSearchParams(location.search).get("copy")==="1"){
+   $("heading").textContent="Copy source URL";$("hint").textContent="If automatic copying is blocked, click the copy button or select the URL manually.";
+   const field=$("copy-url");field.value=url;$("copy-panel").hidden=false;
+   async function copy(){try{await navigator.clipboard.writeText(url);$("status").textContent="Source URL copied.";}catch{field.focus();field.select();$("status").textContent="Copy the selected URL or use the copy button.";}}
+   $("copy-source").addEventListener("click",copy);await copy();return;
+ }
  let uri;
  if(c.prefix)uri=c.prefix+encodeURIComponent(url);
  else{

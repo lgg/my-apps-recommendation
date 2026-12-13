@@ -1,55 +1,79 @@
 <div align="center">
-  <img src="assets/icon.svg" width="120" alt="LGG Recommended Apps">
-  <h1><a href="https://github.com/lgg">lgg</a> Recommended Apps</h1>
+  <a href="https://github.com/lgg/my-apps-recommendation"><img src="assets/icon.svg" width="120" alt="LGG Recommended Apps repository"></a>
+  <h1><a href="https://github.com/lgg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/lgg-dark.svg"><img src="assets/readme/lgg-light.svg" width="45" height="35" alt="lgg"></picture></a> Recommended Apps</h1>
   <p>One collection. All your devices.</p>
   <p>
-    <a href="https://lgg.github.io/my-apps-recommendation/"><img src="assets/readme/catalog.svg" height="44" alt="Open the catalog"></a>
-    <a href="https://github.com/lgg"><img src="assets/readme/follow.svg" height="44" alt="Follow me on GitHub"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/"><img src="assets/readme/catalog.svg" height="40" alt="Open the catalog"></a>
+    <a href="https://github.com/lgg"><img src="assets/readme/follow.svg" height="40" alt="Follow me on GitHub"></a>
   </p>
 </div>
 
 <h2 align="center">Sources</h2>
 
-<table align="center" width="100%">
-  <tr>
-    <td align="center" width="50%" valign="top">
-      <h3>Windows</h3>
-      <p><strong>Updainium</strong></p>
-      <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="144" height="144" alt="Scan Windows source URL"></a>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/updainium.svg" height="40" alt="Add to Updainium"></a></p>
-      <pre><code>https://lgg.github.io/my-apps-recommendation/sources/updainium.json</code></pre>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json">Open JSON ↗</a></p>
-    </td>
-    <td align="center" width="50%" valign="top">
-      <h3>macOS</h3>
-      <p><strong>Updainium</strong></p>
-      <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="144" height="144" alt="Scan macOS source URL"></a>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="assets/readme/updainium.svg" height="40" alt="Add to Updainium"></a></p>
-      <pre><code>https://lgg.github.io/my-apps-recommendation/sources/updainium.json</code></pre>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json">Open JSON ↗</a></p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%" valign="top">
-      <h3>Android</h3>
-      <p><strong>Obtainium</strong></p>
-      <a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="144" height="144" alt="Scan Android source URL"></a>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=obtainium"><img src="assets/readme/obtainium.svg" height="40" alt="Import into Obtainium"></a></p>
-      <pre><code>https://lgg.github.io/my-apps-recommendation/sources/obtainium.json</code></pre>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json">Open JSON ↗</a></p>
-    </td>
-    <td align="center" width="50%" valign="top">
-      <h3>iOS</h3>
-      <p><strong>LiveContainer · AltStore Classic</strong></p>
-      <a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="144" height="144" alt="Scan iOS source URL"></a>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=livecontainer"><img src="assets/readme/livecontainer.svg" height="40" alt="Add to LiveContainer"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altstore"><img src="assets/readme/altstore.svg" height="40" alt="Add to AltStore"></a></p>
-      <pre><code>https://lgg.github.io/my-apps-recommendation/sources/altstore.json</code></pre>
-      <p><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json">Open JSON ↗</a></p>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <h3>Windows</h3>
+  <p>Updainium</p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows&amp;copy=1"><img src="assets/readme/copy.svg" height="28" alt="Copy source URL"></a>
+    <code>https://lgg.github.io/my-apps-recommendation/sources/updainium.json</code>
+  </p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/updainium.svg" height="38" alt="Add to Updainium"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/json.svg" height="38" alt="Open JSON"></a>
+  </p>
+  <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a>
+</div>
 
-<p align="center">Scan a QR code or copy the source URL. The app buttons open the corresponding native import via the public site.<br>Obtainium imports a snapshot; Windows and macOS share a platform-aware Updainium catalog.<br>The initial collection is empty while apps are being curated.</p>
+---
+
+<div align="center">
+  <h3>macOS</h3>
+  <p>Updainium</p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos&amp;copy=1"><img src="assets/readme/copy.svg" height="28" alt="Copy source URL"></a>
+    <code>https://lgg.github.io/my-apps-recommendation/sources/updainium.json</code>
+  </p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="assets/readme/updainium.svg" height="38" alt="Add to Updainium"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/json.svg" height="38" alt="Open JSON"></a>
+  </p>
+  <a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a>
+</div>
+
+---
+
+<div align="center">
+  <h3>Android</h3>
+  <p>Obtainium</p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=obtainium&amp;copy=1"><img src="assets/readme/copy.svg" height="28" alt="Copy source URL"></a>
+    <code>https://lgg.github.io/my-apps-recommendation/sources/obtainium.json</code>
+  </p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=obtainium"><img src="assets/readme/obtainium.svg" height="38" alt="Import into Obtainium"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/readme/json.svg" height="38" alt="Open JSON"></a>
+  </p>
+  <a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="225" height="225" alt="QR code for Android source"></a>
+</div>
+
+---
+
+<div align="center">
+  <h3>iOS</h3>
+  <p>LiveContainer · AltStore Classic</p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=livecontainer&amp;copy=1"><img src="assets/readme/copy.svg" height="28" alt="Copy source URL"></a>
+    <code>https://lgg.github.io/my-apps-recommendation/sources/altstore.json</code>
+  </p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=livecontainer"><img src="assets/readme/livecontainer.svg" height="38" alt="Add to LiveContainer"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altstore"><img src="assets/readme/altstore.svg" height="38" alt="Add to AltStore"></a>
+    <a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/readme/json.svg" height="38" alt="Open JSON"></a>
+  </p>
+  <a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="225" height="225" alt="QR code for iOS source"></a>
+</div>
+
+<p align="center"><sub>Obtainium imports a snapshot; Windows and macOS share a platform-aware Updainium catalog.<br>The initial collection is empty while apps are being curated.</sub></p>
 
 <h2 align="center">Maintaining the collection</h2>
 
