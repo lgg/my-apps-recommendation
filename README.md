@@ -6,11 +6,8 @@
 
 ---
 
-<div align="center">
-  <p>
-    <a href="https://lgg.github.io/my-apps-recommendation/"><img src="assets/readme/catalog.svg" width="224" height="64" alt="Open the catalog"></a>&nbsp;&nbsp;&nbsp;
-    <a href="https://github.com/lgg"><img src="assets/readme/follow.svg" width="224" height="64" alt="Follow me on GitHub"></a>
-  </p>
+<div>
+  <p align="left"><a href="https://github.com/lgg"><img src="assets/readme/follow-wide.svg" align="right" width="48%" alt="Follow me on GitHub"></a><a href="https://lgg.github.io/my-apps-recommendation/"><img src="assets/readme/catalog-wide.svg" width="48%" alt="Open the catalog"></a><br clear="all"></p>
 </div>
 
 ---
