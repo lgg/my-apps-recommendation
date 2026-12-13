@@ -2,104 +2,19 @@
   "android": {
     "pending": [
       {
-        "name": "Install with Options",
-        "url": "https://github.com/zacharee/InstallWithOptions",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "AppManagerNG",
-        "url": "https://github.com/SysAdminDoc/AppManagerNG",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "Activity Launcher",
-        "url": "https://github.com/ActivityLauncher/ActivityLauncher",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "Canta",
-        "url": "https://github.com/samolego/Canta",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "aShell You",
-        "url": "https://github.com/DP-Hridayan/aShellYou",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
         "name": "ShizukuAutoTask",
         "url": "https://github.com/ITAnt/ShizukuAutoTask",
         "reason": "Publisher download page; supported versioned source not confirmed."
       },
       {
-        "name": "OneXray",
-        "url": "https://github.com/YuanDevTeam/OneXray",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "WINGS V",
-        "url": "https://github.com/WINGS-N/WINGSV",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "ByeByeDPI",
-        "url": "https://github.com/romanvht/ByeByeDPI",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
         "name": "MuseDPI",
         "url": "https://github.com/zondaxxx/MuseDPI",
-        "reason": "Publisher APK package identity verification pending."
+        "reason": "No matching public APK"
       },
       {
-        "name": "RustDesk",
-        "url": "https://github.com/rustdesk/rustdesk",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "MagicDesk",
-        "url": "https://github.com/mekhontsev/magicdesk",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "CenturyPlay",
-        "url": "https://github.com/g8row/centuryplay",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "SnapCrop",
-        "url": "https://github.com/SysAdminDoc/SnapCrop",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "Finamp",
-        "url": "https://github.com/finamp-app/finamp",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "ReVanced Manager Plus",
-        "url": "https://github.com/vancedto/vanced-manager-plus",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "Fermata Auto",
-        "url": "https://github.com/AndreyPavlenko/Fermata",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "AAAD",
-        "url": "https://github.com/shmykelsa/AAAD",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "KingInstaller",
-        "url": "https://github.com/fcaronte/KingInstaller",
-        "reason": "Publisher APK package identity verification pending."
-      },
-      {
-        "name": "YT Auto",
-        "url": "https://github.com/begati/yt-auto",
-        "reason": "Publisher APK package identity verification pending."
+        "name": "Lichess",
+        "url": "https://f-droid.org/packages/org.lichess.mobileapp/",
+        "reason": "HTTP Error 404: Not Found"
       }
     ],
     "alternatives": [
@@ -162,16 +77,6 @@
         "name": "SideKick",
         "url": "https://github.com/lgg/my-apps-recommendation/issues/1",
         "reason": "Exact official IPA publisher not established."
-      },
-      {
-        "name": "Streamyfin",
-        "url": "https://github.com/streamyfin/streamyfin",
-        "reason": "IPA metadata verification pending."
-      },
-      {
-        "name": "Cobalt iOS",
-        "url": "https://github.com/phakoda/cobalt-ios",
-        "reason": "IPA metadata verification pending."
       }
     ]
   }

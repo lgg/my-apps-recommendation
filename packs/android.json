@@ -21,10 +21,60 @@
       ]
     },
     {
+      "id": "dev.zwander.installwithoptions",
+      "url": "https://github.com/zacharee/InstallWithOptions",
+      "author": "zacharee",
+      "name": "Install with Options",
+      "additionalSettings": "{}",
+      "categories": [
+        "Installation & system"
+      ]
+    },
+    {
+      "id": "io.github.sysadmindoc.AppManagerNG",
+      "url": "https://github.com/SysAdminDoc/AppManagerNG",
+      "author": "SysAdminDoc",
+      "name": "AppManagerNG",
+      "additionalSettings": "{\"apkFilterRegEx\":\"^AppManagerNG-reproducible-floss-release\\\\.apk$\",\"fallbackToOlderReleases\":true}",
+      "categories": [
+        "Installation & system"
+      ]
+    },
+    {
+      "id": "de.szalkowski.activitylauncher.oss",
+      "url": "https://github.com/ActivityLauncher/ActivityLauncher",
+      "author": "ActivityLauncher",
+      "name": "Activity Launcher",
+      "additionalSettings": "{}",
+      "categories": [
+        "Installation & system"
+      ]
+    },
+    {
+      "id": "io.github.samolego.canta",
+      "url": "https://github.com/samolego/Canta",
+      "author": "samolego",
+      "name": "Canta",
+      "additionalSettings": "{}",
+      "categories": [
+        "Installation & system"
+      ]
+    },
+    {
       "id": "io.github.sds100.keymapper",
       "url": "https://github.com/keymapperorg/KeyMapper",
       "author": "keymapperorg",
       "name": "Key Mapper",
+      "additionalSettings": "{}",
+      "categories": [
+        "Installation & system"
+      ]
+    },
+    {
+      "id": "in.hridayan.ashell",
+      "url": "https://github.com/DP-Hridayan/aShellYou",
+      "author": "DP-Hridayan",
+      "name": "aShell You",
       "additionalSettings": "{}",
       "categories": [
         "Installation & system"
@@ -71,6 +121,16 @@
       ]
     },
     {
+      "id": "net.yuandev.onexray",
+      "url": "https://github.com/YuanDevTeam/OneXray",
+      "author": "YuanDevTeam",
+      "name": "OneXray",
+      "additionalSettings": "{}",
+      "categories": [
+        "VPN & network"
+      ]
+    },
+    {
       "id": "llc.itdev.incy",
       "url": "https://github.com/INCY-DEV/incy-platforms",
       "author": "INCY-DEV",
@@ -81,10 +141,30 @@
       ]
     },
     {
+      "id": "wings.v",
+      "url": "https://github.com/WINGS-N/WINGSV",
+      "author": "WINGS-N",
+      "name": "WINGS V",
+      "additionalSettings": "{}",
+      "categories": [
+        "VPN & network"
+      ]
+    },
+    {
       "id": "com.notcvnt.rknhardering",
       "url": "https://f-droid.org/packages/com.notcvnt.rknhardering/",
       "author": "RKNHardering",
       "name": "RKNHardering",
+      "additionalSettings": "{}",
+      "categories": [
+        "VPN & network"
+      ]
+    },
+    {
+      "id": "io.github.romanvht.byedpi",
+      "url": "https://github.com/romanvht/ByeByeDPI",
+      "author": "romanvht",
+      "name": "ByeByeDPI",
       "additionalSettings": "{}",
       "categories": [
         "VPN & network"
@@ -108,6 +188,26 @@
       "additionalSettings": "{\"apkFilterRegEx\":\"universal\",\"fallbackToOlderReleases\":true}",
       "categories": [
         "VPN & network"
+      ]
+    },
+    {
+      "id": "com.carriez.flutter_hbb",
+      "url": "https://github.com/rustdesk/rustdesk",
+      "author": "rustdesk",
+      "name": "RustDesk",
+      "additionalSettings": "{\"apkFilterRegEx\":\"^rustdesk-.*-universal-signed\\\\.apk$\",\"fallbackToOlderReleases\":true}",
+      "categories": [
+        "Displays & remote access"
+      ]
+    },
+    {
+      "id": "io.github.mekhontsev.magicdesk",
+      "url": "https://github.com/mekhontsev/magicdesk",
+      "author": "mekhontsev",
+      "name": "MagicDesk",
+      "additionalSettings": "{}",
+      "categories": [
+        "Displays & remote access"
       ]
     },
     {
@@ -201,6 +301,36 @@
       ]
     },
     {
+      "id": "com.airplay.streamer",
+      "url": "https://github.com/g8row/centuryplay",
+      "author": "g8row",
+      "name": "CenturyPlay",
+      "additionalSettings": "{}",
+      "categories": [
+        "Media"
+      ]
+    },
+    {
+      "id": "com.sysadmindoc.snapcrop",
+      "url": "https://github.com/SysAdminDoc/SnapCrop",
+      "author": "SysAdminDoc",
+      "name": "SnapCrop",
+      "additionalSettings": "{}",
+      "categories": [
+        "Media"
+      ]
+    },
+    {
+      "id": "com.unicornsonlsd.finamp",
+      "url": "https://github.com/finamp-app/finamp",
+      "author": "finamp-app",
+      "name": "Finamp",
+      "additionalSettings": "{\"apkFilterRegEx\":\"universal\\\\.apk$\",\"fallbackToOlderReleases\":true}",
+      "categories": [
+        "Media"
+      ]
+    },
+    {
       "id": "com.fredrikburmester.streamyfin",
       "url": "https://github.com/streamyfin/streamyfin",
       "author": "streamyfin",
@@ -218,6 +348,56 @@
       "additionalSettings": "{}",
       "categories": [
         "Media"
+      ]
+    },
+    {
+      "id": "com.revanced.net.revancedmanager",
+      "url": "https://github.com/vancedto/vanced-manager-plus",
+      "author": "vancedto",
+      "name": "ReVanced Manager Plus",
+      "additionalSettings": "{\"apkFilterRegEx\":\"^vanced\\\\.to_revanced_manager_plus_v[0-9.]+\\\\.apk$\",\"fallbackToOlderReleases\":true}",
+      "categories": [
+        "Media"
+      ]
+    },
+    {
+      "id": "me.aap.fermata.auto.dear.google.why",
+      "url": "https://github.com/AndreyPavlenko/Fermata",
+      "author": "AndreyPavlenko",
+      "name": "Fermata Auto",
+      "additionalSettings": "{\"apkFilterRegEx\":\"[Aa][Uu][Tt][Oo].*\\\\.apk$\",\"fallbackToOlderReleases\":true}",
+      "categories": [
+        "Android Auto"
+      ]
+    },
+    {
+      "id": "sksa.aa.customapps",
+      "url": "https://github.com/shmykelsa/AAAD",
+      "author": "shmykelsa",
+      "name": "AAAD",
+      "additionalSettings": "{}",
+      "categories": [
+        "Android Auto"
+      ]
+    },
+    {
+      "id": "com.example.kinginstaller",
+      "url": "https://github.com/fcaronte/KingInstaller",
+      "author": "fcaronte",
+      "name": "KingInstaller",
+      "additionalSettings": "{}",
+      "categories": [
+        "Android Auto"
+      ]
+    },
+    {
+      "id": "dev.begati.youtubeauto",
+      "url": "https://github.com/begati/yt-auto",
+      "author": "begati",
+      "name": "YT Auto",
+      "additionalSettings": "{}",
+      "categories": [
+        "Android Auto"
       ]
     },
     {
@@ -248,16 +428,6 @@
       "additionalSettings": "{\"apkFilterRegEx\":\"^MCP-Notifier-Android\\\\.apk$\",\"fallbackToOlderReleases\":true}",
       "categories": [
         "LGG projects"
-      ]
-    },
-    {
-      "id": "org.lichess.mobileapp",
-      "url": "https://f-droid.org/packages/org.lichess.mobileapp/",
-      "author": "Lichess",
-      "name": "Lichess",
-      "additionalSettings": "{}",
-      "categories": [
-        "Other"
       ]
     }
   ],

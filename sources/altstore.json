@@ -264,51 +264,88 @@
       "size": 548210
     },
     {
+      "beta": false,
       "name": "LiveContainer Nightly",
       "bundleIdentifier": "com.kdt.livecontainer",
       "developerName": "LiveContainer Team",
-      "subtitle": "Run iOS apps without installing them",
-      "localizedDescription": "Run unsigned iOS apps in a container without installing them. This is the nightly preview IPA and may be less stable than a tagged release. Standalone installation requires SideStore 0.6.2+ or AltStore 2.2.1+. Requires iOS 15 or later.",
-      "iconURL": "https://github.com/LiveContainer.png",
-      "tintColor": "AF52DE",
-      "category": "utilities",
-      "size": 3073442,
+      "subtitle": "Run iOS apps without actually installing them!",
       "version": "3.8.15",
-      "versionDate": "2026-12-05T05:58:10Z",
-      "versionDescription": "LiveContainer upstream release nightly; embedded app version 3.8.15. Requires iOS 15.0 or later.",
+      "versionDate": "2026-11-27T08:54:37Z",
+      "versionDescription": "Nightly build from [5e25b29](https://github.com/LiveContainer/LiveContainer/commit/5e25b29): show device model in sidestore info overlay, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/47486313520/attempts/1).\n",
       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-      "minOSVersion": "15.0",
+      "localizedDescription": "Run iOS apps without actually installing them!",
+      "iconURL": "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/AppIcon1024.png",
+      "tintColor": "#0784FC",
+      "category": "utilities",
+      "size": 5042963,
+      "screenshotURLs": [
+        "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/1.png"
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "application-identifier",
+          "com.apple.security.application-groups",
+          "get-task-allow",
+          "keychain-access-groups",
+          "com.apple.developer.kernel.extended-virtual-addressing",
+          "com.apple.developer.kernel.increased-memory-limit",
+          "com.apple.developer.healthkit.background-delivery",
+          "com.apple.developer.healthkit",
+          "com.apple.developer.healthkit.access"
+        ],
+        "privacy": {
+          "LSRequiresIPhoneOS": "The guest app is requesting for this permission.",
+          "NFCReaderUsageDescription": "The guest app is requesting for this permission.",
+          "NSAppleMusicUsageDescription": "The guest app is requesting for this permission.",
+          "NSBluetoothAlwaysUsageDescription": "The guest app is requesting for this permission.",
+          "NSBluetoothPeripheralUsageDescription": "The guest app is requesting for this permission.",
+          "NSCalendarsFullAccessUsageDescription": "The guest app is requesting for this permission.",
+          "NSCalendarsWriteOnlyAccessUsageDescription": "The guest app is requesting for this permission.",
+          "NSCameraUsageDescription": "The guest app is requesting for this permission.",
+          "NSContactsUsageDescription": "The guest app is requesting for this permission.",
+          "NSFaceIDUsageDescription": "The guest app is requesting for this permission.",
+          "NSFallDetectionUsageDescription": "The guest app is requesting for this permission.",
+          "NSGKFriendListUsageDescription": "The guest app is requesting for this permission.",
+          "NSHealthClinicalHealthRecordsShareUsageDescription": "The guest app is requesting for this permission.",
+          "NSHealthRequiredReadAuthorizationTypeIdentifiers": "The guest app is requesting for this permission.",
+          "NSHomeKitUsageDescription": "The guest app is requesting for this permission.",
+          "NSIdentityUsageDescription": "The guest app is requesting for this permission.",
+          "NSLocalNetworkUsageDescription": "The guest app is requesting for this permission.",
+          "NSLocationDefaultAccuracyReduced": "The guest app is requesting for this permission.",
+          "NSLocationTemporaryUsageDescriptionDictionary": "The guest app is requesting for this permission.",
+          "NSLocationUsageDescription": "The guest app is requesting for this permission.",
+          "NSLocationWhenInUseUsageDescription": "The guest app is requesting for this permission.",
+          "NSMicrophoneUsageDescription": "The guest app is requesting for this permission.",
+          "NSMotionUsageDescription": "The guest app is requesting for this permission.",
+          "NSNearbyInteractionAllowOnceUsageDescription": "The guest app is requesting for this permission.",
+          "NSNearbyInteractionUsageDescription": "The guest app is requesting for this permission.",
+          "NSPhotoLibraryAddUsageDescription": "The guest app is requesting for this permission.",
+          "NSPhotoLibraryUsageDescription": "The guest app is requesting for this permission.",
+          "NSRemindersFullAccessUsageDescription": "The guest app is requesting for this permission.",
+          "NSSensorKitUsageDescription": "The guest app is requesting for this permission.",
+          "NSSiriUsageDescription": "The guest app is requesting for this permission.",
+          "NSSpeechRecognitionUsageDescription": "The guest app is requesting for this permission.",
+          "NSUserTrackingUsageDescription": "The guest app is requesting for this permission.",
+          "SBAppUsesLocalNotifications": "The guest app is requesting for this permission.",
+          "UIApplicationSceneManifest": "The guest app is requesting for this permission.",
+          "NSHealthUpdateUsageDescription": "The guest app is requesting for this permission.",
+          "NSHealthShareUsageDescription": "The guest app is requesting for this permission.",
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "The guest app is requesting for this permission."
+        }
+      },
       "versions": [
         {
           "version": "3.8.15",
-          "date": "2026-12-05T05:58:10Z",
-          "size": 3073442,
+          "date": "2026-11-27T08:54:37Z",
+          "localizedDescription": "Nightly build from [5e25b29](https://github.com/LiveContainer/LiveContainer/commit/5e25b29): show device model in sidestore info overlay, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/47486313520/attempts/1).\n",
           "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "localizedDescription": "LiveContainer upstream release nightly; embedded app version 3.8.15. Requires iOS 15.0 or later.",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "3.8.14",
-          "date": "2026-11-27T08:54:38Z",
           "size": 5042963,
-          "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "localizedDescription": "LiveContainer upstream release nightly; embedded app version 3.8.14. Requires iOS 15.0 or later.",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "3.8.11",
-          "date": "2026-10-17T08:31:56Z",
-          "size": 4744959,
-          "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "localizedDescription": "Run unsigned iOS apps in a container without installing them. This is the nightly preview IPA, version 3.8.11, and may be less stable than a tagged release. Standalone installation requires SideStore 0.6.2+ or AltStore 2.2.1+. Requires iOS 15 or later.",
-          "minOSVersion": "15.0"
+          "commit": "5e25b29",
+          "headline": "show device model in sidestore info overlay, bump version"
         }
       ],
-      "appPermissions": {
-        "entitlements": [],
-        "privacy": []
-      },
-      "screenshots": []
+      "commit": "5e25b29",
+      "headline": "show device model in sidestore info overlay, bump version"
     },
     {
       "name": "LBox",
@@ -628,6 +665,52 @@
         "privacy": []
       },
       "screenshots": []
+    },
+    {
+      "name": "Streamyfin",
+      "bundleIdentifier": "com.fredrikburmester.streamyfin",
+      "developerName": "streamyfin",
+      "localizedDescription": "Jellyfin client for iOS.",
+      "iconURL": "https://raw.githubusercontent.com/streamyfin/streamyfin/main/assets/images/icon.png",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "0.55.2",
+          "date": "2026-10-16T06:03:22Z",
+          "downloadURL": "https://github.com/streamyfin/streamyfin/releases/download/v0.55.2/streamyfin-ios.ipa",
+          "size": 73761532,
+          "minOSVersion": "16.4",
+          "buildVersion": "304"
+        }
+      ],
+      "version": "0.55.2",
+      "versionDate": "2026-10-16T06:03:22Z",
+      "downloadURL": "https://github.com/streamyfin/streamyfin/releases/download/v0.55.2/streamyfin-ios.ipa",
+      "size": 73761532,
+      "minOSVersion": "16.4"
+    },
+    {
+      "name": "Cobalt iOS",
+      "bundleIdentifier": "dev.cobalt.ios",
+      "developerName": "phakoda",
+      "localizedDescription": "Media utility for permitted content. Physical-device sideloading is not yet validated.",
+      "iconURL": "https://github.com/phakoda.png",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "date": "2026-09-20T01:57:31Z",
+          "downloadURL": "https://github.com/phakoda/cobalt-ios/releases/download/ios-build-1/Cobalt.ipa",
+          "size": 43822344,
+          "minOSVersion": "17.0",
+          "buildVersion": "1"
+        }
+      ],
+      "version": "0.1.0",
+      "versionDate": "2026-09-20T01:57:31Z",
+      "downloadURL": "https://github.com/phakoda/cobalt-ios/releases/download/ios-build-1/Cobalt.ipa",
+      "size": 43822344,
+      "minOSVersion": "17.0"
     }
   ],
   "news": []
