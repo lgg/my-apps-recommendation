@@ -409,8 +409,8 @@ function initAmbientMesh(){
  let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],lens=null,dirty=true,id=0;
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
  let logoNext=performance.now()+600+Math.random()*650,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0,logoDeck=["showcase","import","update"];
- const logoDurations={scan:1.75,relay:1.75,pulse:2.05,showcase:9.3,import:5.4,update:5.25};
- const logoRelease={scan:1.02,relay:.98,pulse:1.12,showcase:8.02,import:4.15,update:3.98};
+ const logoDurations={scan:1.75,relay:1.75,pulse:2.05,showcase:16.5,import:8.5,update:8.5};
+ const logoRelease={scan:1.02,relay:.98,pulse:1.12,showcase:15.28,import:7.28,update:7.28};
  function clearLogo(){logoEvent=null;portrait.removeAttribute("data-logo-event");portrait.classList.remove("is-story-finale");}
  function logoVisible(){const r=portrait.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<h&&r.right>0&&r.left<w;}
  function beginLogo(kind){
@@ -422,7 +422,7 @@ function initAmbientMesh(){
   portrait.dataset.logoEvent=kind;
   const story=["showcase","import","update"].includes(kind);
   const sends=story||Math.random()<(kind==="relay"?1:kind==="pulse"?.85:.78);
-  logoEvent={kind,start:performance.now(),release:sends?logoRelease[kind]:Infinity,sent:false,story,finale:false,sideAt:kind==="showcase"?4.95:kind==="import"?.95:Infinity,sideSent:false};
+  logoEvent={kind,start:performance.now(),release:sends?logoRelease[kind]:Infinity,sent:false,story,finale:false,sideAt:kind==="showcase"?9.05:kind==="import"?1.15:Infinity,sideSent:false};
   logoCount++;canvas.dataset.logoEvents=String(logoCount);
   canvas.dataset.logoLastEvent=kind;logoNext=Infinity;
   return true;
