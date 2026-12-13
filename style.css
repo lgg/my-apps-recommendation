@@ -140,7 +140,11 @@
 .catalog-page .panel[data-active-platform="windows"] .source-row input{position:absolute;width:1px;height:1px;opacity:0;left:8px;top:8px;padding:0;pointer-events:none}
 .catalog-page .panel[data-active-platform="windows"] .windows-source-link{display:block;min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;letter-spacing:-.025em;line-height:1.4;color:#c3c6d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
 .catalog-page .panel[data-active-platform="windows"] .windows-source-link:hover,.catalog-page .panel[data-active-platform="windows"] .windows-source-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.catalog-page .panel[data-active-platform="windows"] .copy{width:36px;height:36px}
+.catalog-page .panel[data-active-platform="windows"] .copy{width:36px;height:36px;background:transparent;border-color:transparent;box-shadow:none;overflow:visible}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none}
+.catalog-page .panel[data-active-platform="windows"] .copy .flow-star-shine{width:36px;height:36px;inset:0;transform:none!important;background:radial-gradient(ellipse at center,#d4ba9133,transparent 72%)}
+.catalog-page .panel[data-active-platform="windows"] .copy .flow-star-sweep{display:none}
+.catalog-page .panel[data-active-platform="windows"] .copy:is(:hover,:focus-visible) .flow-star-shine{opacity:1}
 .catalog-page .panel[data-active-platform="windows"] .actions{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:7px;margin-top:8px}
 .catalog-page .panel[data-active-platform="windows"] .actions>*{min-width:0;min-height:46px;padding:9px 10px;font-size:12px;gap:6px;border-radius:15px}
 .catalog-page .panel[data-active-platform="windows"] .actions svg{width:17px;height:17px}
