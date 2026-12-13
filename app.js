@@ -13,7 +13,18 @@ function currentHash(){const k=location.hash.slice(1).toLowerCase();return Objec
 let revision=0,toastTimer;
 const glyphs={subscribe:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',preview:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',json:'<path d="M9 4H7a2 2 0 0 0-2 2v3l-2 3 2 3v3a2 2 0 0 0 2 2h2m6-16h2a2 2 0 0 1 2 2v3l2 3-2 3v3a2 2 0 0 1-2 2h-2"/>',external:'<path d="M7 17 17 7M7 7h10v10"/>'};
 function glyph(name){const el=document.createElementNS("http://www.w3.org/2000/svg","svg");el.setAttribute("viewBox","0 0 24 24");el.setAttribute("aria-hidden","true");el.innerHTML=glyphs[name];return el;}
-function actionContent(el,label){el.append(glyph(/JSON/i.test(label)?"json":label==="Preview"?"preview":"subscribe"),document.createTextNode(label));}
+const windowsActionGlyphs={
+ subscribe:'<path class="action-icon-fill" d="M4 16h16v4H4Z"/><path class="download-arrow" d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v4h16v-4"/><path class="download-progress" pathLength="1" d="M7 17.5h10"/>',
+ preview:'<g class="preview-eye"><path class="action-icon-fill" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle class="preview-pupil" cx="12" cy="12" r="2.7"/></g>',
+ json:'<path class="json-left" d="M8 4H7a2 2 0 0 0-2 2v3l-2 3 2 3v3a2 2 0 0 0 2 2h1"/><path class="json-right" d="M16 4h1a2 2 0 0 1 2 2v3l2 3-2 3v3a2 2 0 0 1-2 2h-1"/><path class="json-data" pathLength="1" d="M10 8h4m-4 4h4m-4 4h4"/>'
+};
+function actionContent(el,label){
+ const name=/JSON/i.test(label)?"json":label==="Preview"?"preview":"subscribe",icon=glyph(name);
+ if($("panel").dataset.activePlatform==="windows"){
+  icon.classList.add("live-action-icon","live-"+name);icon.innerHTML=windowsActionGlyphs[name];
+  const text=document.createElement("span");text.textContent=label;el.append(icon,text);
+ }else el.append(icon,document.createTextNode(label));
+}
 function managerLinks(c){const heading=$("manager"),links=$("manager-links");heading.replaceChildren();links.replaceChildren();if(c.managers.length===1){const [label,href]=c.managers[0];const a=document.createElement("a");a.href=href;a.textContent=label;a.title="Open "+label+" on GitHub";heading.append(document.createTextNode("Use "),a);links.hidden=true;}else{heading.textContent=c.name;links.hidden=false;for(const [label,href] of c.managers){const a=document.createElement("a");a.className="manager-link";a.href=href;a.title="Open "+label+" on GitHub";a.append(document.createTextNode(label),glyph("external"));links.append(flowGlassAction(a));}}}
 function action(label,href,kind="secondary",download=false){const a=document.createElement("a");a.className=kind;actionContent(a,label);a.href=href;if(download)a.download="";$("actions").append(flowGlassAction(a));}
 function disabledAction(label){const b=document.createElement("button");b.className="primary";actionContent(b,label);b.disabled=true;$("actions").append(flowGlassAction(b));}
