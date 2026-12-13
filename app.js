@@ -253,7 +253,7 @@ function initAmbientMesh(){
  }
  function pushNode(n){nodes.push({...n,id:++id,alpha:0,dx:0,dy:0});}
  function startSignal(initial=false){
-  const path=meshSignalPath(w,h,lens),speed=rnd(232.5,322.5),color=pick(palette);
+  const path=meshSignalPath(w,h,lens),speed=rnd(465,645),color=pick(palette);
   const s={path,speed,color,head:0,next:0,station:0};
   signals.push(s);
   if(initial){s.head=Math.min(path.total*.34,speed*3);s.next=Math.max(0,s.head-speed*2.7);emitSignal(s);}
