@@ -1,7 +1,7 @@
 "use strict";
 const root="https://lgg.github.io/my-apps-recommendation/";
 const configs={
- ios:{label:"iOS",name:"Use your preferred app manager",file:"altstore",managers:[["LiveContainer","https://github.com/LiveContainer/LiveContainer"],["AltStore Classic","https://github.com/altstoreio/AltStore"],["SideStore","https://github.com/SideStore/SideStore"],["Feather","https://github.com/claration/feather"],["AltLoad","https://github.com/mirazbakis/AltLoad"]],description:"Add the same collection to any of these apps to receive updates.",note:"Use AltStore Classic, not AltStore PAL."},
+ ios:{label:"iOS",name:"Use your preferred app manager",file:"altstore",managers:[["LiveContainer","https://github.com/LiveContainer/LiveContainer"],["AltStore Classic","https://github.com/altstoreio/AltStore"],["SideStore","https://github.com/SideStore/SideStore"],["Feather","https://github.com/claration/feather"],["AltLoad","https://github.com/mirazbakis/AltLoad"]],description:"Add the same collection to any of these apps to receive updates.",note:""},
  android:{label:"Android",name:"Use Obtainium",file:"obtainium",managers:[["Obtainium","https://github.com/ImranR98/Obtainium"]],description:"Import the collection into Obtainium to track updates from original publishers.",note:""},
  windows:{label:"Windows",name:"Use Updainium",file:"updainium",managers:[["Updainium","https://github.com/lgg/Updainium"]],description:"Subscribe to the collection in Updainium to discover and update Windows apps.",note:"If the portable app cannot open the link, copy the URL into Catalogs."},
  macos:{label:"macOS",name:"Use Updainium",file:"updainium",managers:[["Updainium","https://github.com/lgg/Updainium"]],description:"Subscribe to the collection in Updainium to discover and update macOS apps.",note:"Use a compatible build with Catalogs support. If the link cannot open, copy the URL into Catalogs."}
@@ -9,7 +9,7 @@ const configs={
 const $=id=>document.getElementById(id);
 const tabs=[...document.querySelectorAll("[data-platform]")];
 const isDesktopCollection=platform=>platform==="windows"||platform==="macos";
-const isStyledCollection=platform=>isDesktopCollection(platform)||platform==="android";
+const isStyledCollection=platform=>Object.hasOwn(configs,platform);
 function detect(){const p=navigator.userAgentData?.platform||navigator.platform||"",u=navigator.userAgent||"";if(/Android/i.test(u+" "+p))return "android";if(/iPad|iPhone|iPod/i.test(u+" "+p)||(/Mac/i.test(p)&&navigator.maxTouchPoints>1))return "ios";if(/Mac/i.test(p+" "+u))return "macos";return "windows";}
 function currentHash(){const k=location.hash.slice(1).toLowerCase();return Object.hasOwn(configs,k)?k:null;}
 let revision=0,toastTimer;
@@ -21,7 +21,11 @@ function actionContent(el,label){
  if(isStyledCollection($("panel").dataset.activePlatform)){
   icon.setAttribute("viewBox","0 0 32 32");icon.classList.add("live-action-icon","custom-art","art-"+name);icon.innerHTML=windowsActionGlyphs[name];
   el.classList.add("art-control","art-control-"+name);
-  const text=document.createElement("span");text.textContent=label;el.append(icon,text);
+  const text=document.createElement("span");
+  if($("panel").dataset.activePlatform==="ios"&&label.startsWith("Add to ")){
+   const prefix=document.createElement("span"),target=document.createElement("span");prefix.className="ios-add-prefix";prefix.textContent="Add to";target.className="ios-add-target";target.textContent=label.slice(7);text.append(prefix,document.createTextNode(" "),target);el.setAttribute("aria-label",label);el.title=label;
+  }else text.textContent=label;
+  el.append(icon,text);
  }else el.append(icon,document.createTextNode(label));
 }
 function managerLinks(c){const heading=$("manager"),links=$("manager-links");heading.replaceChildren();links.replaceChildren();if(c.managers.length===1){const [label,href]=c.managers[0];const a=document.createElement("a");a.href=href;a.textContent=label;a.title="Open "+label+" on GitHub";heading.append(document.createTextNode("Use "),a);links.hidden=true;}else{heading.textContent=c.name;links.hidden=false;for(const [label,href] of c.managers){const a=document.createElement("a");a.className="manager-link";a.href=href;a.title="Open "+label+" on GitHub";a.append(document.createTextNode(label),glyph("external"));links.append(flowGlassAction(a));}}}
@@ -38,11 +42,11 @@ async function select(platform,writeHash=false){const n=++revision,c=configs[pla
  if(writeHash&&location.hash!=="#"+platform)history.replaceState(null,"","#"+platform);
  tabs.forEach(b=>{const selected=b.dataset.platform===platform;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
  $("panel").setAttribute("aria-labelledby","tab-"+platform);$("panel").dataset.activePlatform=platform;
- $("windows-manager").hidden=!isDesktopCollection(platform);$("obtainium-manager").hidden=platform!=="android";
+ $("windows-manager").hidden=!isDesktopCollection(platform);$("obtainium-manager").hidden=platform!=="android";$("ios-managers").hidden=platform!=="ios";
  if(isDesktopCollection(platform)){
   $("desktop-manager-platform").textContent=c.label;
   $("windows-manager").setAttribute("aria-label","Use Updainium to manage your "+c.label+" apps — open project on GitHub");
- }$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);if($("qr-preview").open)$("qr-preview").close();$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=isStyledCollection(platform)?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;$("note").textContent=isDesktopCollection(platform)?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":c.note;$("note").hidden=platform==="android";$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
+ }$("platform-title").textContent="Recommended "+c.label+" apps";managerLinks(c);if($("qr-preview").open)$("qr-preview").close();$("description").textContent=c.description;$("source").value=url;$("source").tabIndex=isStyledCollection(platform)?-1:0;const windowsLink=$("windows-source-link");windowsLink.href=url;windowsLink.textContent=url;windowsLink.title=url;$("note").textContent=isDesktopCollection(platform)?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":c.note;$("note").hidden=!isDesktopCollection(platform);$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
  if(isDesktopCollection(platform)){const preview=$("actions").querySelector('a[href^="updainium://action/catalog?"]');if(preview)preview.title="Preview the catalog in Updainium";}
  try{const data=await load(c.file);if(n!==revision)return;const count=c.file==="updainium"?data.apps.filter(a=>Array.isArray(a.variants)&&a.variants.some(v=>(v.platform===platform||v.platform==="any")&&v.provider!=="metadata")).length:data.apps.length;
  $("count").textContent=count?count+" "+(count===1?"app":"apps")+" in this collection":"No apps in this collection yet";if(platform==="android")actionsFor(platform,url,data);
@@ -87,7 +91,7 @@ function flowGlassAction(a){
  a.addEventListener("pointerleave",reset);a.addEventListener("pointercancel",reset);
  return a;
 }
-for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager"))flowGlassAction(el);
+for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager,.ios-manager"))flowGlassAction(el);
 const portrait=document.querySelector(".portrait"),portraitLight=portrait.querySelector(".portrait-reflection");
 let portraitFrame=0,portraitBounds=null,portraitPoint=null;
 function resetPortrait(){if(portraitFrame)cancelAnimationFrame(portraitFrame);portraitFrame=0;portraitBounds=null;portraitPoint=null;portrait.classList.remove("is-lit");portrait.style.setProperty("--tilt-x","0deg");portrait.style.setProperty("--tilt-y","0deg");}
