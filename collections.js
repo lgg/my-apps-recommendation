@@ -59,13 +59,13 @@
   }
   const defaults=()=>new Set(rows.filter(r=>!r.alternative).map(r=>r.key));
   const storageKey=()=>"lgg-collection:v1:"+platform;
-  function save(){if(platform!=="ios")try{localStorage.setItem(storageKey(),pickString(rows,selected));}catch{}}
+  function save(){if(platform==="ios")return;const value=pickString(rows,selected);try{localStorage.setItem(storageKey(),value);}catch{}const u=new URL(location.href);if(u.searchParams.get("v")==="1"&&u.hash==="#"+platform){u.searchParams.set("pick",value);history.replaceState(null,"",u.href);}}
   function personalUrl(){const u=new URL(location.href);u.search="";u.hash=platform;u.searchParams.set("v","1");u.searchParams.set("pick",pickString(rows,selected));return u.href;}
   function output(){return filtered(data,platform,rows,selected);}
   function download(){
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(new Blob([JSON.stringify(output(),null,2)+"\n"],{type:"application/json"}));
-    const a=create("a");a.href=objectUrl;a.download=keys[platform]+"-custom.json";a.click();
+    const a=create("a");a.href=objectUrl;a.download=keys[platform]+"-custom.json";document.body.append(a);a.click();a.remove();
     setTimeout(()=>{if(objectUrl===a.href){URL.revokeObjectURL(objectUrl);objectUrl=null;}},30000);
   }
   async function copy(value){
@@ -103,7 +103,7 @@
         const url=new URL("sources/updainium.json",location.href).href;
         a.href="updainium://action/catalog?url="+encodeURIComponent(url);footer.append(a);
       }
-      dl.disabled=!count;share.disabled=!count;footer.append(share,dl);
+      dl.disabled=!count;share.disabled=!count;footer.append(share);if(platform!=="android"||androidUri(output().apps).length<=7500)footer.append(dl);
     }
     $("collection-message").textContent=readOnly?"One shared iOS source. Choose individual apps in your manager.":platform==="android"?"Import only the selected apps. For large selections, import the downloaded file in Obtainium.":"Share or export your selection. Current Updainium builds open the full source; review the desired apps in the manager.";
   }
@@ -186,7 +186,7 @@
         let stored=null;try{stored=localStorage.getItem(storageKey());}catch{}
         selected=decodePick(shared??stored,rows)??selected;
       }
-      groupsOpen=new Set(rows.length?[category(rows[0])]:[]);
+      groupsOpen=new Set();
       render();
     }catch(error){if(n===revision){list.replaceChildren(create("p","collection-empty",error.message));}}
   }

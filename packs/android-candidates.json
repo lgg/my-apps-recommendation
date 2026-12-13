@@ -144,7 +144,7 @@
     "settings": {
       "apkFilterRegEx": "^MuseDPI-.*-universal-release\\.apk$",
       "fallbackToOlderReleases": true,
-      "filterReleaseTitlesByRegEx": "android"
+      "filterReleaseTitlesByRegEx": "[Aa]ndroid"
     }
   },
   {
@@ -383,8 +383,11 @@
   {
     "category": "Other",
     "name": "Lichess",
-    "url": "https://f-droid.org/packages/org.lichess.mobileapp/",
-    "id": "org.lichess.mobileapp",
-    "settings": {}
+    "url": "https://github.com/lichess-org/mobile",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "^[0-9]+\\.apk$",
+      "fallbackToOlderReleases": true
+    }
   }
 ]

@@ -219,6 +219,12 @@ def refresh_android(availability):
     apps, pending, alternatives = [], [], []
     def resolve(row):
         try:
+            old = previous.get(row["url"])
+            options = dict(row["settings"])
+            if options.get("apkFilterRegEx") == "(?i)auto.*\\.apk$":
+                options["apkFilterRegEx"] = "[Aa][Uu][Tt][Oo].*\\.apk$"
+            if old and not row.get("id") and old["name"] == row["name"] and old.get("categories") == [row["category"]] and json.loads(old.get("additionalSettings", "{}")) == options:
+                row = {**row, "id": old["id"]}
             return android_app(row,aapt), None
         except Exception as exc:
             print("::warning::"+row["name"]+": "+str(exc))
