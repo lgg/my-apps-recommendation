@@ -150,7 +150,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   border-color:#ffffff30;box-shadow:inset 0 1px 0 #ffffff35,inset 0 -1px 0 #ffffff12,0 18px 65px #0006;
   backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);
 }
-.collection-dialog[data-platform="ios"]::backdrop{background:#0003;backdrop-filter:none;-webkit-backdrop-filter:none}
+.collection-dialog[data-platform="ios"]::backdrop{background:#0004;backdrop-filter:blur(5px) saturate(85%);-webkit-backdrop-filter:blur(5px) saturate(85%)}
 .collection-dialog .ios-dialog-light{display:none}
 .collection-dialog[data-platform="ios"] .ios-dialog-light{display:block}
 .catalog-page .collection-dialog[data-platform="ios"].is-lit .console-light{opacity:1}
@@ -219,7 +219,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 }
 @media(max-width:360px){.collection-dialog[data-platform="ios"] .collection-emblem{display:none}}
 @media(prefers-reduced-motion:reduce){.collection-dialog[data-platform="ios"] .collection-art *, .collection-dialog[data-platform="ios"] .ios-art-motion,.ios-accordion-panel{animation:none!important;transition:none!important}.collection-dialog[data-platform="ios"] .ios-dialog-light{display:none}}
-@media(prefers-reduced-transparency:reduce){.catalog-page .collection-dialog[data-platform="ios"]{background:#141519;backdrop-filter:none;-webkit-backdrop-filter:none}.collection-dialog[data-platform="ios"]::backdrop{background:#000b}.collection-dialog[data-platform="ios"] .ios-dialog-light{display:none}}
+@media(prefers-reduced-transparency:reduce){.catalog-page .collection-dialog[data-platform="ios"]{background:#141519;backdrop-filter:none;-webkit-backdrop-filter:none}.collection-dialog[data-platform="ios"]::backdrop{background:#000b;backdrop-filter:none;-webkit-backdrop-filter:none}.collection-dialog[data-platform="ios"] .ios-dialog-light{display:none}}
 
 /* iOS Explore refinement: calm live emblem, custom metallic close, optical search and neutral match indicator. */
 .catalog-page .collection-dialog[data-platform="ios"] .collection-header{padding:0 48px 14px;min-height:58px}
