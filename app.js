@@ -868,16 +868,52 @@ function buildConsoleCrackPattern(x,y,width,height,random=Math.random){
   }
  }
  const count=3+Math.floor(random()*8),rotation=rnd(0,Math.PI*2),candidates=[];
- const samples=nearEdge?Math.max(28,count*4):count;
- const inward=Math.atan2(h/2-origin.y,w/2-origin.x);
+ // Sample the whole usable circle, not a cone pointing toward the panel center.
+ const samples=96,minRoom=Math.min(17,limits[0]*.5);
+ const angularGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
  for(let i=0;i<samples;i++){
-  const angle=nearEdge?inward-1.05+i/(samples-1)*2.1+rnd(-.07,.07):rotation+i/samples*Math.PI*2+rnd(-.19,.19);
-  const room=distance(origin,angle,limits[0]);
-  if(room>Math.min(17,limits[0]*.5))candidates.push({angle,room});
+  const angle=rotation+i/samples*Math.PI*2,room=distance(origin,angle,limits[0]);
+  if(room>minRoom)candidates.push({angle,room,jitter:rnd(0,.12)});
  }
- const selected=nearEdge?Array.from({length:Math.min(count,candidates.length)},(_,i)=>candidates[Math.min(candidates.length-1,Math.floor((i+rnd(.12,.88))*candidates.length/Math.min(count,candidates.length)))]):candidates;
- for(const {angle,room} of selected){
-  const length=Math.min(room*.95,rnd(28,66)*scale),points=route(origin,angle,length,0);
+ const selected=[];
+ function reserve(angle){
+  const pool=candidates.filter(c=>angularGap(c.angle,angle)<.45&&c.room>=Math.min(limits[0]*.58,42)&&selected.every(s=>angularGap(s.angle,c.angle)>.34));
+  if(!pool.length)return;
+  // Favor the interior side of an edge, but keep the sector's direction.
+  pool.sort((a,b)=>b.room-a.room);
+  const c=pool[Math.floor(random()*Math.max(1,Math.ceil(pool.length*.65)))];
+  selected.push({...c,reserved:angle});
+ }
+ const clearance=Math.min(limits[0]*.58,42);
+ const horizontal=origin.x-inset>=clearance&&w-inset-origin.x>=clearance;
+ const vertical=origin.y-inset>=clearance&&h-inset-origin.y>=clearance;
+ if(horizontal){reserve(0);reserve(Math.PI);}
+ if(vertical&&selected.length+2<=count){reserve(Math.PI/2);reserve(-Math.PI/2);}
+ // Fill remaining roots by angular separation, not proximity to the card center.
+ while(selected.length<count){
+  let best=null,score=-Infinity;
+  for(const candidate of candidates){
+   const gap=selected.length?Math.min(...selected.map(s=>angularGap(s.angle,candidate.angle))):Math.PI;
+   if(gap<.24)continue;
+   const value=gap*(.77+.23*candidate.room/limits[0])+candidate.jitter;
+   if(value>score){best=candidate;score=value;}
+  }
+  if(!best)break;selected.push(best);
+ }
+ for(const {angle,room,reserved} of selected){
+  const length=Math.min(room*.95,rnd(reserved===undefined?28:40,66)*scale);
+  let points=route(origin,angle,length,0);
+  if(reserved!==undefined){
+   const projection=p=>(p.x-origin.x)*Math.cos(reserved)+(p.y-origin.y)*Math.sin(reserved);
+   const target=Math.min(16*scale,room*.42);
+   // A serration near a boundary may terminate prematurely. Retry the
+   // same sector with fresh kinks, then continue from a short safe segment.
+   for(let retry=0;retry<5&&Math.max(...points.map(projection))<target;retry++)points=route(origin,angle,length,0);
+   if(Math.max(...points.map(projection))<target){
+    const step=Math.min(room*.75,24*scale),tip=point(origin.x+Math.cos(angle)*step,origin.y+Math.sin(angle)*step);
+    points=[origin,...route(tip,angle,Math.max(8*scale,length-step),0)];
+   }
+  }
   if(!add(points,0,"main"))continue;
   roots.push({angle,points});
   branch(points,0,55);if(random()<.63)branch(points,0,92);
@@ -917,10 +953,14 @@ function buildConsoleCrackPattern(x,y,width,height,random=Math.random){
 function consoleCrackStage(holdMs,pressure=0){
  return holdMs>=720||pressure>.85?2:holdMs>=250||pressure>.65?1:0;
 }
+function consoleImpactProfile(stage){
+ return stage>=2?{strength:1,duration:480}:stage===1?{strength:.45,duration:365}:{strength:.24,duration:285};
+}
 function initConsoleFractures(){
  const card=document.querySelector(".catalog-page .console");if(!card)return;
  const ns="http://www.w3.org/2000/svg",layers=new Set();let held=null,serial=0,impact=null;
- function kickGlass(state,strength=1){
+ function kickGlass(state,profile){
+  const {strength,duration}=profile;
   const from=getComputedStyle(card).transform;if(impact)impact.cancel();
   const x=(state.pattern.origin.x/card.clientWidth-.5)*2,y=(state.pattern.origin.y/card.clientHeight-.5)*2,sign=x<0?-1:1,m=n=>Number((n*strength).toFixed(3));
   card.classList.add("is-glass-impact");
@@ -931,7 +971,7 @@ function initConsoleFractures(){
    {transform:"translate("+m(-sign*1.25)+"px,"+m(.85)+"px) rotate("+m(-sign*.15)+"deg) scale("+(1-.004*strength)+")",offset:.44},
    {transform:"translate("+m(sign*.55)+"px,"+m(-.4)+"px) rotate("+m(sign*.07)+"deg)",offset:.65},
    {transform:"none",offset:1}
-  ],{duration:480,easing:"linear"});
+  ],{duration,easing:"linear"});
   impact=motion;
   const done=()=>{if(impact===motion){impact=null;card.classList.remove("is-glass-impact");}};
   motion.onfinish=done;motion.oncancel=done;
@@ -956,8 +996,7 @@ function initConsoleFractures(){
  function showStage(state,stage){
   if(state.healing||stage<=state.stage)return;
   state.lastGrowth=performance.now();
-  const oldStage=state.stage;
-  for(const line of state.pattern.paths){
+   for(const line of state.pattern.paths){
    if(line.stage<=state.stage||line.stage>stage)continue;
    const d=line.points.map((p,i)=>(i?"L":"M")+p.x.toFixed(2)+" "+p.y.toFixed(2)).join(" ");
    const path=svg("path",{d,pathLength:1,class:"console-fracture-line "+line.kind});
@@ -979,7 +1018,7 @@ function initConsoleFractures(){
    state.network.append(shard);
   }
   state.stage=stage;
-  kickGlass(state,oldStage<0?1:stage===2?.55:.35);
+  kickGlass(state,consoleImpactProfile(stage));
  }
  function heal(state){
   if(state.healing)return;state.healing=true;
