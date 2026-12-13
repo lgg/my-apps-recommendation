@@ -711,6 +711,29 @@
       "downloadURL": "https://github.com/phakoda/cobalt-ios/releases/download/ios-build-1/Cobalt.ipa",
       "size": 43822344,
       "minOSVersion": "17.0"
+    },
+    {
+      "name": "SideKick (experimental)",
+      "bundleIdentifier": "com.sidekick.app",
+      "developerName": "huzaifah1530-bot",
+      "localizedDescription": "Early-stage SideStore-derived signing and app manager, iOS 18+. Install as a standalone manager; guest execution is not validated. Experimental Apple Account and pairing workflows: use a separate test account and review upstream limitations.",
+      "iconURL": "https://raw.githubusercontent.com/huzaifah1530-bot/SideKick/v0.9.2/SideKick/Assets.xcassets/AppIcon.appiconset/SideKickIcon-1024.png",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.9.2",
+          "date": "2026-10-19T20:33:04Z",
+          "downloadURL": "https://github.com/huzaifah1530-bot/SideKick/releases/download/v0.9.2/SideKick.ipa",
+          "size": 39937304,
+          "minOSVersion": "18.0",
+          "buildVersion": "178"
+        }
+      ],
+      "version": "0.9.2",
+      "versionDate": "2026-10-19T20:33:04Z",
+      "downloadURL": "https://github.com/huzaifah1530-bot/SideKick/releases/download/v0.9.2/SideKick.ipa",
+      "size": 39937304,
+      "minOSVersion": "18.0"
     }
   ],
   "news": []
