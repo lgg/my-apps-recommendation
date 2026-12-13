@@ -199,8 +199,8 @@ function meshRefractPoint(x,y,r){
  else if(qx>=qy)nx=Math.sign(ax);else ny=Math.sign(ay);
  // Wider convex bevel and a distinct magnification throughout the transmitted image.
  const t=Math.max(0,Math.min(1,distance/r.bevel));
- const bend=distance>=0?Math.sin(Math.PI*t)*62+20*(1-t):20*Math.max(0,1+distance/56);
- return {x:x+ax*.115-nx*bend,y:y+ay*.115-ny*bend};
+ const bend=distance>=0?Math.sin(Math.PI*t)*82+28*(1-t):28*Math.max(0,1+distance/64);
+ return {x:x+ax*.155-nx*bend,y:y+ay*.155-ny*bend};
 }
 
 function meshSignalPath(w,h,lens,random=Math.random){
@@ -253,7 +253,7 @@ function initAmbientMesh(){
  }
  function pushNode(n){nodes.push({...n,id:++id,alpha:0,dx:0,dy:0});}
  function startSignal(initial=false){
-  const path=meshSignalPath(w,h,lens),speed=rnd(155,215),color=pick(palette);
+  const path=meshSignalPath(w,h,lens),speed=rnd(232.5,322.5),color=pick(palette);
   const s={path,speed,color,head:0,next:0,station:0};
   signals.push(s);
   if(initial){s.head=Math.min(path.total*.34,speed*3);s.next=Math.max(0,s.head-speed*2.7);emitSignal(s);}
@@ -298,7 +298,7 @@ function initAmbientMesh(){
  }
  function updateLens(){
   dirty=false;const r=card.getBoundingClientRect();
-  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(80,r.width/3,r.height/3)}:null;
+  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(94,r.width/3,r.height/3)}:null;
  }
  function visual(n){return {x:n.x+n.dx,y:n.y+n.dy};}
  function updateTopology(dt){
