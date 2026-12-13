@@ -171,6 +171,16 @@
       ]
     },
     {
+      "id": "io.github.zondaxxx.palkadpi",
+      "url": "https://github.com/zondaxxx/MuseDPI",
+      "author": "zondaxxx",
+      "name": "MuseDPI",
+      "additionalSettings": "{\"apkFilterRegEx\":\"^MuseDPI-.*-universal-release\\\\.apk$\",\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"[Aa]ndroid\"}",
+      "categories": [
+        "VPN & network"
+      ]
+    },
+    {
       "id": "io.nekohasekai.sfa",
       "url": "https://f-droid.org/packages/io.nekohasekai.sfa/",
       "author": "sing-box (SFA)",
@@ -428,6 +438,16 @@
       "additionalSettings": "{\"apkFilterRegEx\":\"^MCP-Notifier-Android\\\\.apk$\",\"fallbackToOlderReleases\":true}",
       "categories": [
         "LGG projects"
+      ]
+    },
+    {
+      "id": "org.lichess.mobileV2",
+      "url": "https://github.com/lichess-org/mobile",
+      "author": "lichess-org",
+      "name": "Lichess",
+      "additionalSettings": "{\"apkFilterRegEx\":\"^[0-9]+\\\\.apk$\",\"fallbackToOlderReleases\":true}",
+      "categories": [
+        "Other"
       ]
     }
   ],

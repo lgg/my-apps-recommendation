@@ -5,16 +5,6 @@
         "name": "ShizukuAutoTask",
         "url": "https://github.com/ITAnt/ShizukuAutoTask",
         "reason": "Publisher download page; supported versioned source not confirmed."
-      },
-      {
-        "name": "MuseDPI",
-        "url": "https://github.com/zondaxxx/MuseDPI",
-        "reason": "No matching public APK"
-      },
-      {
-        "name": "Lichess",
-        "url": "https://f-droid.org/packages/org.lichess.mobileapp/",
-        "reason": "HTTP Error 404: Not Found"
       }
     ],
     "alternatives": [
