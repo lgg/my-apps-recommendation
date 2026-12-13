@@ -313,7 +313,30 @@
     if(note.store){const link=create("a","collection-store","Play Store ↗");link.href=note.store;link.target="_blank";link.rel="noopener noreferrer";item.append(link);}
     return item;
   }
+  let iosAlignmentRevision=0;
+  function cancelIosAlignment(){iosAlignmentRevision++;}
+  function alignIosCategory(entry){
+    cancelIosAlignment();
+    const ticket=iosAlignmentRevision,view=iosView;
+    // Flush the changed accordion layout and wait for actual grid transitions, not a wall-clock guess.
+    getComputedStyle(entry.panel).gridTemplateRows;
+    const transitions=list.getAnimations({subtree:true}).filter(animation=>animation.transitionProperty==="grid-template-rows");
+    Promise.allSettled(transitions.map(animation=>animation.finished)).then(()=>{
+      if(ticket!==iosAlignmentRevision||!dialog.open||platform!=="ios"||iosView!==view||entry.section.hidden||entry.toggle.getAttribute("aria-expanded")!=="true")return;
+      const bounds=list.getBoundingClientRect(),origin=bounds.top+list.clientTop;
+      const top=Math.max(0,Math.round(list.scrollTop+entry.section.getBoundingClientRect().top-origin-2));
+      const tail=view.scrollTail;
+      const contentEnd=list.scrollTop+tail.getBoundingClientRect().top-origin+parseFloat(getComputedStyle(list).paddingBottom);
+      // A short final category otherwise cannot reach the top because the scroll range ends.
+      tail.style.height=Math.max(0,Math.ceil(top+list.clientHeight-contentEnd))+"px";
+      list.scrollTo({top,behavior:reduceMotion.matches?"instant":"smooth"});
+    });
+  }
+  // Manual scrolling or a new operation takes precedence over a queued alignment.
+  for(const name of ["wheel","touchstart"])list.addEventListener(name,cancelIosAlignment,{passive:true});
+  dialog.addEventListener("close",cancelIosAlignment);
   function buildIosView(){
+    cancelIosAlignment();
     list.replaceChildren();const groups=new Map(),entries=[];
     for(const row of rows){const raw=category(row),name=raw.charAt(0).toUpperCase()+raw.slice(1);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(row);}
     if(pending.length)groups.set("Not in installable source",pending);
@@ -332,15 +355,23 @@
         inner.append(item);return {item,key:[a.name,name,a.bundleIdentifier||""].join(" ").toLowerCase()};
       });
       const entry={name,section,toggle,count,panel,records,unavailable};entries.push(entry);list.append(section);
-      toggle.addEventListener("click",()=>{const set=iosView.query?iosView.searchClosed:groupsOpen;if(set.has(name))set.delete(name);else set.add(name);updateIosView();});
+      toggle.addEventListener("click",()=>{
+        cancelIosAlignment();
+        const set=iosView.query?iosView.searchClosed:groupsOpen;
+        if(set.has(name))set.delete(name);else set.add(name);
+        updateIosView();
+        if(toggle.getAttribute("aria-expanded")==="true")alignIosCategory(entry);
+        else iosView.scrollTail.style.height="0px";
+      });
     }
     const empty=create("p","collection-empty","No matching apps.");empty.hidden=true;list.append(empty);
-    iosView={entries,empty,query:"",searchClosed:new Set()};
+    const scrollTail=create("div","ios-scroll-tail");scrollTail.setAttribute("aria-hidden","true");scrollTail.style.height="0px";list.append(scrollTail);
+    iosView={entries,empty,scrollTail,query:"",searchClosed:new Set()};
     refreshFooter();
   }
   function updateIosView(){
     const q=search.value.trim().toLowerCase(),changed=q!==iosView.query;
-    if(changed){iosView.query=q;iosView.searchClosed.clear();list.scrollTop=0;}
+    if(changed){cancelIosAlignment();iosView.scrollTail.style.height="0px";iosView.query=q;iosView.searchClosed.clear();list.scrollTop=0;}
     clearSearch.hidden=!search.value;
     let installed=0,unavailable=0;
     for(const entry of iosView.entries){
