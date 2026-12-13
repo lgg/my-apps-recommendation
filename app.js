@@ -41,6 +41,7 @@ async function load(file){if(!cache.has(file)){const pending=fetch("sources/"+fi
 async function select(platform,writeHash=false){const n=++revision,c=configs[platform],url=root+"sources/"+c.file+".json";
  if(writeHash&&location.hash!=="#"+platform)history.replaceState(null,"","#"+platform);
  tabs.forEach(b=>{const selected=b.dataset.platform===platform;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
+ if(writeHash)confirmPlatformMark(tabs.find(b=>b.dataset.platform===platform));
  $("panel").setAttribute("aria-labelledby","tab-"+platform);$("panel").dataset.activePlatform=platform;
  $("windows-manager").hidden=!isDesktopCollection(platform);$("obtainium-manager").hidden=platform!=="android";$("ios-managers").hidden=platform!=="ios";
  if(isDesktopCollection(platform)){
@@ -71,6 +72,71 @@ window.addEventListener("hashchange",()=>select(currentHash()||detect()));
 
 // Pointer lighting from lgg.github.io's flowGlassAction; only a translated highlight is updated.
 const motionReduced=matchMedia("(prefers-reduced-motion: reduce)");
+ // Gesture motion is separate from the selected-state styling and existing SVG hover timelines.
+ const tabMotionState=new WeakMap();
+ const tabGestures={
+  windows:{pick:["scale(.78)","scale(1.24)","scale(.97)"],leave:["scale(1.13)","scale(.94)"],flash:["scale(.65)","scale(1.05)","scale(1.45)"]},
+  macos:{pick:["translateY(1px) scale(.86)","translateY(-1.6px) rotate(-5deg) scale(1.18)","rotate(2deg) scale(1.02)"],leave:["translateY(-1.1px) rotate(5deg) scale(1.06)","rotate(-2deg)"],flash:["scale(.6)","scale(1)","scale(1.18)"]},
+  android:{pick:["translateY(1.3px) scale(.8)","translateY(-2px) scale(1.17)","rotate(3deg) scale(.99)"],leave:["translateY(-1px) rotate(5deg)","translateY(.5px) rotate(-2deg)"],flash:["scale(.55)","scale(1)","scale(1.32)"]},
+  ios:{pick:["rotate(-4deg) scale(.82)","translateY(-1px) rotate(4deg) scale(1.18)","rotate(-1deg) scale(1.01)"],leave:["rotate(-5deg) scale(1.08)","rotate(2deg) scale(.96)"],flash:["scale(.8)","scale(1.06)","scale(1.35)"]}
+ };
+ function tabState(b){
+  if(!tabMotionState.has(b))tabMotionState.set(b,{pointer:false,keyboard:false,motion:null,flash:null,restores:[],phase:null,queuedLeave:false});
+  return tabMotionState.get(b);
+ }
+ function runTabMotion(b,kind){
+  if(!b||motionReduced.matches)return;
+  const state=tabState(b),mark=b.querySelector(".platform-mark"),spec=tabGestures[b.dataset.platform];
+  if(!mark||!spec||typeof mark.animate!=="function")return;
+  if(kind==="leave"&&state.phase==="pick"&&state.motion?.playState==="running"){state.queuedLeave=true;return;}
+  const from=getComputedStyle(mark).transform;
+  state.motion?.cancel();state.queuedLeave=false;state.phase=kind;
+  const keyframes=kind==="pick"?
+   [{transform:from,offset:0},{transform:spec.pick[0],offset:.16},{transform:spec.pick[1],offset:.43},{transform:spec.pick[2],offset:.72},{transform:"none",offset:1}]:
+   [{transform:from,offset:0},{transform:spec.leave[0],offset:.32},{transform:spec.leave[1],offset:.68},{transform:"none",offset:1}];
+  const animation=mark.animate(keyframes,{duration:kind==="pick"?560:440,easing:"ease-in-out"});
+  state.motion=animation;
+  animation.onfinish=()=>{
+   if(state.motion!==animation)return;
+   state.motion=null;state.phase=null;
+   if(state.queuedLeave){state.queuedLeave=false;if(!state.pointer&&!state.keyboard)runTabMotion(b,"leave");}
+  };
+  if(kind==="pick"){
+   state.flash?.cancel();
+   const flash=mark.querySelector(".platform-confirm");
+   if(flash)state.flash=flash.animate([{opacity:0,transform:spec.flash[0],offset:0},{opacity:1,transform:spec.flash[1],offset:.38},{opacity:0,transform:spec.flash[2],offset:1}],{duration:570,easing:"ease-out"});
+  }
+ }
+ function confirmPlatformMark(b){if(b)runTabMotion(b,"pick");}
+ function updateTabEngagement(b){
+  const state=tabState(b),engaged=state.pointer||state.keyboard;
+  if(engaged===b.classList.contains("platform-engaged"))return;
+  if(engaged){
+   state.queuedLeave=false;state.restores.forEach(a=>a.cancel());state.restores=[];
+   b.classList.add("platform-engaged");return;
+  }
+  // Recover the currently animated positions, including a mid-hover pointer exit.
+  const parts=[...b.querySelectorAll(".win-pane,.mac-body,.mac-leaf,.droid-head,.ios-phone,.ios-apple")];
+  const from=parts.map(part=>getComputedStyle(part).transform);
+  b.classList.remove("platform-engaged");
+  if(motionReduced.matches)return;
+  state.restores.forEach(a=>a.cancel());
+  state.restores=parts.flatMap((part,i)=>{
+   const to=getComputedStyle(part).transform;
+   return from[i]===to||typeof part.animate!=="function"?[]:[part.animate([{transform:from[i]},{transform:to}],{duration:350,easing:"cubic-bezier(.2,.8,.2,1)"})];
+  });
+  runTabMotion(b,"leave");
+ }
+ for(const b of tabs){
+  const state=tabState(b);
+  b.addEventListener("pointerenter",e=>{if(e.pointerType==="touch")return;state.pointer=true;updateTabEngagement(b);});
+  const leave=()=>{state.pointer=false;updateTabEngagement(b);};
+  b.addEventListener("pointerleave",leave);b.addEventListener("pointercancel",leave);
+  b.addEventListener("focus",()=>{state.keyboard=b.matches(":focus-visible");updateTabEngagement(b);});
+  b.addEventListener("blur",()=>{state.keyboard=false;updateTabEngagement(b);});
+ }
+ motionReduced.addEventListener("change",()=>{if(!motionReduced.matches)return;for(const b of tabs){const s=tabState(b);s.motion?.cancel();s.flash?.cancel();s.restores.forEach(a=>a.cancel());s.motion=null;s.phase=null;s.queuedLeave=false;s.restores=[];}});
+
 function flowGlassAction(a){
  if(a.classList.contains("flow-glass-action"))return a;
  a.classList.add("flow-glass-action");

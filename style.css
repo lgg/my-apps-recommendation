@@ -442,13 +442,13 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 .catalog-page .tabs button[aria-selected=true] .platform-mark{opacity:1}
 .catalog-page .tabs button[aria-selected=true] .platform-energy{opacity:.85}
 .catalog-page .tabs button[aria-selected=true] .platform-edge{stroke-opacity:.85}
-.catalog-page .tabs button:is(:hover,:focus-visible) .platform-mark{opacity:1}
+.catalog-page .tabs button.platform-engaged .platform-mark{opacity:1}
 .catalog-page .tabs button:active .platform-mark{scale:.95;transition:scale .16s ease}
 .catalog-page .tabs button .win-pane{transition:transform .42s cubic-bezier(.2,.8,.2,1)}
 /* Windows: four independent panes open outwards, catch light and snap back in sequence. */
-.catalog-page #tab-windows:is(:hover,:focus-visible) .win-pane{animation:tab-win-assemble .85s cubic-bezier(.25,.65,.25,1) var(--stagger) both}
+.catalog-page #tab-windows.platform-engaged .win-pane{animation:tab-win-assemble .85s cubic-bezier(.25,.65,.25,1) var(--stagger) both}
 @keyframes tab-win-assemble{0%{transform:none}32%{transform:translate(var(--dx),var(--dy)) scale(.86)}62%{transform:translate(calc(var(--dx)*-.3),calc(var(--dy)*-.3)) scale(1.05)}100%{transform:none}}
-.catalog-page #tab-windows:is(:hover,:focus-visible) .win-pulse{animation:tab-win-pulse .85s ease-out both}
+.catalog-page #tab-windows.platform-engaged .win-pulse{animation:tab-win-pulse .85s ease-out both}
 @keyframes tab-win-pulse{0%,15%{opacity:0;transform:scale(.6)}40%{opacity:.95}100%{opacity:0;transform:scale(1.28)}}
 .catalog-page #tab-windows[aria-selected=true] .win-energy{animation:tab-win-live 7s ease-in-out var(--stagger) infinite}
 @keyframes tab-win-live{0%,100%{opacity:.63}12%{opacity:.95}26%,85%{opacity:.72}}
@@ -457,41 +457,41 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 .catalog-page .tabs button .mac-outline{stroke-dasharray:1;stroke-dashoffset:1}
 .catalog-page .tabs button .mac-leaf{transform-origin:20% 85%}
 .catalog-page .tabs button .mac-glints{opacity:0}
-.catalog-page #tab-macos:is(:hover,:focus-visible) .mac-body{animation:tab-mac-settle .95s ease-in-out both}
-.catalog-page #tab-macos:is(:hover,:focus-visible) .mac-leaf{animation:tab-mac-leaf .95s ease-in-out both}
-.catalog-page #tab-macos:is(:hover,:focus-visible) .mac-outline{animation:tab-mac-trace .95s ease-out both}
-.catalog-page #tab-macos:is(:hover,:focus-visible) .mac-sheen{animation:tab-mac-sheen .95s ease-in-out both}
-.catalog-page #tab-macos:is(:hover,:focus-visible) .mac-glints{animation:tab-mac-glint .95s ease-out both}
+.catalog-page #tab-macos.platform-engaged .mac-body{animation:tab-mac-settle .95s ease-in-out both}
+.catalog-page #tab-macos.platform-engaged .mac-leaf{animation:tab-mac-leaf .95s ease-in-out both}
+.catalog-page #tab-macos.platform-engaged .mac-outline{animation:tab-mac-trace .95s ease-out both}
+.catalog-page #tab-macos.platform-engaged .mac-sheen{animation:tab-mac-sheen .95s ease-in-out both}
+.catalog-page #tab-macos.platform-engaged .mac-glints{animation:tab-mac-glint .95s ease-out both}
 @keyframes tab-mac-settle{0%,100%{transform:none}27%{transform:translateY(-1.3px) rotate(-6deg) scale(1.05)}60%{transform:translateY(.5px) rotate(3deg) scale(.99)}}
 @keyframes tab-mac-leaf{0%,100%{transform:none}28%{transform:translateY(-.8px) rotate(13deg)}62%{transform:rotate(-6deg)}}
 @keyframes tab-mac-trace{0%{stroke-dashoffset:1;opacity:0}25%{opacity:.9}74%{stroke-dashoffset:0;opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes tab-mac-sheen{0%{opacity:0;transform:translateX(-7px)}20%{opacity:.75}80%{opacity:.5}100%{opacity:0;transform:translateX(26px)}}
 @keyframes tab-mac-glint{0%,25%{opacity:0;transform:scale(.5)}48%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
 .catalog-page #tab-macos[aria-selected=true] .mac-sheen{animation:tab-mac-live 8s ease-in-out infinite}
-.catalog-page #tab-macos[aria-selected=true]:is(:hover,:focus-visible) .mac-sheen{animation:tab-mac-sheen .95s ease-in-out both}
+.catalog-page #tab-macos[aria-selected=true].platform-engaged .mac-sheen{animation:tab-mac-sheen .95s ease-in-out both}
 @keyframes tab-mac-live{0%,69%,100%{opacity:0;transform:translateX(-7px)}74%{opacity:.45}86%{opacity:.35}92%{opacity:0;transform:translateX(26px)}}
 /* Android: the little robot wakes up, blinks and sends an antenna signal. */
-.catalog-page #tab-android:is(:hover,:focus-visible) .droid-head{animation:tab-droid-peek .9s ease-in-out both}
-.catalog-page #tab-android:is(:hover,:focus-visible) .droid-eyes{animation:tab-droid-blink .9s ease-in-out both}
-.catalog-page #tab-android:is(:hover,:focus-visible) .droid-waves{animation:tab-droid-wave .9s ease-out both}
-.catalog-page #tab-android:is(:hover,:focus-visible) .droid-signal{animation:tab-droid-antenna .9s ease-out both}
+.catalog-page #tab-android.platform-engaged .droid-head{animation:tab-droid-peek .9s ease-in-out both}
+.catalog-page #tab-android.platform-engaged .droid-eyes{animation:tab-droid-blink .9s ease-in-out both}
+.catalog-page #tab-android.platform-engaged .droid-waves{animation:tab-droid-wave .9s ease-out both}
+.catalog-page #tab-android.platform-engaged .droid-signal{animation:tab-droid-antenna .9s ease-out both}
 @keyframes tab-droid-peek{0%,100%{transform:none}28%{transform:translateY(-1.6px) rotate(-4deg)}60%{transform:translateY(.5px) rotate(3deg)}}
 @keyframes tab-droid-blink{0%,25%,45%,100%{transform:scaleY(1)}35%{transform:scaleY(.12)}}
 @keyframes tab-droid-wave{0%,28%{opacity:0;transform:scale(.78)}49%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.19)}}
 @keyframes tab-droid-antenna{0%,20%,100%{opacity:0}38%,62%{opacity:.95}}
 .catalog-page #tab-android[aria-selected=true] .droid-eyes{animation:tab-droid-live 6.7s ease-in-out infinite}
-.catalog-page #tab-android[aria-selected=true]:is(:hover,:focus-visible) .droid-eyes{animation:tab-droid-blink .9s ease-in-out both}
+.catalog-page #tab-android[aria-selected=true].platform-engaged .droid-eyes{animation:tab-droid-blink .9s ease-in-out both}
 @keyframes tab-droid-live{0%,83%,90%,100%{transform:scaleY(1)}86%{transform:scaleY(.1)}}
 .catalog-page #tab-android[aria-selected=true] .droid-signal{opacity:.35}
 /* iOS: wake the display, sweep the glass and emit a small outline echo. */
 .catalog-page .tabs button .ios-screen{opacity:.12;transition:opacity .4s}
 .catalog-page .tabs button .ios-scan{opacity:0;transform:translateY(-4px)}
 .catalog-page #tab-ios[aria-selected=true] .ios-screen{opacity:.39;animation:tab-ios-live 7.5s ease-in-out infinite}
-.catalog-page #tab-ios:is(:hover,:focus-visible) .ios-screen{opacity:.5;animation:none}
-.catalog-page #tab-ios:is(:hover,:focus-visible) .ios-phone{animation:tab-ios-wake .95s ease-in-out both}
-.catalog-page #tab-ios:is(:hover,:focus-visible) .ios-apple{animation:tab-ios-logo .95s ease-in-out both}
-.catalog-page #tab-ios:is(:hover,:focus-visible) .ios-scan{animation:tab-ios-scan .95s ease-in-out both}
-.catalog-page #tab-ios:is(:hover,:focus-visible) .ios-echo{animation:tab-ios-echo .95s ease-out both}
+.catalog-page #tab-ios.platform-engaged .ios-screen{opacity:.5;animation:none}
+.catalog-page #tab-ios.platform-engaged .ios-phone{animation:tab-ios-wake .95s ease-in-out both}
+.catalog-page #tab-ios.platform-engaged .ios-apple{animation:tab-ios-logo .95s ease-in-out both}
+.catalog-page #tab-ios.platform-engaged .ios-scan{animation:tab-ios-scan .95s ease-in-out both}
+.catalog-page #tab-ios.platform-engaged .ios-echo{animation:tab-ios-echo .95s ease-out both}
 @keyframes tab-ios-wake{0%,100%{transform:none}28%{transform:translateY(-1px) rotate(6deg) scale(1.06)}62%{transform:rotate(-3deg) scale(.99)}}
 @keyframes tab-ios-logo{0%,100%{transform:scale(1)}25%{transform:scale(.8)}55%{transform:scale(1.12)}}
 @keyframes tab-ios-scan{0%,18%{opacity:0;transform:translateY(-4px)}30%{opacity:.9}75%{opacity:.75}90%,100%{opacity:0;transform:translateY(17px)}}
@@ -501,4 +501,25 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .catalog-page .tabs button .platform-mark,.catalog-page .tabs button .platform-mark *{animation:none!important;transition:none!important;transform:none!important;scale:none!important}
   .catalog-page .tabs button .platform-accent,.catalog-page .tabs button .mac-glints,.catalog-page .tabs button .mac-sheen,.catalog-page .tabs button .ios-scan{opacity:0!important}
+}
+
+/* Selected marks stay visibly energized, independently of hover and gestures. */
+.catalog-page .tabs button .platform-mark{opacity:.63;filter:saturate(.18) brightness(.88);scale:1;transition:opacity .28s,filter .32s,scale .32s cubic-bezier(.2,.8,.2,1);transform-origin:center}
+.catalog-page .tabs button.platform-engaged:not([aria-selected=true]) .platform-mark{opacity:.92;filter:saturate(.65) brightness(1.05)}
+.catalog-page .tabs button[aria-selected=true] .platform-mark{opacity:1;scale:1.13;filter:saturate(1.18) brightness(1.22) drop-shadow(0 0 3px var(--platform-glow))}
+.catalog-page .tabs button:active .platform-mark{scale:.93}
+.catalog-page #tab-windows{--platform-glow:#91c9ff80}
+.catalog-page #tab-macos{--platform-glow:#f2f5ff70}
+.catalog-page #tab-android{--platform-glow:#97dfac80}
+.catalog-page #tab-ios{--platform-glow:#a0baff85}
+.catalog-page #tab-macos[aria-selected=true] .platform-metal{filter:brightness(1.13)}
+.catalog-page #tab-android[aria-selected=true] .platform-energy{opacity:1}
+.catalog-page #tab-ios[aria-selected=true] .ios-rim{stroke:#dbeaff;stroke-width:1.65}
+.catalog-page #tab-ios[aria-selected=true] .ios-screen{animation:tab-ios-selected-live 7.5s ease-in-out infinite;opacity:.7}
+.catalog-page #tab-ios[aria-selected=true].platform-engaged .ios-screen{animation:none;opacity:.78}
+@keyframes tab-ios-selected-live{0%,100%{opacity:.65}20%{opacity:.83}45%,80%{opacity:.65}}
+.catalog-page .tabs button .platform-confirm{opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){
+ .catalog-page .tabs button[aria-selected=true] .platform-mark{scale:1.13!important}
+ .catalog-page .tabs button .platform-confirm{display:none}
 }
