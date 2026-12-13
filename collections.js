@@ -43,7 +43,7 @@
   if(!dialog||!trigger)return;
   const list=$("collection-list"),search=$("collection-search"),footer=$("collection-footer");
   let platform="android",data=null,rows=[],selected=new Set(),pending=[],groupsOpen=new Set(),notes={},objectUrl=null,revision=0;
-  let metaPromise;
+  let metaPromise,iosView=null;
   const getMeta=()=>metaPromise||=(fetch("sources/availability.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})));
   function create(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
   const strokes={
@@ -126,12 +126,105 @@
       }
       dl.disabled=!count;share.disabled=!count;footer.append(share);if(platform!=="android"||androidUri(output().apps).length<=7500)footer.append(dl);
     }
-    $("collection-message").textContent=readOnly?"One shared iOS source. Choose individual apps in your manager.":platform==="android"?"Import only the selected apps. For large selections, import the downloaded file in Obtainium.":"Share or export your selection. Current Updainium builds open the full source; review the desired apps in the manager.";
+    $("collection-message").textContent=readOnly?"":platform==="android"?"Import only the selected apps. For large selections, import the downloaded file in Obtainium.":"Share or export your selection. Current Updainium builds open the full source; review the desired apps in the manager.";
   }
   function focusRestore(key){
     if(key)for(const e of list.querySelectorAll("[data-focus-key]"))if(e.dataset.focusKey===key){e.focus({preventScroll:true});break;}
   }
+  // iOS is a read-only catalog: build the list once, then filter the existing nodes.
+  const iosArt={
+    media:'<rect x="3" y="5" width="18" height="14" rx="4" fill="currentColor" fill-opacity=".09"/><path class="ios-art-motion" d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/><path d="M5 8h2m10 8h2" opacity=".55"/>',
+    install:'<path d="M5 10 12 6l7 4v8l-7 4-7-4z" fill="currentColor" fill-opacity=".1"/><path d="m5 10 7 4 7-4M12 14v8" opacity=".55"/><path class="ios-art-motion" d="M12 2v8m-3-3 3 3 3-3" stroke-width="1.8"/>',
+    devices:'<rect x="2.5" y="4" width="15" height="11" rx="2.3" fill="currentColor" fill-opacity=".09"/><path d="M7 19h6m-3-4v4"/><g class="ios-art-motion"><rect x="15" y="9" width="6.5" height="12" rx="2" fill="#222831"/><path d="M17.5 18.5h1.5"/></g>',
+    utilities:'<path d="M4 6h16M4 12h16M4 18h16" opacity=".65"/><g class="ios-art-motion" fill="#25292d"><circle cx="9" cy="6" r="2.7"/><circle cx="15" cy="12" r="2.7"/><circle cx="8" cy="18" r="2.7"/></g>',
+    code:'<rect x="2.5" y="4.5" width="19" height="15" rx="3.5" fill="currentColor" fill-opacity=".08"/><path d="M3 8h18" opacity=".5"/><g class="ios-art-motion"><path d="m8 11-2.5 2.5L8 16m8-5 2.5 2.5L16 16m-3-5.5-2 6" stroke-width="1.6"/></g>',
+    info:'<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".06"/><g class="ios-art-motion"><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></g>'
+  };
+  function iosCategoryKind(name){return /^utilities$/i.test(name)?"utilities":kindFor(name);}
+  function iosIcon(kind){
+    const el=svg(kind,"ios-category-art");if(iosArt[kind])el.innerHTML=iosArt[kind];return el;
+  }
+  function iosEmblem(){
+    const emblem=$("collection-emblem"),art=trigger.querySelector(".collection-art")?.cloneNode(true);
+    if(!art)return;
+    for(const node of art.querySelectorAll("[id]")){
+      const old=node.id,nodeId="ios-modal-"+old;node.id=nodeId;
+      for(const ref of art.querySelectorAll("[fill],[stroke],[clip-path]"))for(const attr of ["fill","stroke","clip-path"])if(ref.getAttribute(attr)==="url(#"+old+")")ref.setAttribute(attr,"url(#"+nodeId+")");
+    }
+    art.querySelectorAll(".collection-art-adjust,.collection-art-frame,.collection-art-idle").forEach(e=>e.remove());
+    emblem.replaceChildren(art);
+  }
+  const clearSearch=create("button","ios-search-clear");
+  clearSearch.type="button";clearSearch.hidden=true;clearSearch.setAttribute("aria-label","Clear search");
+  const clearGlyph=svg("apps");clearGlyph.innerHTML='<path d="m7 7 10 10M17 7 7 17"/>';clearSearch.append(clearGlyph);search.after(clearSearch);
+  clearSearch.addEventListener("click",()=>{search.value="";if(data)render();search.focus({preventScroll:true});});
+  search.addEventListener("keydown",e=>{if(platform==="ios"&&e.key==="Escape"&&search.value){e.preventDefault();e.stopPropagation();clearSearch.click();}});
+  search.setAttribute("autocomplete","off");
+  const mask=create("div","console-light-mask ios-dialog-light");mask.setAttribute("aria-hidden","true");const light=create("div","console-light");mask.append(light);dialog.prepend(mask);
+  const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)"),reduceTransparency=matchMedia("(prefers-reduced-transparency: reduce)");
+  let lightFrame=0,lightPoint=null,lightBounds=null;
+  function resetIosLight(){cancelAnimationFrame(lightFrame);lightFrame=0;lightPoint=null;lightBounds=null;dialog.classList.remove("is-lit");}
+  dialog.addEventListener("pointermove",e=>{
+    if(platform!=="ios"||e.pointerType==="touch"||reduceMotion.matches||reduceTransparency.matches)return;
+    lightPoint={x:e.clientX,y:e.clientY};if(lightFrame)return;
+    lightFrame=requestAnimationFrame(()=>{lightFrame=0;if(!lightPoint||!dialog.open)return;const r=lightBounds||(lightBounds=dialog.getBoundingClientRect());light.style.transform="translate3d("+Math.round(lightPoint.x-r.left-220)+"px,"+Math.round(lightPoint.y-r.top-180)+"px,0)";dialog.classList.add("is-lit");});
+  },{passive:true});
+  for(const name of ["pointerleave","pointercancel","close"])dialog.addEventListener(name,resetIosLight);
+  window.addEventListener("resize",resetIosLight);window.addEventListener("blur",resetIosLight);
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(resetIosLight).observe(dialog);
+  for(const media of [reduceMotion,reduceTransparency])media.addEventListener("change",resetIosLight);
+  function iosApp(row){
+    const a=row.app,item=create("div","collection-app"),label=create("div","collection-app-label");
+    const icon=create("span","collection-app-icon",a.name.trim().slice(0,1).toUpperCase());
+    if(a.iconURL?.startsWith("https://")){const image=create("img");image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.src=a.iconURL;image.addEventListener("error",()=>image.remove());icon.append(image);}
+    const content=create("span","collection-app-text");content.append(create("strong","",a.name));
+    const note=notes[a.name]||{},sub=note.note||a.versions?.[0]?.version||a.version||"";
+    if(sub)content.append(create("small","",sub));label.append(icon,content);item.append(label);
+    if(note.store){const link=create("a","collection-store","Play Store ↗");link.href=note.store;link.target="_blank";link.rel="noopener noreferrer";item.append(link);}
+    return item;
+  }
+  function buildIosView(){
+    list.replaceChildren();const groups=new Map(),entries=[];
+    for(const row of rows){const raw=category(row),name=raw.charAt(0).toUpperCase()+raw.slice(1);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(row);}
+    if(pending.length)groups.set("Not in installable source",pending);
+    for(const [name,items] of groups){
+      const unavailable=name==="Not in installable source",kind=unavailable?"info":iosCategoryKind(name);
+      const section=create("section","collection-group ios-accordion"+(unavailable?" collection-unavailable":""));section.dataset.kind=kind;
+      const head=create("div","collection-group-head"),toggle=create("button","collection-group-toggle");toggle.type="button";
+      const mark=create("span","collection-category-icon");mark.append(iosIcon(kind));
+      const count=create("span","collection-group-count",String(items.length));
+      const panel=create("div","ios-accordion-panel");panel.id="ios-category-"+entries.length;panel.inert=true;
+      const inner=create("div","ios-accordion-inner");panel.append(inner);toggle.setAttribute("aria-controls",panel.id);toggle.setAttribute("aria-expanded","false");
+      toggle.append(mark,create("span","collection-group-title",name),count,svg("chevron","collection-caret"));head.append(toggle);section.append(head,panel);
+      const records=items.map(row=>{
+        let item,a;if(unavailable){a=row;item=create("div","collection-app");const txt=create("span","collection-app-text"),link=create("a","",a.name+" ↗");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";txt.append(link,create("small","",a.reason));item.append(txt);}
+        else{a=row.app;item=iosApp(row);}
+        inner.append(item);return {item,key:[a.name,name,a.bundleIdentifier||""].join(" ").toLowerCase()};
+      });
+      const entry={name,section,toggle,count,panel,records,unavailable};entries.push(entry);list.append(section);
+      toggle.addEventListener("click",()=>{const set=iosView.query?iosView.searchClosed:groupsOpen;if(set.has(name))set.delete(name);else set.add(name);updateIosView();});
+    }
+    const empty=create("p","collection-empty","No matching apps.");empty.hidden=true;list.append(empty);
+    iosView={entries,empty,query:"",searchClosed:new Set()};
+    refreshFooter();
+  }
+  function updateIosView(){
+    const q=search.value.trim().toLowerCase(),changed=q!==iosView.query;
+    if(changed){iosView.query=q;iosView.searchClosed.clear();list.scrollTop=0;}
+    clearSearch.hidden=!search.value;
+    let installed=0,unavailable=0;
+    for(const entry of iosView.entries){
+      let visible=0;for(const record of entry.records){const match=!q||q.split(/\s+/).every(token=>record.key.includes(token));record.item.hidden=!match;if(match)visible++;}
+      entry.section.hidden=!visible;entry.count.textContent=String(visible);
+      const expanded=!!visible&&(q?!iosView.searchClosed.has(entry.name):groupsOpen.has(entry.name));
+      entry.toggle.setAttribute("aria-expanded",String(expanded));entry.panel.inert=!expanded;
+      if(entry.unavailable)unavailable+=visible;else installed+=visible;
+    }
+    iosView.empty.hidden=installed+unavailable>0;iosView.empty.textContent=q?"No matching apps.":"This collection has no published apps yet.";
+    $("collection-count").textContent=q?installed+" of "+rows.length+" apps"+(unavailable?" · "+unavailable+" unavailable":""):rows.length+" apps available";
+  }
   function render(focusKey){
+    if(platform==="ios"){if(!iosView)buildIosView();updateIosView();return;}
     const position=list.scrollTop;
     list.replaceChildren();
     const q=search.value.trim().toLowerCase(),readOnly=platform==="ios";
@@ -190,7 +283,7 @@
     platform=$("panel").dataset.activePlatform;dialog.dataset.platform=platform;const emblem=$("collection-emblem");emblem.replaceChildren(svg(platform==="ios"?"apps":platform==="android"?"install":"display"));
     $("collection-title").textContent=platform==="ios"?"Explore iOS collection":"Customize "+labels[platform]+" collection";
     $("collection-subtitle").textContent=platform==="ios"?"One curated source, ready for your app manager.":"Build a personal collection from the apps you need.";
-    data=null;rows=[];selected=new Set();pending=[];notes={};list.replaceChildren(create("p","collection-empty","Loading collection…"));footer.replaceChildren();
+    iosView=null;clearSearch.hidden=true;if(platform==="ios")iosEmblem();data=null;rows=[];selected=new Set();pending=[];notes={};list.replaceChildren(create("p","collection-empty","Loading collection…"));footer.replaceChildren();
     search.value="";$("collection-share").hidden=true;$("collection-message").textContent="";$("collection-count").textContent="";$("collection-meter").style.width="0%";
     $("collection-select-all").hidden=true;$("collection-clear").hidden=true;
     if(!dialog.open)dialog.showModal();
@@ -214,7 +307,7 @@
   }
   trigger.addEventListener("click",open);
   $("collection-close").addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener("click",e=>{if(e.target!==dialog)return;if(platform!=="ios"){dialog.close();return;}const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
   dialog.addEventListener("close",()=>{revision++;trigger.focus({preventScroll:true});});
   search.addEventListener("input",()=>{if(data)render();});
   $("collection-select-all").addEventListener("click",()=>{if(data){selected=defaults();save();render();}});
