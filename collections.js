@@ -36,7 +36,77 @@
   }
   const pickString=(rows,selected)=>rows.filter(r=>selected.has(r.key)).map(r=>r.key).join(",");
   const androidUri=apps=>"obtainium://apps/"+encodeURIComponent(JSON.stringify(apps));
-  if(typeof module!=="undefined"&&module.exports)module.exports={rowsFor,selectKeys,filtered,decodePick,pickString,androidUri};
+
+  // Presentation metadata is independent of the refreshed, manager-compatible source.
+  const iosCardData={
+    "com.google.ios.youtube":["video","Enhanced YouTube client with extra playback and interface controls."],
+    "com.google.ios.youtubelatest":["video","Modified YouTube client based on the latest supported build."],
+    "com.google.ios.youtubeios16":["video","Modified YouTube client for iOS 16 and later."],
+    "com.google.ios.youtubeios15":["video","Modified YouTube client for iOS 15 and later."],
+    "com.google.ios.youtubemusiclatest":["music","Modified YouTube Music client based on the latest supported build."],
+    "com.google.ios.youtubemusicnolastfm":["music","Modified YouTube Music client without Last.fm scrobbling."],
+    "io.github.lgg.youtubetranscript.ios":["transcript","Retrieve, read and copy YouTube captions; supports Shortcuts."],
+    "com.kdt.livecontainer":["container","Run guest iOS apps inside a container without separate installation."],
+    "Lolendor.LBox":["library","Browse app sources and manage IPAs for LiveContainer."],
+    "org.ipawatch.app":["watch","Track IPA releases on GitHub and open them in your installer."],
+    "com.twindesk.ios":["desk","Connect your phone and computers into a shared workspace."],
+    "com.stik.stikdebug":["debug","On-device debugger, pairing-file manager and JIT enabler."],
+    "com.xitrix.iTorrent2":["torrent","Native torrent client with magnet links and Files integration."],
+    "thewonderofyou.Feather":["feather","Sign and install IPA files directly on your iPhone."],
+    "com.utmapp.UTM":["vm","Run virtual machines and other operating systems on iOS."],
+    "thebaselab.VS-Code":["editor","VS Code-style editor with Git, terminal and language runtimes."],
+    "app.ish.iSH":["terminal","Alpine Linux shell with local command-line tools on iOS."],
+    "com.fredrikburmester.streamyfin":["stream","Stream movies and TV from your Jellyfin server."],
+    "dev.cobalt.ios":["cobalt","Save permitted online media using a native iOS utility."],
+    "com.sidekick.app":["sign","Experimental SideStore-derived app signing and management."],
+    "Finamp":["headphones","Music player for your personal Jellyfin library.","App Store / TestFlight · no publisher IPA"],
+    "Swiftfin":["film","Native Jellyfin video player for iPhone and iPad.","App Store / TestFlight · old IPA only"],
+    "a-Shell":["shell","Local Unix-style terminal with Shortcuts integration.","App Store · no current release IPA"],
+    "Enchanted":["ai","Native chat interface for local language models.","No published IPA · successor: Jaz"],
+    "KDE Connect":["connect","Share files and links between your phone and computer.","App Store / TestFlight · no GitHub IPA"],
+    "Moonlight":["moon","Stream games from your PC to your iPhone or iPad.","App Store · no modern publisher IPA"]
+  };
+  // Each artwork shares the glass tile geometry, but has its own semantic glyph.
+  const iosGlyphs={
+    video:["#b87979",'<rect x="5" y="7" width="22" height="18" rx="6"/><path d="m13 12 7 4-7 4z" fill="currentColor" stroke="none"/>'],
+    music:["#be8e9e",'<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6" opacity=".55"/><path d="m14 12 6 4-6 4z" fill="currentColor" stroke="none"/>'],
+    transcript:["#c2a58e",'<rect x="6" y="5" width="20" height="22" rx="4"/><path d="M10 10h12M10 22h12M10 18h3l2-5 3 6 2-3h2"/>'],
+    container:["#a5b9e2",'<rect x="5" y="5" width="22" height="22" rx="6"/><rect x="10" y="10" width="5" height="5" rx="1.5"/><rect x="17" y="10" width="5" height="5" rx="1.5"/><rect x="10" y="17" width="5" height="5" rx="1.5"/><path d="M20 17v6m-3-3h6"/>'],
+    library:["#b9a7df",'<path d="M5 10 16 5l11 5-11 5zM5 10v12l11 5 11-5V10M16 15v12M10 7.5l11 5"/>'],
+    watch:["#a4c5d6",'<circle cx="15" cy="15" r="9"/><path d="M15 10v5l4 2M21.5 21.5 27 27M24 7v5m-2.5-2.5h5"/>'],
+    desk:["#a1c0d8",'<rect x="4" y="6" width="18" height="14" rx="2.5"/><path d="M13 20v5m-5 0h9"/><rect x="23" y="13" width="6" height="13" rx="2"/><path d="M25 23h2"/>'],
+    debug:["#b6cba8",'<rect x="10" y="10" width="12" height="15" rx="6"/><path d="m12 6 3 4m5-4-3 4M5 13h5m12 0h5M5 19h5m12 0h5M7 25l4-3m14 3-4-3M16 14v7"/>'],
+    torrent:["#a3c6b5",'<path d="M16 5v15m-5-5 5 5 5-5M6 22v5h20v-5"/><path d="m7 7 3 3m15-3-3 3"/>'],
+    feather:["#bfaee2",'<path d="M7 25 22 9M9 23C6 13 15 5 27 5c0 12-8 21-18 18ZM13 19h7m-3-4v-5"/>'],
+    vm:["#adacd9",'<path d="m16 4 11 6v12l-11 6-11-6V10zM5 10l11 6 11-6M16 16v12"/><path d="m10 8 11 6"/>'],
+    editor:["#a5b8df",'<rect x="4" y="6" width="24" height="20" rx="4"/><path d="M4 11h24M11 15l-4 4 4 4m10-8 4 4-4 4m-3-9-4 10"/>'],
+    terminal:["#b2c4ac",'<rect x="4" y="7" width="24" height="18" rx="4"/><path d="m9 12 5 5-5 5m8-1h6"/>'],
+    stream:["#b0a9e3",'<path d="M16 5 28 26H4z"/><path d="m13 13 8 5-8 5z" fill="currentColor" stroke="none"/>'],
+    cobalt:["#91b6e0",'<path d="m16 4 11 6v12l-11 6-11-6V10zM16 9v12m-5-5 5 5 5-5"/>'],
+    sign:["#b5b6df",'<rect x="7" y="5" width="18" height="22" rx="4"/><path d="M11 10h10M11 15h6m-6 7 4 2 7-7"/>'],
+    headphones:["#c6a9c5",'<path d="M6 18v-3a10 10 0 0 1 20 0v3"/><rect x="5" y="16" width="6" height="10" rx="3"/><rect x="21" y="16" width="6" height="10" rx="3"/>'],
+    film:["#b8a9e0",'<rect x="5" y="6" width="22" height="20" rx="4"/><path d="M10 6v20M22 6v20M5 12h5m-5 8h5m12-8h5m-5 8h5"/><path d="m14 12 6 4-6 4z" fill="currentColor" stroke="none"/>'],
+    shell:["#adc9b5",'<rect x="4" y="6" width="24" height="20" rx="4"/><path d="m9 12 5 4-5 4m8 0h6M8 9h1"/>'],
+    ai:["#b8abd9",'<path d="M6 7h20v15H15l-6 5v-5H6zM11 14h10m-5-4v8"/><path d="m25 3 1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" stroke="none"/>'],
+    connect:["#a3c5db",'<rect x="4" y="6" width="15" height="12" rx="2"/><path d="M11 18v5m-4 0h8"/><rect x="21" y="14" width="7" height="13" rx="2"/><path d="m15 11 5 3m-6 7 5-3"/>'],
+    moon:["#b3c9df",'<path d="M23 7a10 10 0 1 0 3 15A11 11 0 0 1 23 7Z"/><path d="m24 3 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="currentColor" stroke="none"/>'],
+    apps:["#b5bbd0",'<rect x="5" y="5" width="22" height="22" rx="5"/><path d="M11 11h3v3h-3zM18 11h3v3h-3zM11 18h3v3h-3zM18 18h3v3h-3z"/>']
+  };
+  function iosCardInfo(app,unavailable=false){
+    const custom=iosCardData[app.bundleIdentifier]||iosCardData[app.name];
+    const raw=[app.subtitle,app.localizedDescription,app.description].find(value=>typeof value==="string"&&value.trim()&&value.trim()!==app.name);
+    const plain=(raw||"").replace(/\s+/g," ").trim();
+    const concise=plain.length<=118?plain:plain.slice(0,115).replace(/\s+\S*$/,"")+"…";
+    const version=app.versions?.[0]?.version||app.version||"";
+    const glyph=custom?.[0]||"apps";
+    return {glyph,color:iosGlyphs[glyph][0],art:iosGlyphs[glyph][1],description:custom?.[1]||concise||"Explore the upstream project for details.",
+      status:unavailable?(custom?.[2]||app.reason||"Not in installable source"):(version?"v"+String(version).replace(/^v/i,""):"")};
+  }
+  function iosCardSearch(app,category,unavailable=false){
+    const info=iosCardInfo(app,unavailable);
+    return [app.name,category,app.bundleIdentifier,info.description,info.status,app.reason].filter(Boolean).join(" ").toLowerCase();
+  }
+  if(typeof module!=="undefined"&&module.exports)module.exports={rowsFor,selectKeys,filtered,decodePick,pickString,androidUri,iosCardInfo,iosCardSearch};
   if(typeof document==="undefined")return;
   const $=id=>document.getElementById(id);
   const dialog=$("collection-dialog"),trigger=$("collection-customize");
@@ -303,14 +373,18 @@
   window.addEventListener("resize",resetIosLight);window.addEventListener("blur",resetIosLight);
   if(typeof ResizeObserver!=="undefined")new ResizeObserver(resetIosLight).observe(dialog);
   for(const media of [reduceMotion,reduceTransparency])media.addEventListener("change",resetIosLight);
-  function iosApp(row){
-    const a=row.app,item=create("div","collection-app"),label=create("div","collection-app-label");
-    const icon=create("span","collection-app-icon",a.name.trim().slice(0,1).toUpperCase());
-    if(a.iconURL?.startsWith("https://")){const image=create("img");image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.src=a.iconURL;image.addEventListener("error",()=>image.remove());icon.append(image);}
-    const content=create("span","collection-app-text");content.append(create("strong","",a.name));
-    const note=notes[a.name]||{},sub=note.note||a.versions?.[0]?.version||a.version||"";
-    if(sub)content.append(create("small","",sub));label.append(icon,content);item.append(label);
-    if(note.store){const link=create("a","collection-store","Play Store ↗");link.href=note.store;link.target="_blank";link.rel="noopener noreferrer";item.append(link);}
+  function iosApp(a,unavailable=false){
+    const info=iosCardInfo(a,unavailable),item=create("div","collection-app ios-app-card"),label=create("div","collection-app-label");
+    const icon=create("span","collection-app-icon ios-app-tile");icon.style.setProperty("--app-accent",info.color);
+    const art=svg("apps","ios-app-glyph");art.setAttribute("viewBox","0 0 32 32");
+    art.innerHTML='<g class="ios-app-glyph-main">'+info.art+'</g><path class="ios-app-glint" d="M5 12V8a3 3 0 0 1 3-3h5"/>';
+    icon.append(art);
+    const content=create("span","collection-app-text");
+    const title=create(unavailable?"a":"strong","ios-app-name",a.name);
+    if(unavailable){title.href=a.url;title.target="_blank";title.rel="noopener noreferrer";const arrow=svg("link","ios-app-external");title.append(arrow);}
+    content.append(title,create("small","ios-app-description",info.description));
+    if(info.status){const status=create("small","ios-app-status",info.status);if(unavailable&&a.reason)status.title=a.reason;content.append(status);}
+    label.append(icon,content);item.append(label);
     return item;
   }
   let iosAlignmentRevision=0;
@@ -350,9 +424,8 @@
       const inner=create("div","ios-accordion-inner");panel.append(inner);toggle.setAttribute("aria-controls",panel.id);toggle.setAttribute("aria-expanded","false");
       toggle.append(mark,create("span","collection-group-title",name),count,svg("chevron","collection-caret"));head.append(toggle);section.append(head,panel);
       const records=items.map(row=>{
-        let item,a;if(unavailable){a=row;item=create("div","collection-app");const txt=create("span","collection-app-text"),link=create("a","",a.name+" ↗");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";txt.append(link,create("small","",a.reason));item.append(txt);}
-        else{a=row.app;item=iosApp(row);}
-        inner.append(item);return {item,key:[a.name,name,a.bundleIdentifier||""].join(" ").toLowerCase()};
+        const a=unavailable?row:row.app,item=iosApp(a,unavailable);
+        inner.append(item);return {item,key:iosCardSearch(a,name,unavailable)};
       });
       const entry={name,section,toggle,count,panel,records,unavailable};entries.push(entry);list.append(section);
       toggle.addEventListener("click",()=>{

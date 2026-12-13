@@ -21,3 +21,31 @@ test("desktop filters by platform and prunes app references",()=>{
 test("unknown selection IDs are ignored, never select all",()=>{
  assert.equal(decodePick("bad",[{key:"a",app:{id:"a"}}]).size,0);
 });
+
+test("every published and unavailable iOS entry has curated card artwork and a concise description",()=>{
+ const {iosCardInfo,iosCardSearch}=require("../collections.js");
+ const source=require("../sources/altstore.json");
+ const pending=require("../sources/availability.json").ios.pending;
+ for(const [entries,unavailable] of [[source.apps,false],[pending,true]])for(const app of entries){
+   const info=iosCardInfo(app,unavailable);
+   assert.notEqual(info.glyph,"apps",app.name);
+   assert.match(info.art,/<(?:path|rect|circle) /);
+   assert.match(info.color,/^#[0-9a-f]{6}$/i);
+   assert.ok(info.description.length>12&&info.description.length<=118,app.name);
+   assert.ok(iosCardSearch(app,"Collection",unavailable).includes(info.description.toLowerCase()));
+   if(unavailable)assert.ok(info.status,app.name);
+ }
+});
+test("iOS descriptions are separate from version and unavailable status",()=>{
+ const {iosCardInfo,iosCardSearch}=require("../collections.js");
+ const code=iosCardInfo({bundleIdentifier:"thebaselab.VS-Code",name:"Code App",versions:[{version:"1.2.3"}]});
+ assert.match(code.description,/editor.*Git.*terminal/);
+ assert.equal(code.status,"v1.2.3");
+ const shell=iosCardInfo({name:"iSH",bundleIdentifier:"app.ish.iSH"});
+ assert.match(shell.description,/Linux shell/);
+ const moon={name:"Moonlight",reason:"No modern publisher IPA"};
+ assert.match(iosCardInfo(moon,true).description,/Stream games/);
+ assert.match(iosCardSearch(moon,"Not in installable source",true),/publisher ipa/);
+ const fallback=iosCardInfo({name:"Future App",subtitle:"A useful new application",version:"v2"});
+ assert.equal(fallback.glyph,"apps");assert.equal(fallback.description,"A useful new application");assert.equal(fallback.status,"v2");
+});
