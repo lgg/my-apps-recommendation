@@ -100,25 +100,42 @@ def validate(platform, data):
     elif platform == "ios":
         if not data.get("name") or not data.get("iconURL"):
             raise ValueError("Missing source metadata")
+        if len({a["bundleIdentifier"] for a in data["apps"]}) != len(data["apps"]):
+            raise ValueError("Duplicate iOS bundle ID")
+        def secure_url(value):
+            if not isinstance(value, str):
+                return False
+            u = urlparse(value)
+            return u.scheme == "https" and bool(u.hostname) and not u.username and not u.password
         for a in data["apps"]:
             for key in ("name", "bundleIdentifier", "developerName", "localizedDescription", "iconURL"):
                 if not isinstance(a.get(key), str) or not a[key]:
                     raise ValueError("Missing iOS field: " + key)
+            if not secure_url(a["iconURL"]):
+                raise ValueError("Invalid app icon URL")
             if a.get("versions"):
                 for v in a["versions"]:
-                    if not v.get("version") or not v.get("date") or not str(v.get("downloadURL", "")).startswith("https://") or not isinstance(v.get("size"), int):
+                    if not v.get("version") or not v.get("date") or not secure_url(v.get("downloadURL")) or type(v.get("size")) is not int or v["size"] <= 0:
                         raise ValueError("Invalid IPA version metadata")
-            elif not (a.get("version") and a.get("versionDate") and str(a.get("downloadURL","")).startswith("https://") and isinstance(a.get("size"), int)):
+            elif not (a.get("version") and a.get("versionDate") and secure_url(a.get("downloadURL")) and type(a.get("size")) is int and a["size"] > 0):
                 raise ValueError("No compatible app versions")
     else:
         if data.get("settings") is not None:
             raise ValueError("Private settings must not be published")
+        if len({a["id"] for a in data["apps"]}) != len(data["apps"]):
+            raise ValueError("Duplicate Android package ID")
         for a in data["apps"]:
             for key in ("id", "url", "author", "name"):
                 if not isinstance(a.get(key), str) or not a[key]:
                     raise ValueError("Missing Obtainium field: " + key)
-            if not a["url"].startswith("https://"):
-                raise ValueError("Non-HTTPS Android source")
+            u = urlparse(a["url"])
+            if u.scheme != "https" or not u.hostname or u.username or u.password:
+                raise ValueError("Invalid Android source URL")
+            settings = json.loads(a.get("additionalSettings", "{}"))
+            if not isinstance(settings, dict) or any(k.endswith("-creds") for k in settings):
+                raise ValueError("Invalid or private Obtainium settings")
+            if not all(isinstance(c, str) for c in a.get("categories", [])):
+                raise ValueError("Invalid Android categories")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

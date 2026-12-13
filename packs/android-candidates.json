@@ -1,0 +1,390 @@
+[
+  {
+    "category": "Installation & system",
+    "name": "Obtainium",
+    "url": "https://github.com/ImranR98/Obtainium",
+    "id": "dev.imranr.obtainium",
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "Shizuku",
+    "url": "https://github.com/RikkaApps/Shizuku",
+    "id": "moe.shizuku.privileged.api",
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "Install with Options",
+    "url": "https://github.com/zacharee/InstallWithOptions",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "AppManagerNG",
+    "url": "https://github.com/SysAdminDoc/AppManagerNG",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "^AppManagerNG-reproducible-floss-release\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Installation & system",
+    "name": "Activity Launcher",
+    "url": "https://github.com/ActivityLauncher/ActivityLauncher",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "Canta",
+    "url": "https://github.com/samolego/Canta",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "Key Mapper",
+    "url": "https://github.com/keymapperorg/KeyMapper",
+    "id": "io.github.sds100.keymapper",
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "aShell You",
+    "url": "https://github.com/DP-Hridayan/aShellYou",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "SAI",
+    "url": "https://github.com/Aefyr/SAI",
+    "id": "com.aefyr.sai",
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "F-Droid",
+    "url": "https://f-droid.org/packages/org.fdroid.fdroid/",
+    "id": "org.fdroid.fdroid",
+    "settings": {}
+  },
+  {
+    "category": "Installation & system",
+    "name": "ShizukuAutoTask",
+    "url": "https://fir.xcxwo.com/tasker",
+    "id": null,
+    "settings": {},
+    "reason": "Publisher download page; supported versioned source not confirmed.",
+    "project": "https://github.com/ITAnt/ShizukuAutoTask"
+  },
+  {
+    "category": "Installation & system",
+    "name": "Hidden Settings",
+    "url": "https://www.apkmirror.com/apk/yunus-ceyhan/hidden-settings-miui-hyperos/",
+    "id": "com.ceyhan.sets",
+    "settings": {
+      "trackOnly": true
+    },
+    "store": "https://play.google.com/store/apps/details?id=com.ceyhan.sets"
+  },
+  {
+    "category": "VPN & network",
+    "name": "Happ",
+    "url": "https://github.com/Happ-proxy/happ-android",
+    "id": "com.happproxy",
+    "settings": {
+      "apkFilterRegEx": "^Happ\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "VPN & network",
+    "name": "OneXray",
+    "url": "https://github.com/YuanDevTeam/OneXray",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "VPN & network",
+    "name": "INCY",
+    "url": "https://github.com/INCY-DEV/incy-platforms",
+    "id": "llc.itdev.incy",
+    "settings": {}
+  },
+  {
+    "category": "VPN & network",
+    "name": "WINGS V",
+    "url": "https://github.com/WINGS-N/WINGSV",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "VPN & network",
+    "name": "RKNHardering",
+    "url": "https://f-droid.org/packages/com.notcvnt.rknhardering/",
+    "id": "com.notcvnt.rknhardering",
+    "settings": {}
+  },
+  {
+    "category": "VPN & network",
+    "name": "ByeByeDPI",
+    "url": "https://github.com/romanvht/ByeByeDPI",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "VPN & network",
+    "name": "MuseDPI",
+    "url": "https://github.com/zondaxxx/MuseDPI",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "^MuseDPI-.*-universal-release\\.apk$",
+      "fallbackToOlderReleases": true,
+      "filterReleaseTitlesByRegEx": "android"
+    }
+  },
+  {
+    "category": "VPN & network",
+    "name": "sing-box (SFA)",
+    "url": "https://f-droid.org/packages/io.nekohasekai.sfa/",
+    "id": "io.nekohasekai.sfa",
+    "settings": {}
+  },
+  {
+    "category": "VPN & network",
+    "name": "v2rayNG",
+    "url": "https://github.com/2dust/v2rayNG",
+    "id": "com.v2ray.ang",
+    "settings": {
+      "apkFilterRegEx": "universal",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Displays & remote access",
+    "name": "RustDesk",
+    "url": "https://github.com/rustdesk/rustdesk",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "^rustdesk-.*-universal-signed\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Displays & remote access",
+    "name": "MagicDesk",
+    "url": "https://github.com/mekhontsev/magicdesk",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Displays & remote access",
+    "name": "Mirror",
+    "url": "https://github.com/jqssun/android-display-mirror",
+    "id": "io.github.jqssun.displaymirror",
+    "settings": {}
+  },
+  {
+    "category": "Displays & remote access",
+    "name": "Extend",
+    "url": "https://github.com/jqssun/android-display-extend",
+    "id": "io.github.jqssun.displayextend",
+    "settings": {}
+  },
+  {
+    "category": "Displays & remote access",
+    "name": "Moonlight",
+    "url": "https://github.com/moonlight-stream/moonlight-android",
+    "id": "com.limelight",
+    "settings": {
+      "apkFilterRegEx": "^app-nonRoot-release\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Displays & remote access",
+    "name": "spacedesk",
+    "url": "https://www.apkmirror.com/apk/datronicsoft/spacedesk-multi-monitor-display-extension-screen/",
+    "id": "ph.spacedesk.beta",
+    "settings": {
+      "trackOnly": true
+    },
+    "store": "https://play.google.com/store/apps/details?id=ph.spacedesk.beta"
+  },
+  {
+    "category": "Devices & terminals",
+    "name": "LocalSend",
+    "url": "https://github.com/localsend/localsend",
+    "id": "org.localsend.localsend_app",
+    "settings": {}
+  },
+  {
+    "category": "Devices & terminals",
+    "name": "Syncthing-Fork",
+    "url": "https://github.com/researchxxl/syncthing-android",
+    "id": "com.github.catfriend1.syncthingfork",
+    "settings": {
+      "apkFilterRegEx": "^com\\.github\\.catfriend1\\.syncthingfork_release_v[0-9.]+\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Devices & terminals",
+    "name": "KDE Connect",
+    "url": "https://f-droid.org/packages/org.kde.kdeconnect_tp/",
+    "id": "org.kde.kdeconnect_tp",
+    "settings": {}
+  },
+  {
+    "category": "Devices & terminals",
+    "name": "Termux",
+    "url": "https://github.com/termux/termux-app",
+    "id": "com.termux",
+    "settings": {
+      "apkFilterRegEx": "universal",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Devices & terminals",
+    "name": "Termux Launcher",
+    "url": "https://github.com/PickleHik3/termux-launcher",
+    "id": "com.termux",
+    "settings": {
+      "autoApkFilterByArch": true,
+      "apkFilterRegEx": "_termux_",
+      "fallbackToOlderReleases": true,
+      "filterReleaseTitlesByRegEx": "^v[0-9]"
+    },
+    "alternative": true
+  },
+  {
+    "category": "Devices & terminals",
+    "name": "Gadgetbridge",
+    "url": "https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/",
+    "id": "nodomain.freeyourgadget.gadgetbridge",
+    "settings": {}
+  },
+  {
+    "category": "Media",
+    "name": "CenturyPlay",
+    "url": "https://github.com/g8row/centuryplay",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Media",
+    "name": "SnapCrop",
+    "url": "https://github.com/SysAdminDoc/SnapCrop",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Media",
+    "name": "Finamp",
+    "url": "https://github.com/finamp-app/finamp",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "universal\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Media",
+    "name": "Streamyfin",
+    "url": "https://github.com/streamyfin/streamyfin",
+    "id": "com.fredrikburmester.streamyfin",
+    "settings": {
+      "apkFilterRegEx": "^streamyfin-android-phone-apk\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Media",
+    "name": "VLC",
+    "url": "https://f-droid.org/packages/org.videolan.vlc/",
+    "id": "org.videolan.vlc",
+    "settings": {}
+  },
+  {
+    "category": "Media",
+    "name": "ReVanced Manager Plus",
+    "url": "https://github.com/vancedto/vanced-manager-plus",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "^vanced\\.to_revanced_manager_plus_v[0-9.]+\\.apk$",
+      "fallbackToOlderReleases": true
+    },
+    "note": "Third-party prepatched-app manager; not official ReVanced."
+  },
+  {
+    "category": "Android Auto",
+    "name": "Fermata Auto",
+    "url": "https://github.com/AndreyPavlenko/Fermata",
+    "id": null,
+    "settings": {
+      "apkFilterRegEx": "(?i)auto.*\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Android Auto",
+    "name": "AAAD",
+    "url": "https://github.com/shmykelsa/AAAD",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Android Auto",
+    "name": "KingInstaller",
+    "url": "https://github.com/fcaronte/KingInstaller",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "Android Auto",
+    "name": "YT Auto",
+    "url": "https://github.com/begati/yt-auto",
+    "id": null,
+    "settings": {}
+  },
+  {
+    "category": "LGG projects",
+    "name": "Chronotif",
+    "url": "https://github.com/lgg/chronotif",
+    "id": "app.chronotif.lgg",
+    "settings": {}
+  },
+  {
+    "category": "LGG projects",
+    "name": "YouTube Transcript Mobile",
+    "url": "https://github.com/lgg/youtube-transcript-mobile",
+    "id": "io.github.lgg.youtubetranscript.preview",
+    "settings": {
+      "apkFilterRegEx": "^YouTubeTranscript-Android-.*\\.apk$",
+      "fallbackToOlderReleases": true,
+      "filterReleaseTitlesByRegEx": "Android|android"
+    }
+  },
+  {
+    "category": "LGG projects",
+    "name": "Telegram Notifier",
+    "url": "https://github.com/lgg/mcp-telegram-notifier",
+    "id": "space.mcpnotifier",
+    "settings": {
+      "apkFilterRegEx": "^MCP-Notifier-Android\\.apk$",
+      "fallbackToOlderReleases": true
+    }
+  },
+  {
+    "category": "Other",
+    "name": "Lichess",
+    "url": "https://f-droid.org/packages/org.lichess.mobileapp/",
+    "id": "org.lichess.mobileapp",
+    "settings": {}
+  }
+]

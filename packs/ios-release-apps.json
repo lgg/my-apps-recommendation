@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "streamyfin/streamyfin",
+    "name": "Streamyfin",
+    "asset": "streamyfin-ios.ipa",
+    "id": "com.fredrikburmester.streamyfin",
+    "category": "entertainment",
+    "icon": "https://raw.githubusercontent.com/streamyfin/streamyfin/main/assets/images/icon.png",
+    "description": "Jellyfin client for iOS."
+  },
+  {
+    "repo": "phakoda/cobalt-ios",
+    "name": "Cobalt iOS",
+    "asset": "Cobalt.ipa",
+    "id": "dev.cobalt.ios",
+    "category": "utilities",
+    "icon": "https://github.com/phakoda.png",
+    "description": "Media utility for permitted content. Physical-device sideloading is not yet validated."
+  }
+]

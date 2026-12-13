@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Finamp",
+    "url": "https://github.com/finamp-app/finamp",
+    "reason": "iOS App Store / TestFlight; no verified publisher IPA."
+  },
+  {
+    "name": "Swiftfin",
+    "url": "https://github.com/jellyfin/Swiftfin",
+    "reason": "No public IPA in current official release."
+  },
+  {
+    "name": "a-Shell",
+    "url": "https://github.com/holzschu/a-shell",
+    "reason": "No verified release IPA."
+  },
+  {
+    "name": "Enchanted",
+    "url": "https://github.com/AugustDev/enchanted",
+    "reason": "No verified release IPA."
+  },
+  {
+    "name": "KDE Connect",
+    "url": "https://github.com/KDE/kdeconnect-ios",
+    "reason": "No public official GitHub release IPA."
+  },
+  {
+    "name": "Moonlight",
+    "url": "https://github.com/moonlight-stream/moonlight-ios",
+    "reason": "No public official GitHub release IPA."
+  },
+  {
+    "name": "SideKick",
+    "url": "https://github.com/lgg/my-apps-recommendation/issues/1",
+    "reason": "Exact official IPA publisher not established."
+  }
+]

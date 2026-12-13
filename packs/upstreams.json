@@ -1,5 +1,43 @@
 {
   "desktop": [],
-  "ios": [],
+  "ios": [
+    {
+      "source": "https://raw.githubusercontent.com/arichornlover/arichornlover.github.io/main/apps.json",
+      "ids": [
+        "com.google.ios.youtube"
+      ]
+    },
+    {
+      "source": "https://raw.githubusercontent.com/Mark02-2012/Mark02workshop-IPAs/main/mark02ipas.json",
+      "ids": [
+        "com.google.ios.youtubelatest",
+        "com.google.ios.youtubeios16",
+        "com.google.ios.youtubeios15",
+        "com.google.ios.youtubemusiclatest",
+        "com.google.ios.youtubemusicnolastfm"
+      ]
+    },
+    {
+      "source": "https://raw.githubusercontent.com/lgg/youtube-transcript-mobile/master/altstore.json",
+      "ids": [
+        "io.github.lgg.youtubetranscript.ios"
+      ]
+    },
+    {
+      "source": "https://raw.githubusercontent.com/KB01111/Sideload-Sources/main/source.json",
+      "ids": [
+        "com.kdt.livecontainer",
+        "Lolendor.LBox",
+        "org.ipawatch.app",
+        "com.twindesk.ios",
+        "com.stik.stikdebug",
+        "com.xitrix.iTorrent2",
+        "thewonderofyou.Feather",
+        "com.utmapp.UTM",
+        "thebaselab.VS-Code",
+        "app.ish.iSH"
+      ]
+    }
+  ],
   "android": []
 }

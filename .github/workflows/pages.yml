@@ -3,8 +3,10 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  schedule:
+    - cron: '37 3 * * *'
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -13,28 +15,85 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
-      - run: python scripts/build_sources.py --check
-      - run: node --check app.js
+      - name: Refresh approved sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            python scripts/refresh_mobile.py --ios
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python scripts/refresh_mobile.py --ios --android
+          elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- packs/android-candidates.json packs/upstreams.json packs/ios-release-apps.json packs/ios-unavailable.json packs/ios-upstream-repositories.json scripts/refresh_mobile.py; then
+            python scripts/refresh_mobile.py --ios --android
+          fi
+      - name: Validate catalogs and selection logic
+        run: |
+          python scripts/build_sources.py --check
+          python -m py_compile scripts/refresh_mobile.py
+          node --check app.js
+          node --check open.js
+          node --check collections.js
+          node --test tests/collections.test.cjs
+          python -m unittest discover -s tests -p 'test_*.py'
+      - name: Save updated public snapshots
+        id: snapshot
+        run: |
+          if git diff --quiet -- packs/android.json sources; then
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              # A previous deployment may have failed after saving its snapshot.
+              # Skip only when the public site actually has the same files.
+              site=https://lgg.github.io/my-apps-recommendation
+              matches=true
+              for file in VERSION sources/altstore.json sources/obtainium.json sources/updainium.json sources/availability.json; do
+                if ! curl --fail --silent --show-error --max-time 20 "$site/$file" | cmp -s - "$file"; then
+                  matches=false
+                  break
+                fi
+              done
+              if [ "$matches" = true ]; then
+                echo "deploy=false" >> "$GITHUB_OUTPUT"
+              else
+                echo "deploy=true" >> "$GITHUB_OUTPUT"
+              fi
+            else
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add packs/android.json sources
+            git commit -m "Refresh verified mobile catalogs"
+            git push origin HEAD:master
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Stage website
+        if: steps.snapshot.outputs.deploy == 'true'
         run: |
           mkdir -p _site
-          cp index.html style.css app.js open.html open.js .nojekyll _site/
+          cp index.html style.css app.js open.html open.js collections.js collections.css VERSION .nojekyll _site/
           cp -R assets sources _site/
           python scripts/build_assets.py _site
       - uses: actions/configure-pages@v5
+        if: steps.snapshot.outputs.deploy == 'true'
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
+        if: steps.snapshot.outputs.deploy == 'true'
         with:
           path: _site
       - uses: actions/deploy-pages@v4
+        if: steps.snapshot.outputs.deploy == 'true'
         id: deployment

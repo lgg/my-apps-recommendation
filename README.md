@@ -13,7 +13,7 @@
 ---
 
 > **Catalog notes**  
-> Windows and macOS share one platform-aware Updainium catalog. Obtainium imports a snapshot rather than subscribing to an external feed. The initial collection is empty while apps are being curated.
+> Windows and macOS share one platform-aware Updainium catalog. Obtainium imports a snapshot rather than subscribing to an external feed. The mobile catalogs are curated from reviewed publishers. Open **Customize collection** to pick Android apps or review the complete iOS source. Desktop custom selections can be shared or exported; native Updainium review still opens the full catalog.
 
 ---
 
@@ -105,7 +105,7 @@ bulk import uses `obtainium://apps/<URL-encoded JSON array>`, not a remote JSON 
 
 <h2 align="center">Maintaining the collection</h2>
 
-Edit the curated manifests in [`packs/`](packs/) and the upstream source list in [`packs/upstreams.json`](packs/upstreams.json). Rebuild and review the generated files before publishing:
+Mobile app candidates and unavailable entries are recorded explicitly. iOS refreshes daily; Android versions are tracked directly by Obtainium. Edit the curated manifests in [`packs/`](packs/) and the upstream source list in [`packs/upstreams.json`](packs/upstreams.json). Rebuild and review the generated files before publishing:
 
 ```sh
 python3 scripts/build_sources.py
