@@ -506,29 +506,29 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 /* Selected marks stay visibly energized, independently of hover and gestures. */
 .catalog-page .tabs button .platform-mark{opacity:.63;filter:saturate(.18) brightness(.88);scale:1;transition:opacity .28s,filter .32s,scale .32s cubic-bezier(.2,.8,.2,1);transform-origin:center}
 .catalog-page .tabs button.platform-engaged:not([aria-selected=true]) .platform-mark{opacity:.92;filter:saturate(.65) brightness(1.05)}
-.catalog-page .tabs button[aria-selected=true] .platform-mark{opacity:1;scale:1.10;filter:saturate(.68) brightness(.93) drop-shadow(0 0 1.5px var(--platform-glow))}
+.catalog-page .tabs button[aria-selected=true] .platform-mark{opacity:1;scale:1.115;filter:saturate(.83) brightness(1.005) drop-shadow(0 0 1.75px var(--platform-glow))}
 .catalog-page .tabs button:active .platform-mark{scale:.93}
-.catalog-page #tab-windows{--platform-glow:#91c9ff24}
-.catalog-page #tab-macos{--platform-glow:#f2f5ff20}
-.catalog-page #tab-android{--platform-glow:#97dfac28}
-.catalog-page #tab-ios{--platform-glow:#a0baff24}
-.catalog-page #tab-macos[aria-selected=true] .platform-metal{filter:brightness(1)}
+.catalog-page #tab-windows{--platform-glow:#91c9ff32}
+.catalog-page #tab-macos{--platform-glow:#f2f5ff2b}
+.catalog-page #tab-android{--platform-glow:#97dfac34}
+.catalog-page #tab-ios{--platform-glow:#a0baff33}
+.catalog-page #tab-macos[aria-selected=true] .platform-metal{filter:brightness(1.02)}
 .catalog-page #tab-android[aria-selected=true] .platform-energy{opacity:1}
-.catalog-page #tab-ios[aria-selected=true] .ios-rim{stroke:#9bafc7;stroke-width:1.5}
-.catalog-page #tab-ios[aria-selected=true] .ios-screen{animation:tab-ios-selected-live 7.5s ease-in-out infinite;opacity:.43}
-.catalog-page #tab-ios[aria-selected=true].platform-engaged .ios-screen{animation:none;opacity:.49}
-@keyframes tab-ios-selected-live{0%,100%{opacity:.41}20%{opacity:.48}45%,80%{opacity:.41}}
+.catalog-page #tab-ios[aria-selected=true] .ios-rim{stroke:#bbcde3;stroke-width:1.575}
+.catalog-page #tab-ios[aria-selected=true] .ios-screen{animation:tab-ios-selected-live 7.5s ease-in-out infinite;opacity:.50}
+.catalog-page #tab-ios[aria-selected=true].platform-engaged .ios-screen{animation:none;opacity:.56}
+@keyframes tab-ios-selected-live{0%,100%{opacity:.48}20%{opacity:.575}45%,80%{opacity:.48}}
 .catalog-page .tabs button .platform-confirm{opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){
- .catalog-page .tabs button[aria-selected=true] .platform-mark{scale:1.10!important}
+ .catalog-page .tabs button[aria-selected=true] .platform-mark{scale:1.115!important}
  .catalog-page .tabs button .platform-confirm{display:none}
 }
 
 /* Exit-only micro-interactions: shutter, orbit, sleep and lock.
    Their artwork is hidden at rest and does not compete with hover or selection. */
-.catalog-page .tabs button[aria-selected=true] .platform-edge{stroke-opacity:.55}
-.catalog-page #tab-windows[aria-selected=true] .platform-edge{stroke-opacity:.38}
-.catalog-page #tab-ios .ios-home{stroke:#a1b0c3}
+.catalog-page .tabs button[aria-selected=true] .platform-edge{stroke-opacity:.70}
+.catalog-page #tab-windows[aria-selected=true] .platform-edge{stroke-opacity:.62}
+.catalog-page #tab-ios .ios-home{stroke:#b4c5d8}
 .catalog-page .tabs button .platform-exit-art{pointer-events:none}
 .catalog-page .tabs button .platform-exit-art :is(path,circle,.ios-exit-lock){opacity:0;transform-box:fill-box;transform-origin:center}
 .catalog-page .tabs button .ios-exit-lock path{opacity:1}
