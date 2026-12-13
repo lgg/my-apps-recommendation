@@ -184,3 +184,31 @@ test("console fracture lifecycle excludes controls and heals from the live anima
  assert.match(css,/console-crack-retract/);
  assert.match(css,/console-fracture-layer\{display:none!important\}/);
 });
+
+test("console impact has varied root counts, restrained tap reach and growing connected hold paths",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function buildConsoleCrackPattern("),js.indexOf("function initConsoleFractures(")),context);
+ const counts=new Set();
+ function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+ for(let i=1;i<=180;i++){
+  const p=context.buildConsoleCrackPattern(400,200,800,400,seeded(i*7919));
+  const roots=p.paths.filter(l=>l.kind==="main"&&l.stage===0);
+  counts.add(roots.length);assert.ok(roots.length>=3&&roots.length<=10);
+  const reach=stage=>Math.max(...p.paths.filter(l=>l.stage<=stage).flatMap(l=>l.points.map(q=>Math.hypot(q.x-p.origin.x,q.y-p.origin.y))));
+  assert.ok(reach(0)<=p.limits[0]+.001);
+  assert.ok(reach(1)>reach(0));assert.ok(reach(2)>reach(1));
+  assert.ok(p.paths.filter(l=>l.stage===1&&l.kind==="main").every(l=>roots.some(r=>r.points.at(-1)===l.points[0])));
+  assert.ok(roots.some(l=>l.points.length>=4));
+ }
+ assert.ok(counts.size>=6);
+});
+test("console impact moves the panel and synchronizes the moving glass lens",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ assert.match(js,/function kickGlass\(state,strength=1\)/);
+ assert.match(js,/const motion=card.animate\(/);
+ assert.match(js,/kickGlass\(state,oldStage<0\?1:stage===2\?\.55:\.35\)/);
+ assert.match(js,/if\(dirty\|\|impacting\|\|impactWasActive\)updateLens\(\)/);
+});
