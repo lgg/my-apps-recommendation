@@ -91,7 +91,7 @@ function flowGlassAction(a){
  a.addEventListener("pointerleave",reset);a.addEventListener("pointercancel",reset);
  return a;
 }
-for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager,.ios-manager"))flowGlassAction(el);
+for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager,.ios-manager,.collection-customize"))flowGlassAction(el);
 const portrait=document.querySelector(".portrait"),portraitLight=portrait.querySelector(".portrait-reflection");
 let portraitFrame=0,portraitBounds=null,portraitPoint=null;
 function resetPortrait(){if(portraitFrame)cancelAnimationFrame(portraitFrame);portraitFrame=0;portraitBounds=null;portraitPoint=null;portrait.classList.remove("is-lit");portrait.style.setProperty("--tilt-x","0deg");portrait.style.setProperty("--tilt-y","0deg");}

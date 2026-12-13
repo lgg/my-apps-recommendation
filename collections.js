@@ -46,11 +46,31 @@
   let metaPromise;
   const getMeta=()=>metaPromise||=(fetch("sources/availability.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})));
   function create(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
-  function action(label,fn,primary=false){const el=create("button",primary?"collection-button collection-primary":"collection-button",label);el.type="button";el.addEventListener("click",fn);return el;}
+  const strokes={
+    install:'<path d="M5 8h14v11H5zM8 5h8l3 3H5zM12 10v6m-2-2 2 2 2-2"/>',
+    network:'<path d="M12 3 20 6v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    display:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4m-4 0h8M7 10h10"/>',
+    devices:'<rect x="3" y="5" width="12" height="10" rx="2"/><rect x="16" y="9" width="5" height="11" rx="1.5"/><path d="M7 19h5m-2-4v4"/>',
+    media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    auto:'<path d="m5 10 2-5h10l2 5M4 10h16v7H4zM6 17v2m12-2v2M7 13h2m6 0h2"/>',
+    code:'<path d="m8 6-5 6 5 6m8-12 5 6-5 6m-3-15-2 18"/>',
+    apps:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    down:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+    link:'<path d="m10 14 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 1 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/>',
+    copy:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h3"/>',
+    add:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8v8m-4-4h8"/>',
+    json:'<path d="m8 6-5 6 5 6m8-12 5 6-5 6m-3-14-2 16"/>',
+    chevron:'<path d="m7 10 5 5 5-5"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/>'
+  };
+  function svg(kind,cls=""){const el=document.createElementNS("http://www.w3.org/2000/svg","svg");el.setAttribute("viewBox","0 0 24 24");el.setAttribute("aria-hidden","true");if(cls)el.setAttribute("class",cls);el.innerHTML=strokes[kind]||strokes.apps;return el;}
+  function kindFor(name){if(/installation|sideload|utilit/i.test(name))return "install";if(/vpn|network/i.test(name))return "network";if(/display|remote/i.test(name))return "display";if(/device|terminal/i.test(name))return "devices";if(/media|photo|video|entertainment/i.test(name))return "media";if(/auto/i.test(name))return "auto";if(/development|LGG/i.test(name))return "code";return "apps";}
+  function decorate(el,label,kind){el.replaceChildren(svg(kind,"collection-action-icon"),create("span","collection-action-label",label));if(typeof flowGlassAction==="function")flowGlassAction(el);return el;}
+  function action(label,fn,primary=false){const el=create("button",primary?"collection-button collection-primary":"collection-button");el.type="button";decorate(el,label,/copy source/i.test(label)?"copy":/copy collection/i.test(label)?"link":/download/i.test(label)?"down":"apps");el.addEventListener("click",fn);return el;}
   function category(row){
     const a=row.app;
     if(platform==="ios"){
-      if(/youtube|maxtube|maxmusic|streamyfin/i.test(a.name))return "Media";
+      if(/youtube|uyou|maxtube|maxmusic|streamyfin/i.test(a.name))return "Media";
       if(/livecontainer|stikdebug|feather|lbox|ipa watch/i.test(a.name))return "Sideloading & utilities";
       if(/code app|ish|utm/i.test(a.name))return "Development";
       if(/twindesk/i.test(a.name))return "Devices & terminals";
@@ -74,17 +94,18 @@
   }
   function refreshFooter(){
     const readOnly=platform==="ios",count=selected.size;
-    $("collection-count").textContent=readOnly?rows.length+" available":count+" / "+rows.length+" selected";
+    $("collection-count").textContent=readOnly?rows.length+" apps available":count+" of "+rows.length+" selected";
     $("collection-meter").style.width=(rows.length?Math.min(100,count/rows.length*100):0)+"%";
     $("collection-select-all").hidden=readOnly;
     $("collection-clear").hidden=readOnly;
     $("collection-select-all").disabled=!rows.length;
     $("collection-clear").disabled=!rows.length;
     footer.replaceChildren();
+    footer.dataset.platform=platform;
     if(readOnly){
       const url=new URL("sources/altstore.json",location.href).href;
       for(const [name,prefix] of iosManagers){
-        const a=create("a","collection-button"+(name==="LiveContainer"?" collection-primary":""),"Add to "+name);
+        const a=create("a","collection-button");decorate(a,"Add to "+name,"add");
         a.href=prefix+(name==="Feather"?url:encodeURIComponent(url));footer.append(a);
       }
       footer.append(action("Copy source URL",()=>copy(url)));
@@ -94,12 +115,12 @@
       if(platform==="android"){
         const uri=androidUri(output().apps);
         if(uri.length<=7500){
-          const a=create("a","collection-button collection-primary","Import into Obtainium");
+          const a=create("a","collection-button collection-primary");decorate(a,"Import into Obtainium","add");
           a.href=count?uri:"#";if(!count){a.setAttribute("aria-disabled","true");a.tabIndex=-1;a.addEventListener("click",e=>e.preventDefault());}
           footer.append(a);
         }else footer.append(action("Download import file",download,true));
       }else{
-        const a=create("a","collection-button collection-primary","Review in Updainium");
+        const a=create("a","collection-button collection-primary");decorate(a,"Review in Updainium","apps");
         const url=new URL("sources/updainium.json",location.href).href;
         a.href="updainium://action/catalog?url="+encodeURIComponent(url);footer.append(a);
       }
@@ -119,7 +140,7 @@
     for(const [name,items] of groups){
       const visible=items.filter(r=>!q||(r.app.name+" "+name).toLowerCase().includes(q));
       if(!visible.length)continue;
-      const section=create("section","collection-group");
+      const section=create("section","collection-group");section.dataset.kind=kindFor(name);
       const head=create("div","collection-group-head");
       const toggle=create("button","collection-group-toggle");toggle.type="button";toggle.dataset.focusKey="group:"+name;
       const expanded=q!==""||groupsOpen.has(name);
@@ -127,7 +148,8 @@
       const n=items.filter(r=>selected.has(r.key)).length;
       const regular=items.filter(r=>!r.alternative);
       const allSelected=regular.every(r=>selected.has(r.key)||items.some(a=>a.alternative&&a.app.id===r.app.id&&selected.has(a.key)));
-      toggle.append(create("span","collection-group-title",name),create("span","collection-group-count",readOnly?String(items.length):n+" / "+items.length),create("span","collection-caret",expanded?"⌃":"⌄"));
+      const mark=create("span","collection-category-icon");mark.append(svg(kindFor(name)));
+      toggle.append(mark,create("span","collection-group-title",name),create("span","collection-group-count",readOnly?String(items.length):n+" / "+items.length),svg("chevron","collection-caret"));
       toggle.addEventListener("click",()=>{if(groupsOpen.has(name))groupsOpen.delete(name);else groupsOpen.add(name);render(toggle.dataset.focusKey);});
       if(!readOnly){
         const cb=create("input","collection-check");cb.type="checkbox";cb.checked=allSelected;cb.indeterminate=n>0&&!allSelected;cb.setAttribute("aria-label","Select "+name);cb.dataset.focusKey="check:"+name;
@@ -155,9 +177,9 @@
     }
     const unavailable=pending.filter(a=>!q||a.name.toLowerCase().includes(q));
     if(unavailable.length){
-      const details=create("details","collection-group collection-unavailable");
+      const details=create("details","collection-group collection-unavailable");details.dataset.kind="info";
       details.open=!!q;
-      details.append(create("summary","collection-unavailable-title","Not in installable source · "+unavailable.length));
+      const summary=create("summary","collection-unavailable-title");const mark=create("span","collection-category-icon");mark.append(svg("info"));summary.append(mark,create("span","collection-group-title","Not in installable source"),create("span","collection-group-count",String(unavailable.length)),svg("chevron","collection-caret"));details.append(summary);
       for(const a of unavailable){const item=create("div","collection-app");const txt=create("span","collection-app-text");const name=create("a","",a.name+" ↗");name.href=a.url;name.target="_blank";name.rel="noopener noreferrer";txt.append(name,create("small","",a.reason));item.append(txt);details.append(item);}list.append(details);
     }
     if(!list.children.length)list.append(create("p","collection-empty",q?"No matching apps.":"This collection has no published apps yet."));
@@ -165,9 +187,9 @@
   }
   async function open(){
     const n=++revision;
-    platform=$("panel").dataset.activePlatform;
+    platform=$("panel").dataset.activePlatform;dialog.dataset.platform=platform;const emblem=$("collection-emblem");emblem.replaceChildren(svg(platform==="ios"?"apps":platform==="android"?"install":"display"));
     $("collection-title").textContent=platform==="ios"?"Explore iOS collection":"Customize "+labels[platform]+" collection";
-    $("collection-subtitle").textContent=platform==="ios"?"All available apps in the shared subscription":"Choose individual apps or entire categories";
+    $("collection-subtitle").textContent=platform==="ios"?"One curated source, ready for your app manager.":"Build a personal collection from the apps you need.";
     data=null;rows=[];selected=new Set();pending=[];notes={};list.replaceChildren(create("p","collection-empty","Loading collection…"));footer.replaceChildren();
     search.value="";$("collection-share").hidden=true;$("collection-message").textContent="";$("collection-count").textContent="";$("collection-meter").style.width="0%";
     $("collection-select-all").hidden=true;$("collection-clear").hidden=true;
@@ -197,7 +219,7 @@
   search.addEventListener("input",()=>{if(data)render();});
   $("collection-select-all").addEventListener("click",()=>{if(data){selected=defaults();save();render();}});
   $("collection-clear").addEventListener("click",()=>{if(data){selected=new Set();save();render();}});
-  const updateTrigger=()=>{trigger.querySelector("span").textContent=$("panel").dataset.activePlatform==="ios"?"Explore collection":"Customize collection";};
+  const updateTrigger=()=>{trigger.querySelector(".collection-trigger-label").textContent=$("panel").dataset.activePlatform==="ios"?"Explore collection":"Customize collection";};
   new MutationObserver(updateTrigger).observe($("panel"),{attributes:true,attributeFilter:["data-active-platform"]});
   updateTrigger();
   if(new URLSearchParams(location.search).get("v")==="1"&&new URLSearchParams(location.search).has("pick"))requestAnimationFrame(open);
