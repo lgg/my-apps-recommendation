@@ -168,7 +168,7 @@
   const closeButton=$("collection-close"),originalClose=closeButton.firstElementChild.cloneNode(true);
   function iosCloseArt(){
     const art=svg("apps","ios-close-art");art.setAttribute("viewBox","0 0 36 36");
-    art.innerHTML='<defs><linearGradient id="ios-close-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f5fc"/><stop offset=".5" stop-color="#b9c9dd"/><stop offset="1" stop-color="#78889e"/></linearGradient></defs><g class="ios-close-orbit"><circle cx="18" cy="18" r="13" pathLength="1" fill="none" stroke="#adbed7" stroke-width=".8" stroke-dasharray=".19 .81" stroke-linecap="round"/><circle cx="18" cy="18" r="10.8" pathLength="1" fill="none" stroke="#d7e5f7" stroke-width=".6" stroke-dasharray=".12 .88" stroke-dashoffset="-.5"/></g><g class="ios-close-cross" fill="none" stroke-linecap="round"><path class="ios-close-arm arm-a" d="M11 11 25 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-b" d="M25 11 11 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-a" d="M11 10.7 25 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/><path class="ios-close-arm arm-b" d="M25 10.7 11 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/></g><g class="ios-close-flare" fill="#dbe9fc" stroke="none"><path d="m28 6 .8 2.2L31 9l-2.2.8L28 12l-.8-2.2L25 9l2.2-.8z"/><circle cx="7" cy="26" r="1"/></g><g class="ios-close-fragments" fill="#dce8f8" stroke="none"><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:12px"/><circle cx="18" cy="18" r="1" style="--dx:0px;--dy:-15px"/><circle cx="18" cy="18" r="1" style="--dx:15px;--dy:0px"/></g>';
+    art.innerHTML='<defs><linearGradient id="ios-close-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f5fc"/><stop offset=".5" stop-color="#b9c9dd"/><stop offset="1" stop-color="#78889e"/></linearGradient></defs><g class="ios-close-orbit"><circle cx="18" cy="18" r="13" pathLength="1" fill="none" stroke="#adbed7" stroke-width=".8" stroke-dasharray=".19 .81" stroke-linecap="round"/><circle cx="18" cy="18" r="10.8" pathLength="1" fill="none" stroke="#d7e5f7" stroke-width=".6" stroke-dasharray=".12 .88" stroke-dashoffset="-.5"/></g><g class="ios-close-pressure" fill="none" stroke="#cddff8" stroke-linecap="round"><circle cx="18" cy="18" r="8.5" stroke-width=".8" pathLength="1" stroke-dasharray=".16 .09 .12 .13 .16 .09 .12 .13"/><circle cx="18" cy="18" r="12" stroke-width=".55" opacity=".5"/></g><g class="ios-close-cross" fill="none" stroke-linecap="round"><path class="ios-close-arm arm-a" d="M11 11 25 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-b" d="M25 11 11 25" stroke="#526072" stroke-width="4.3"/><path class="ios-close-arm arm-a" d="M11 10.7 25 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/><path class="ios-close-arm arm-b" d="M25 10.7 11 24.7" stroke="url(#ios-close-metal)" stroke-width="2.55"/></g><g class="ios-close-flare" fill="#dbe9fc" stroke="none"><path d="m28 6 .8 2.2L31 9l-2.2.8L28 12l-.8-2.2L25 9l2.2-.8z"/><circle cx="7" cy="26" r="1"/></g><g class="ios-close-fragments" fill="#dce8f8" stroke="none"><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:-12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:-12px;--dy:12px"/><rect x="16.5" y="16.5" width="3" height="1.5" rx=".7" style="--dx:12px;--dy:12px"/><circle cx="18" cy="18" r="1" style="--dx:0px;--dy:-15px"/><circle cx="18" cy="18" r="1" style="--dx:15px;--dy:0px"/></g>';
     const fracture=document.createElementNS("http://www.w3.org/2000/svg","svg");
     fracture.setAttribute("class","ios-glass-fracture");
     fracture.setAttribute("viewBox","-300 -88 390 388");
@@ -205,8 +205,27 @@
       '<g class="glass-crack-network" stroke="url(#ios-fracture-light)">'+lines(cracks,"crack-main")+lines(branches,"crack-branch")+'</g>'+
       '<g class="glass-crack-impact" stroke="url(#ios-fracture-impact)">'+lines(impact,"crack-impact")+'</g>'+
       '<g class="glass-hover-chips" fill="#dbe8f9"><path d="M-19 -12l4 -1 -1 4z" style="--dx:-13px;--dy:-9px;--lag:.12s"/><path d="M-25 8l3 -2 1 4z" style="--dx:-20px;--dy:6px;--lag:.16s"/><path d="M-8 22l3 -2 1 4z" style="--dx:-10px;--dy:17px;--lag:.2s"/><path d="M11 17l3 1 -2 3z" style="--dx:9px;--dy:15px;--lag:.18s"/></g>';
+    closeButton.classList.remove("ios-close-striking","ios-close-healing");
     closeButton.replaceChildren(fracture,art);
   }
+  // Start recovery only after a real pointer interaction, never on initial dialog focus.
+  closeButton.addEventListener("pointerenter",e=>{
+    if(platform!=="ios"||e.pointerType==="touch"||reduceMotion.matches||dialog.classList.contains("ios-closing"))return;
+    closeButton.classList.remove("ios-close-healing");
+    closeButton.classList.add("ios-close-striking");
+  });
+  function healCloseGlass(){
+    if(!closeButton.classList.contains("ios-close-striking"))return;
+    const cross=closeButton.querySelector(".ios-close-cross");
+    if(cross)cross.style.setProperty("--heal-from",getComputedStyle(cross).transform);
+    closeButton.classList.remove("ios-close-striking");
+    if(dialog.open&&!dialog.classList.contains("ios-closing")&&!reduceMotion.matches)closeButton.classList.add("ios-close-healing");
+  }
+  closeButton.addEventListener("pointerleave",healCloseGlass);
+  closeButton.addEventListener("pointercancel",healCloseGlass);
+  closeButton.addEventListener("animationend",e=>{
+    if(e.animationName==="ios-cross-heal")closeButton.classList.remove("ios-close-healing");
+  });
   const searchWrap=search.parentElement,searchLight=create("span","ios-search-light");
   searchLight.setAttribute("aria-hidden","true");searchWrap.prepend(searchLight);
   let searchLightFrame=0,searchLightPoint=null;
@@ -388,7 +407,7 @@
     setTimeout(()=>{if(dialog.open&&n===revision)dialog.close();},235);
   });
   dialog.addEventListener("click",e=>{if(e.target!==dialog)return;if(platform!=="ios"){dialog.close();return;}const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
-  dialog.addEventListener("close",()=>{dialog.classList.remove("ios-closing");revision++;trigger.focus({preventScroll:true});});
+  dialog.addEventListener("close",()=>{dialog.classList.remove("ios-closing");closeButton.classList.remove("ios-close-striking","ios-close-healing");revision++;trigger.focus({preventScroll:true});});
   search.addEventListener("input",()=>{if(data)render();});
   $("collection-select-all").addEventListener("click",()=>{if(data){selected=defaults();save();render();}});
   $("collection-clear").addEventListener("click",()=>{if(data){selected=new Set();save();render();}});

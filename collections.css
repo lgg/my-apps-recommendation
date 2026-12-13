@@ -366,3 +366,57 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){
   .collection-dialog[data-platform="ios"] .collection-close .ios-glass-fracture{display:none}
 }
+
+/* Pressure originates at the X: two short glass impacts, then a quiet hold.
+   The original crack paths, dismissal fragments and backdrop stay unchanged. */
+.ios-close-art .ios-close-pressure{opacity:0;transform-origin:18px 18px;transform-box:view-box;pointer-events:none}
+.collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-cross{
+  animation:ios-cross-strike 2.15s cubic-bezier(.2,.7,.25,1) infinite;
+}
+@keyframes ios-cross-strike{
+  0%{transform:scale(1);filter:drop-shadow(0 0 2px #b8cce740)}
+  3%{transform:scale(1.23);filter:drop-shadow(0 0 4px #dceaff90)}
+  7%{transform:scale(.79);filter:drop-shadow(0 0 6px #dceaffb0)}
+  12%{transform:scale(1.13);filter:drop-shadow(0 0 4px #b8cce780)}
+  18%{transform:scale(.97)}
+  23%{transform:scale(1.08)}
+  29%{transform:scale(.92)}
+  36%,100%{transform:scale(1.06);filter:drop-shadow(0 0 3px #b8cce767)}
+}
+.collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-pressure{
+  animation:ios-pressure-out 2.15s cubic-bezier(.12,.7,.25,1) infinite;
+}
+@keyframes ios-pressure-out{
+  0%,4%{opacity:0;transform:scale(.45)}
+  8%{opacity:.83;transform:scale(.78)}
+  23%{opacity:0;transform:scale(1.75)}
+  26%{opacity:0;transform:scale(.55)}
+  30%{opacity:.45;transform:scale(.9)}
+  45%,100%{opacity:0;transform:scale(1.65)}
+}
+.collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-cross{
+  animation:ios-cross-heal .62s cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes ios-cross-heal{
+  0%{transform:var(--heal-from,scale(1.06));filter:drop-shadow(0 0 3px #b8cce767)}
+  24%{transform:scale(1.17);filter:drop-shadow(0 0 5px #dceaff88)}
+  67%{transform:scale(.83);filter:drop-shadow(0 0 6px #dceaff99)}
+  85%{transform:scale(1.06)}
+  100%{transform:scale(1);filter:none}
+}
+.collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-pressure{
+  animation:ios-pressure-in .58s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes ios-pressure-in{
+  0%{opacity:0;transform:scale(1.75)}
+  28%{opacity:.5;transform:scale(1.45)}
+  68%{opacity:.75;transform:scale(.65)}
+  100%{opacity:0;transform:scale(.2)}
+}
+.collection-dialog[data-platform="ios"] .collection-close.ios-close-healing:not(:hover) .glass-hover-chips>*{
+  transition:transform .47s cubic-bezier(.5,0,.2,1),opacity .45s;
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-dialog[data-platform="ios"] .collection-close :is(.ios-close-cross,.ios-close-pressure){animation:none!important}
+  .collection-dialog[data-platform="ios"] .ios-close-pressure{display:none}
+}
