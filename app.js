@@ -408,21 +408,21 @@ function initAmbientMesh(){
  const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
  let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],lens=null,dirty=true,id=0;
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
- let logoNext=performance.now()+600+Math.random()*650,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0,logoDeck=["showcase","import","update"];
- const logoDurations={scan:1.75,relay:1.75,pulse:2.05,showcase:16.5,import:8.5,update:8.5};
- const logoRelease={scan:1.02,relay:.98,pulse:1.12,showcase:15.48,import:7.48,update:7.48};
+ let logoNext=performance.now()+600+Math.random()*650,logoEvent=null,logoCount=0,logoSent=0,logoFrame=0;
+ const logoDuration=16.95,logoRelease=15.48;
+
  function clearLogo(){logoEvent=null;portrait.removeAttribute("data-logo-event");portrait.classList.remove("is-story-finale");}
  function logoVisible(){const r=portrait.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<h&&r.right>0&&r.left<w;}
- function beginLogo(kind){
+ function beginLogo(){
+  const kind="showcase";
   if(!active()||w<32||h<32||logoEvent||!logoVisible())return false;
   const cells=[...portraitCells];
   for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
   cells.forEach((cell,i)=>cell.style.setProperty("--cell-lag",i*105+"ms"));
   portrait.style.setProperty("--story-swipe",Math.random()<.5?"-1":"1");
   portrait.dataset.logoEvent=kind;
-  const story=["showcase","import","update"].includes(kind);
-  const sends=story||Math.random()<(kind==="relay"?1:kind==="pulse"?.85:.78);
-  logoEvent={kind,start:performance.now(),release:sends?logoRelease[kind]:Infinity,sent:false,story,finale:false,sideAt:kind==="showcase"?9.05:kind==="import"?1.15:Infinity,sideSent:false};
+  const timeline=portrait.querySelector(".cinema-desktop").getAnimations().find(a=>a.animationName==="hero-layout-showcase-desktop");
+  logoEvent={kind,timeline,start:performance.now(),release:logoRelease,sent:false,finale:false,sideAt:rnd(8.9,10.1),sideSent:false};
   logoCount++;canvas.dataset.logoEvents=String(logoCount);
   canvas.dataset.logoLastEvent=kind;logoNext=Infinity;
   return true;
@@ -445,18 +445,19 @@ function initAmbientMesh(){
  }
  function advanceLogo(){
   if(logoEvent){
-   const elapsed=(performance.now()-logoEvent.start)/1000;
+   // CSS and the mesh use the same rendered animation start, even on a slow first frame.
+   const a=logoEvent.timeline;
+   if(a&&a.startTime===null)return;
+   const elapsed=Math.max(0,((a&&a.startTime!==null?document.timeline.currentTime-a.startTime:performance.now()-logoEvent.start))/1000);
    if(!logoEvent.sideSent&&elapsed>=logoEvent.sideAt){logoEvent.sideSent=true;if(Math.random()<.65&&elapsed<logoEvent.release-.8)launchLogoSignal(true);}
-   if(logoEvent.story&&!logoEvent.finale&&elapsed>=logoEvent.release-.48){logoEvent.finale=true;portrait.classList.add("is-story-finale");}
+   if(!logoEvent.finale&&elapsed>=logoEvent.release-.48){logoEvent.finale=true;portrait.classList.add("is-story-finale");}
    if(!logoEvent.sent&&elapsed>=logoEvent.release){
     if(launchLogoSignal()||elapsed>=logoEvent.release+.42)logoEvent.sent=true;
    }
-   if(elapsed>=logoDurations[logoEvent.kind]){clearLogo();logoNext=performance.now()+rnd(650,1650);}
+   if(elapsed>=logoDuration){clearLogo();logoNext=performance.now()+rnd(420,850);}
   }
   if(!logoEvent&&performance.now()>=logoNext){
-   if(!logoDeck.length){logoDeck=["showcase","import","update",pick(["scan","relay","pulse"])];for(let i=logoDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[logoDeck[i],logoDeck[j]]=[logoDeck[j],logoDeck[i]];}if(logoDeck[0]===logoLastKind)logoDeck.push(logoDeck.shift());}
-   const kind=logoDeck[0];
-   if(beginLogo(kind)){logoDeck.shift();logoLastKind=kind;}else logoNext=performance.now()+rnd(1800,3500);
+   if(!beginLogo())logoNext=performance.now()+rnd(700,1300);
   }
  }
  portrait.querySelector(".hero-logo-port").addEventListener("animationend",e=>{if(e.animationName==="hero-port-send")e.currentTarget.classList.remove("is-sending");});
@@ -632,7 +633,7 @@ function initAmbientMesh(){
     if(signals.length<(w<700?2:3)&&room("ambient")>=Math.min(12,Math.ceil(budget*.16))){startSignal();next=clock+rnd(1.35,2.4);}
     else next=clock+rnd(.25,.5);
    }
-   advanceLogo();advance(dt);updateTopology(dt);draw();
+   advance(dt);updateTopology(dt);draw();
    stats.draws++;stats.cost+=performance.now()-start;
   }
   if(now-stats.start>=2400&&stats.draws>0){
@@ -654,7 +655,8 @@ function initAmbientMesh(){
  },{passive:true});
  const leave=()=>{mouse.active=false;pointerReady=false;};
  document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
- function sync(){cancelAnimationFrame(frame);frame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo);ctx.clearRect(0,0,w,h);}}
+ function logoTick(){logoFrame=0;if(!active())return;advanceLogo();logoFrame=requestAnimationFrame(logoTick);}
+ function sync(){cancelAnimationFrame(frame);cancelAnimationFrame(logoFrame);frame=0;logoFrame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);logoFrame=requestAnimationFrame(logoTick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo);ctx.clearRect(0,0,w,h);}}
  window.addEventListener("resize",()=>{if(active())resize();},{passive:true});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
