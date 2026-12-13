@@ -270,7 +270,7 @@
       ["M-165 37 -172 12 -196 1",.045],
       ["M-76 168 -110 163 -130 184 -157 177",.045]
     ];
-    const lines=(items,kind)=>items.map(([d,delay])=>'<path class="glass-crack '+kind+'" d="'+d+'" pathLength="1" style="--lag:'+delay+'s"/>').join("");
+    const lines=(items,kind)=>items.map(([d,delay],i)=>'<path class="glass-crack '+kind+'" d="'+d+'" pathLength="1" style="--lag:'+delay+'s;--stress-phase:'+(i*.23).toFixed(2)+'s;--stress-period:'+(2.1+(i%4)*.37).toFixed(2)+'s"/>').join("");
     fracture.innerHTML='<defs><radialGradient id="ios-fracture-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="155"><stop stop-color="#f2f7ff" stop-opacity=".85"/><stop offset=".45" stop-color="#cad9ed" stop-opacity=".65"/><stop offset="1" stop-color="#91a9c8" stop-opacity=".14"/></radialGradient><radialGradient id="ios-fracture-impact" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="295"><stop stop-color="#e6efff" stop-opacity=".78"/><stop offset=".55" stop-color="#b5c8e1" stop-opacity=".45"/><stop offset="1" stop-color="#a7bddb" stop-opacity=".06"/></radialGradient></defs>'+
       '<g class="glass-crack-network" stroke="url(#ios-fracture-light)">'+lines(cracks,"crack-main")+lines(branches,"crack-branch")+'</g>'+
       '<g class="glass-crack-impact" stroke="url(#ios-fracture-impact)">'+lines(impact,"crack-impact")+'</g>'+
@@ -301,42 +301,65 @@
       chip.style.setProperty("--dy",(uy*travel+ux*side).toFixed(2)+"px");
       chip.style.setProperty("--lag",random(.32,.43).toFixed(3)+"s");
       chip.style.setProperty("--chip-opacity",random(.48,.83).toFixed(2));
+      chip.style.setProperty("--tremor-x",random(-2.2,2.2).toFixed(2)+"px");
+      chip.style.setProperty("--tremor-y",random(-2.2,2.2).toFixed(2)+"px");
+      chip.style.setProperty("--tremor-turn",random(-13,13).toFixed(2)+"deg");
+      chip.style.setProperty("--stress-phase",random(0,.65).toFixed(2)+"s");
+      chip.style.setProperty("--stress-period",random(1.7,3.2).toFixed(2)+"s");
       chips.push(chip);
     }
     group.replaceChildren(...chips);
     // Materialize the hidden state before the hover class triggers the outward transition.
     if(chips.length)getComputedStyle(chips[0]).transform;
   }
-  // Preserve the currently drawn fraction across interrupted hover, recovery and dismissal.
+  // Capture animated values before switching state, including the held-hover loop.
   function closeCrackPaths(){return Array.from(closeButton.querySelectorAll(".crack-main,.crack-branch"));}
   function freezeCloseCracks(){
-    const paths=closeCrackPaths(),offsets=paths.map(path=>getComputedStyle(path).strokeDashoffset);
-    paths.forEach((path,i)=>{path.style.strokeDashoffset=offsets[i];});
+    const paths=closeCrackPaths(),frames=paths.map(path=>{const s=getComputedStyle(path);return [s.strokeDashoffset,s.strokeOpacity];});
+    paths.forEach((path,i)=>{path.style.strokeDashoffset=frames[i][0];path.style.strokeOpacity=frames[i][1];});
     return paths;
   }
   function releaseCloseCracks(paths){
-    // Commit the captured frame before restoring the ordinary recovery/dismiss transition.
     if(paths.length)getComputedStyle(paths[0]).strokeDashoffset;
-    paths.forEach(path=>path.style.removeProperty("stroke-dashoffset"));
+    paths.forEach(path=>{path.style.removeProperty("stroke-dashoffset");path.style.removeProperty("stroke-opacity");});
   }
-  // Start recovery only after a real pointer interaction, never on initial dialog focus.
+  function captureCloseFrame(prefix){
+    const cross=closeButton.querySelector(".ios-close-cross"),pressure=closeButton.querySelector(".ios-close-pressure");
+    if(cross){const s=getComputedStyle(cross);cross.style.setProperty("--"+prefix+"-from",s.transform);cross.style.setProperty("--"+prefix+"-filter",s.filter);}
+    if(pressure){const s=getComputedStyle(pressure);pressure.style.setProperty("--"+prefix+"-pressure-from",s.transform);pressure.style.setProperty("--"+prefix+"-pressure-opacity",s.opacity);}
+  }
+  function freezeCloseChips(){
+    const chips=Array.from(closeButton.querySelectorAll(".glass-hover-chips>*"));
+    const frames=chips.map(chip=>{const s=getComputedStyle(chip);return [s.transform,s.opacity];});
+    chips.forEach((chip,i)=>{
+      chip.style.transform=frames[i][0];chip.style.opacity=frames[i][1];
+      chip.style.setProperty("--chip-burst-from",frames[i][0]);chip.style.setProperty("--chip-burst-opacity",frames[i][1]);
+    });
+    return chips;
+  }
+  function releaseCloseChips(chips){
+    if(chips.length)getComputedStyle(chips[0]).transform;
+    chips.forEach(chip=>{chip.style.removeProperty("transform");chip.style.removeProperty("opacity");});
+  }
+  // Start the two strikes once per pointer entry; CSS continues the stress loop after them.
   closeButton.addEventListener("pointerenter",e=>{
     if(platform!=="ios"||e.pointerType==="touch"||reduceMotion.matches||dialog.classList.contains("ios-closing"))return;
     if(closeButton.classList.contains("ios-close-striking"))return;
+    const recovering=closeButton.classList.contains("ios-close-healing");
+    captureCloseFrame("strike");
     const paths=closeCrackPaths();
     paths.forEach(path=>path.style.setProperty("--crack-from",getComputedStyle(path).strokeDashoffset));
     closeButton.classList.remove("ios-close-healing");
-    scatterHoverChips();
+    if(!recovering)scatterHoverChips();
     closeButton.classList.add("ios-close-striking");
   });
   function healCloseGlass(){
     if(!closeButton.classList.contains("ios-close-striking"))return;
-    const cross=closeButton.querySelector(".ios-close-cross");
-    if(cross)cross.style.setProperty("--heal-from",getComputedStyle(cross).transform);
-    const paths=freezeCloseCracks();
+    captureCloseFrame("heal");
+    const paths=freezeCloseCracks(),chips=freezeCloseChips();
     closeButton.classList.remove("ios-close-striking");
     if(dialog.open&&!dialog.classList.contains("ios-closing")&&!reduceMotion.matches)closeButton.classList.add("ios-close-healing");
-    releaseCloseCracks(paths);
+    releaseCloseCracks(paths);releaseCloseChips(chips);
   }
   closeButton.addEventListener("pointerleave",healCloseGlass);
   closeButton.addEventListener("pointercancel",healCloseGlass);
@@ -373,6 +396,7 @@
   window.addEventListener("resize",resetIosLight);window.addEventListener("blur",resetIosLight);
   if(typeof ResizeObserver!=="undefined")new ResizeObserver(resetIosLight).observe(dialog);
   for(const media of [reduceMotion,reduceTransparency])media.addEventListener("change",resetIosLight);
+  reduceMotion.addEventListener("change",()=>{if(reduceMotion.matches)closeButton.classList.remove("ios-close-striking","ios-close-healing");});
   function iosApp(a,unavailable=false){
     const info=iosCardInfo(a,unavailable),item=create("div","collection-app ios-app-card"),label=create("div","collection-app-label");
     const icon=create("span","collection-app-icon ios-app-tile");icon.style.setProperty("--app-accent",info.color);
@@ -554,11 +578,10 @@
   closeButton.addEventListener("click",()=>{
     if(platform!=="ios"||reduceMotion.matches){dialog.close();return;}
     if(dialog.classList.contains("ios-closing"))return;
-    const cross=closeButton.querySelector(".ios-close-cross");
-    if(cross)cross.style.setProperty("--burst-from",getComputedStyle(cross).transform);
-    const paths=freezeCloseCracks();
+    captureCloseFrame("burst");
+    const paths=freezeCloseCracks(),chips=freezeCloseChips();
     closeButton.classList.remove("ios-close-striking","ios-close-healing");
-    dialog.classList.add("ios-closing");releaseCloseCracks(paths);const n=revision;
+    dialog.classList.add("ios-closing");releaseCloseCracks(paths);releaseCloseChips(chips);const n=revision;
     setTimeout(()=>{if(dialog.open&&n===revision)dialog.close();},340);
   });
   dialog.addEventListener("click",e=>{if(e.target!==dialog)return;if(platform!=="ios"){dialog.close();return;}const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});

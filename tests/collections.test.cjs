@@ -49,3 +49,16 @@ test("iOS descriptions are separate from version and unavailable status",()=>{
  const fallback=iosCardInfo({name:"Future App",subtitle:"A useful new application",version:"v2"});
  assert.equal(fallback.glyph,"apps");assert.equal(fallback.description,"A useful new application");assert.equal(fallback.status,"v2");
 });
+
+test("iOS close hover has delayed continuous stress animations and a captured recovery frame",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const css=fs.readFileSync(path.join(__dirname,"../collections.css"),"utf8");
+ const js=fs.readFileSync(path.join(__dirname,"../collections.js"),"utf8");
+ assert.match(css,/ios-cross-strike 1\.56s ease-in-out both,ios-cross-stress 2\.85s ease-in-out 1\.56s infinite/);
+ assert.match(css,/ios-crack-grow 1\.56s linear both,ios-crack-stress[^;]+infinite/);
+ assert.match(css,/animation:ios-chip-stress[^;]+infinite/);
+ assert.match(css,/transform:var\(--heal-from/);
+ assert.match(js,/captureCloseFrame\("heal"\)/);
+ assert.match(js,/captureCloseFrame\("burst"\)/);
+ assert.match(js,/releaseCloseCracks\(paths\);releaseCloseChips\(chips\)/);
+});

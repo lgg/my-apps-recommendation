@@ -335,7 +335,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 .ios-glass-fracture .glass-crack{
   fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
   stroke-width:.9;filter:drop-shadow(.65px 1px .4px #000b);
-  transition:stroke-dashoffset .42s cubic-bezier(.5,0,.2,1) calc(.2s - var(--lag,0s));
+  transition:stroke-dashoffset .42s cubic-bezier(.5,0,.2,1) calc(.2s - var(--lag,0s)),stroke-opacity .38s ease-out;
 }
 .ios-glass-fracture .crack-branch{stroke-width:.65;transition-duration:.29s;transition-delay:0s}
 .ios-glass-fracture .crack-impact{stroke-width:1;transition:none}
@@ -344,7 +344,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .26s;
 }
 @media(hover:hover){
-  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .glass-hover-chips>*{
+  .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking .glass-hover-chips>*{
     opacity:var(--chip-opacity,.7);transform:translate(var(--dx),var(--dy)) scale(1);transition-delay:var(--lag,0s)
   }
 }
@@ -354,7 +354,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 .collection-dialog[data-platform="ios"].ios-closing .glass-hover-chips>*{
   animation:ios-glass-chip-out .23s ease-out both;
 }
-@keyframes ios-glass-chip-out{0%{opacity:.65;transform:translate(var(--dx),var(--dy)) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx)*2.1),calc(var(--dy)*2.1)) scale(.5)}}
+@keyframes ios-glass-chip-out{0%{opacity:var(--chip-burst-opacity,0);transform:var(--chip-burst-from,scale(.35))}100%{opacity:0;transform:translate(calc(var(--dx)*2.1),calc(var(--dy)*2.1)) scale(.5)}}
 .catalog-page .collection-dialog[data-platform="ios"].ios-closing{animation:ios-modal-out .34s cubic-bezier(.35,0,.8,1) both}
 @keyframes ios-modal-out{0%,42%{opacity:1;transform:none}100%{opacity:0;transform:translateY(4px) scale(.985)}}
 @media(max-width:620px){
@@ -365,17 +365,17 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 }
 
 
-/* One two-strike sequence per pointer entry. Both waves and crack growth
-   share the same 1.56s timeline; a held pointer does not strike again. */
+/* One two-strike sequence per pointer entry, followed by restrained living glass.
+   Both waves and crack growth share the same 1.56s timeline. */
 .ios-close-art .ios-close-pressure{opacity:0;transform-origin:18px 18px;transform-box:view-box;pointer-events:none}
 .ios-close-art .ios-close-pressure circle{stroke-width:1.25}
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-cross{
-  animation:ios-cross-strike 1.56s ease-in-out both;
+  animation:ios-cross-strike 1.56s ease-in-out both,ios-cross-stress 2.85s ease-in-out 1.56s infinite;
   filter:drop-shadow(0 0 3px #b8cce767);
   will-change:transform;
 }
 @keyframes ios-cross-strike{
-  0%{transform:translate(0px,0px) rotate(0deg) scale(1.06)}
+  0%{transform:var(--strike-from,scale(1.06))}
   12%{transform:translate(-.3px,-2px) rotate(-2deg) scale(1.34)}
   25%{transform:translate(.75px,1px) rotate(8deg) scale(.79)}
   38%{transform:translate(.25px,-.6px) rotate(2deg) scale(1.15)}
@@ -386,11 +386,12 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   100%{transform:translate(0px,0px) rotate(0deg) scale(1.06)}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-pressure{
-  animation:ios-pressure-out 1.56s ease-out both;
+  animation:ios-pressure-out 1.56s ease-out both,ios-pressure-stress 2.85s ease-in-out 1.56s infinite;
   will-change:transform,opacity;
 }
 @keyframes ios-pressure-out{
-  0%,19%{opacity:0;transform:scale(.5)}
+  0%{opacity:var(--strike-pressure-opacity,0);transform:var(--strike-pressure-from,scale(.5))}
+  19%{opacity:0;transform:scale(.5)}
   25%{opacity:.95;transform:scale(.85)}
   48%{opacity:0;transform:scale(2.15)}
   50%,67%{opacity:0;transform:scale(.5)}
@@ -400,10 +401,10 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 /* CSS animations, not transitions, share the glyph's animation start time.
    Keep the first strike at 25%, the second at 73%, and finish together. */
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking .crack-main{
-  animation:ios-crack-grow 1.56s linear both;transition:none;
+  animation:ios-crack-grow 1.56s linear both,ios-crack-stress var(--stress-period,2.4s) ease-in-out calc(1.56s + var(--stress-phase,0s)) infinite;transition:none;
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking .crack-branch{
-  animation:ios-crack-branch-grow 1.56s linear both;transition:none;
+  animation:ios-crack-branch-grow 1.56s linear both,ios-crack-stress var(--stress-period,2.4s) ease-in-out calc(1.56s + var(--stress-phase,0s)) infinite;transition:none;
 }
 @keyframes ios-crack-grow{
   0%,25%{stroke-dashoffset:var(--crack-from,1)}
@@ -424,7 +425,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   animation:ios-cross-heal .85s cubic-bezier(.2,.7,.25,1) both;
 }
 @keyframes ios-cross-heal{
-  0%{transform:var(--heal-from,scale(1.06));filter:drop-shadow(0 0 3px #b8cce767)}
+  0%{transform:var(--heal-from,scale(1.06));filter:var(--heal-filter,drop-shadow(0 0 3px #b8cce767))}
   22%{transform:scale(1.43);filter:drop-shadow(0 0 7px #dceaffa0)}
   54%{transform:scale(.63);filter:drop-shadow(0 0 8px #dceaffc0)}
   76%{transform:scale(1.20)}
@@ -435,7 +436,7 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   animation:ios-pressure-in .78s cubic-bezier(.4,0,.2,1) both;
 }
 @keyframes ios-pressure-in{
-  0%{opacity:0;transform:scale(2.2)}
+  0%{opacity:var(--heal-pressure-opacity,0);transform:var(--heal-pressure-from,scale(2.2))}
   16%{opacity:.75;transform:scale(1.95)}
   57%{opacity:1;transform:scale(.62)}
   76%,100%{opacity:0;transform:scale(.12)}
@@ -447,14 +448,14 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
   animation:ios-cross-disintegrate .10s ease-out both;transition:none;
 }
 @keyframes ios-cross-disintegrate{
-  0%{opacity:1;transform:var(--burst-from,scale(1))}
+  0%{opacity:1;transform:var(--burst-from,scale(1));filter:var(--burst-filter,none)}
   34%{opacity:1;transform:scale(.82);filter:drop-shadow(0 0 5px #e1edff)}
   65%{opacity:.45;transform:scale(1.03)}
   100%{opacity:0;transform:scale(1.03)}
 }
 .collection-dialog[data-platform="ios"].ios-closing .ios-close-fragments{filter:drop-shadow(0 0 1.2px #d8eaff90)}
 .collection-dialog[data-platform="ios"].ios-closing .ios-close-pressure{animation:ios-pressure-burst .25s ease-out both}
-@keyframes ios-pressure-burst{0%{opacity:0;transform:scale(.55)}20%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(2.3)}}
+@keyframes ios-pressure-burst{0%{opacity:var(--burst-pressure-opacity,0);transform:var(--burst-pressure-from,scale(.55))}20%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(2.3)}}
 @media(prefers-reduced-motion:reduce){
   .collection-dialog[data-platform="ios"] .collection-close :is(.ios-close-cross,.ios-close-pressure){animation:none!important}
   .collection-dialog[data-platform="ios"] .ios-close-pressure{display:none}
@@ -509,4 +510,45 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .collection-dialog[data-platform="ios"] .ios-app-card,.ios-app-tile,.ios-app-glyph-main,.ios-app-glint{transition:none!important}
   .ios-app-card:is(:hover,:focus-within) .ios-app-glyph-main{transform:none}
+}
+
+/* Held hover: glass remains under tension; no repeated full impacts or timers. */
+@keyframes ios-cross-stress{
+  0%,100%{transform:translate(0,0) rotate(0) scale(1.06)}
+  23%{transform:translate(.1px,-.45px) rotate(-.65deg) scale(1.115)}
+  39%{transform:translate(-.38px,.18px) rotate(.85deg) scale(1.075)}
+  45%{transform:translate(.28px,-.1px) rotate(-.6deg) scale(1.09)}
+  60%{transform:translate(0,.25px) rotate(.25deg) scale(1.035)}
+  80%{transform:translate(.15px,-.25px) rotate(-.4deg) scale(1.10)}
+}
+@keyframes ios-pressure-stress{
+  0%,100%{opacity:0;transform:scale(2.05)}
+  15%{opacity:0;transform:scale(.95)}
+  30%{opacity:.27;transform:scale(1.13)}
+  52%{opacity:.08;transform:scale(1.54)}
+  70%{opacity:0;transform:scale(1.75)}
+}
+@keyframes ios-crack-stress{
+  0%,100%{stroke-opacity:1}
+  24%{stroke-opacity:.72}
+  36%{stroke-opacity:1}
+  40%{stroke-opacity:.48}
+  44%{stroke-opacity:.95}
+  72%{stroke-opacity:.77}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking .glass-hover-chips>*{
+    animation:ios-chip-stress var(--stress-period,2.4s) ease-in-out calc(1.56s + var(--stress-phase,0s)) infinite;
+  }
+}
+@keyframes ios-chip-stress{
+  0%,100%{opacity:var(--chip-opacity,.7);transform:translate(var(--dx),var(--dy)) scale(1)}
+  25%{opacity:calc(var(--chip-opacity,.7)*.7);transform:translate(calc(var(--dx) + var(--tremor-x)),calc(var(--dy) + var(--tremor-y))) rotate(var(--tremor-turn)) scale(.92)}
+  41%{opacity:var(--chip-opacity,.7);transform:translate(calc(var(--dx) - var(--tremor-x)),calc(var(--dy) - var(--tremor-y))) rotate(calc(var(--tremor-turn)*-.5)) scale(1.05)}
+  48%{opacity:calc(var(--chip-opacity,.7)*.5);transform:translate(var(--dx),var(--dy)) rotate(var(--tremor-turn)) scale(.88)}
+  70%{opacity:var(--chip-opacity,.7);transform:translate(calc(var(--dx) + var(--tremor-x)*.5),calc(var(--dy) + var(--tremor-y)*.5)) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-dialog[data-platform="ios"] .collection-close .glass-crack,
+  .collection-dialog[data-platform="ios"] .collection-close .glass-hover-chips>*{animation:none!important;transition:none!important}
 }
