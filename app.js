@@ -14,9 +14,9 @@ let revision=0,toastTimer;
 const glyphs={subscribe:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',preview:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',json:'<path d="M9 4H7a2 2 0 0 0-2 2v3l-2 3 2 3v3a2 2 0 0 0 2 2h2m6-16h2a2 2 0 0 1 2 2v3l2 3-2 3v3a2 2 0 0 1-2 2h-2"/>',external:'<path d="M7 17 17 7M7 7h10v10"/>'};
 function glyph(name){const el=document.createElementNS("http://www.w3.org/2000/svg","svg");el.setAttribute("viewBox","0 0 24 24");el.setAttribute("aria-hidden","true");el.innerHTML=glyphs[name];return el;}
 function actionContent(el,label){el.append(glyph(/JSON/i.test(label)?"json":label==="Preview"?"preview":"subscribe"),document.createTextNode(label));}
-function managerLinks(c){const heading=$("manager"),links=$("manager-links");heading.replaceChildren();links.replaceChildren();if(c.managers.length===1){const [label,href]=c.managers[0];const a=document.createElement("a");a.href=href;a.append(document.createTextNode(label),glyph("external"));heading.append(document.createTextNode("Use "),a);links.hidden=true;}else{heading.textContent=c.name;links.hidden=false;for(const [label,href] of c.managers){const a=document.createElement("a");a.className="manager-link";a.href=href;a.append(document.createTextNode(label),glyph("external"));links.append(a);}}}
-function action(label,href,kind="secondary",download=false){const a=document.createElement("a");a.className=kind;actionContent(a,label);a.href=href;if(download)a.download="";$("actions").append(a);}
-function disabledAction(label){const b=document.createElement("button");b.className="primary";actionContent(b,label);b.disabled=true;$("actions").append(b);}
+function managerLinks(c){const heading=$("manager"),links=$("manager-links");heading.replaceChildren();links.replaceChildren();if(c.managers.length===1){const [label,href]=c.managers[0];const a=document.createElement("a");a.href=href;a.textContent=label;a.title="Open "+label+" on GitHub";heading.append(document.createTextNode("Use "),a);links.hidden=true;}else{heading.textContent=c.name;links.hidden=false;for(const [label,href] of c.managers){const a=document.createElement("a");a.className="manager-link";a.href=href;a.title="Open "+label+" on GitHub";a.append(document.createTextNode(label),glyph("external"));links.append(flowGlassAction(a));}}}
+function action(label,href,kind="secondary",download=false){const a=document.createElement("a");a.className=kind;actionContent(a,label);a.href=href;if(download)a.download="";$("actions").append(flowGlassAction(a));}
+function disabledAction(label){const b=document.createElement("button");b.className="primary";actionContent(b,label);b.disabled=true;$("actions").append(flowGlassAction(b));}
 function actionsFor(platform,url,data){$("actions").replaceChildren();const encoded=encodeURIComponent(url);
  if(platform==="ios"){action("Add to LiveContainer","livecontainer://source?url="+encoded,"primary");action("Add to AltStore Classic","altstore-classic://source?url="+encoded);action("Add to SideStore","sidestore://source?url="+encoded);action("Add to Feather","feather://source/"+url);action("Add to AltLoad","altload://source?url="+encoded);action("Open JSON",url);}
  else if(platform==="android"){const apps=data?.apps;if(Array.isArray(apps)&&apps.length){const uri="obtainium://apps/"+encodeURIComponent(JSON.stringify(apps));if(uri.length<=7500)action("Import into Obtainium",uri,"primary");else action("Download import file",url,"primary",true);}else disabledAction("Import into Obtainium");action("Download JSON",url,"secondary",true);}
@@ -29,17 +29,54 @@ async function select(platform,writeHash=false){const n=++revision,c=configs[pla
  tabs.forEach(b=>{const selected=b.dataset.platform===platform;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
  $("panel").setAttribute("aria-labelledby","tab-"+platform);managerLinks(c);$("qr-link").href=url;$("description").textContent=c.description;$("source").value=url;$("note").textContent=c.note;$("qr-link").hidden=false;$("qr").src="assets/qr-"+c.file+".svg";$("qr").alt="QR code for the "+c.label+" source URL";$("count").textContent="Loading collection…";actionsFor(platform,url,null);
  try{const data=await load(c.file);if(n!==revision)return;const count=c.file==="updainium"?data.apps.filter(a=>Array.isArray(a.variants)&&a.variants.some(v=>(v.platform===platform||v.platform==="any")&&v.provider!=="metadata")).length:data.apps.length;
- $("count").textContent=count?count+" "+(count===1?"app":"apps")+" in this collection":"No apps in this collection yet";actionsFor(platform,url,data);
- }catch(e){if(n!==revision)return;$("count").textContent="Collection unavailable · try reloading";actionsFor(platform,url,null);}
+ $("count").textContent=count?count+" "+(count===1?"app":"apps")+" in this collection":"No apps in this collection yet";if(platform==="android")actionsFor(platform,url,data);
+ }catch(e){if(n!==revision)return;$("count").textContent="Collection unavailable · try reloading";if(platform==="android")actionsFor(platform,url,null);}
 }
 tabs.forEach((b,i)=>{b.addEventListener("click",()=>select(b.dataset.platform,true));b.addEventListener("keydown",e=>{let j;if(e.key==="ArrowRight")j=(i+1)%tabs.length;else if(e.key==="ArrowLeft")j=(i+tabs.length-1)%tabs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;else return;e.preventDefault();tabs[j].focus();select(tabs[j].dataset.platform,true);});});
 $("qr").addEventListener("error",()=>{$("qr-link").hidden=true;});
 function toast(s){$("toast").textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").textContent="",2400);}
 $("copy").addEventListener("click",async()=>{const el=$("source");try{await navigator.clipboard.writeText(el.value);toast("Source URL copied");}catch{el.focus();el.select();try{if(document.execCommand("copy"))toast("Source URL copied");else toast("Select and copy the URL");}catch{toast("Select and copy the URL");}}});
 window.addEventListener("hashchange",()=>select(currentHash()||detect()));
-select(currentHash()||detect());
 
-/* Optical material ported from lgg.github.io: same rounded lens and displacement map. */
+// Pointer lighting from lgg.github.io's flowGlassAction; only a translated highlight is updated.
+const motionReduced=matchMedia("(prefers-reduced-motion: reduce)");
+function flowGlassAction(a){
+ if(a.classList.contains("flow-glass-action"))return a;
+ a.classList.add("flow-glass-action");
+ const shine=document.createElement("span"),sweep=document.createElement("span");shine.className="flow-star-shine";sweep.className="flow-star-sweep";
+ shine.setAttribute("aria-hidden","true");sweep.setAttribute("aria-hidden","true");a.prepend(shine,sweep);
+ let frame=0,point=null,bounds=null;
+ function reset(){if(frame)cancelAnimationFrame(frame);frame=0;point=null;bounds=null;a.classList.remove("flow-star-hover")}
+ a.addEventListener("pointermove",e=>{
+  if(a.disabled||e.pointerType==="touch"||motionReduced.matches)return;
+  point={x:e.clientX,y:e.clientY};if(frame)return;
+  frame=requestAnimationFrame(()=>{
+   frame=0;if(!point||!a.isConnected)return;
+   const r=bounds||(bounds=a.getBoundingClientRect());
+   shine.style.transform="translate3d("+Math.round(point.x-r.left-90)+"px,"+Math.round(point.y-r.top-48)+"px,0)";
+   a.classList.add("flow-star-hover");
+  });
+ },{passive:true});
+ a.addEventListener("pointerleave",reset);a.addEventListener("pointercancel",reset);
+ return a;
+}
+for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy"))flowGlassAction(el);
+const portrait=document.querySelector(".portrait"),portraitLight=portrait.querySelector(".portrait-reflection");
+let portraitFrame=0,portraitBounds=null,portraitPoint=null;
+function resetPortrait(){if(portraitFrame)cancelAnimationFrame(portraitFrame);portraitFrame=0;portraitBounds=null;portraitPoint=null;portrait.classList.remove("is-lit");portrait.style.setProperty("--tilt-x","0deg");portrait.style.setProperty("--tilt-y","0deg");}
+portrait.addEventListener("pointermove",e=>{
+ if(e.pointerType==="touch"||motionReduced.matches)return;
+ portraitPoint={x:e.clientX,y:e.clientY};if(portraitFrame)return;
+ portraitFrame=requestAnimationFrame(()=>{portraitFrame=0;if(!portraitPoint)return;
+  const r=portraitBounds||(portraitBounds=portrait.getBoundingClientRect()),x=Math.max(0,Math.min(1,(portraitPoint.x-r.left)/r.width)),y=Math.max(0,Math.min(1,(portraitPoint.y-r.top)/r.height));
+  portrait.style.setProperty("--tilt-x",(y-.5)*-10+"deg");portrait.style.setProperty("--tilt-y",(x-.5)*10+"deg");portraitLight.style.transform="translate3d("+Math.round(x*r.width-65)+"px,"+Math.round(y*r.height-65)+"px,0)";portrait.classList.add("is-lit");
+ });
+},{passive:true});
+portrait.addEventListener("pointerleave",resetPortrait);portrait.addEventListener("pointercancel",resetPortrait);
+window.addEventListener("resize",resetPortrait);
+motionReduced.addEventListener("change",resetPortrait);
+
+// Same rounded-lens displacement algorithm as the reference, constrained to one small tab.
 function flowLensVector(x,y,w,h,r,bevel){
  const ax=x-w/2,ay=y-h/2,qx=Math.abs(ax)-(w/2-r),qy=Math.abs(ay)-(h/2-r);
  const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
@@ -94,29 +131,28 @@ function flowLensFilter(key,w,h,r,bevel){
  const entry={id,filter};flowLensCache.set(key,entry);return entry;
 }
 
+
 function initCatalogOptics(){
- const panel=document.querySelector(".catalog-page .console"),desktop=matchMedia("(min-width:701px)");
- if(!panel||!flowLensSupported||typeof ResizeObserver==="undefined")return;
- let frame=0,timer=0,current=null;
- const refresh=()=>{clearTimeout(timer);cancelAnimationFrame(frame);timer=setTimeout(()=>{frame=requestAnimationFrame(()=>{
-  panel.classList.remove("flow-refractive");panel.style.removeProperty("--flow-lens");
-  if(!desktop.matches||flowLensReduced.matches)return;
-  const w=Math.round(panel.clientWidth),h=Math.round(panel.clientHeight);if(w<2||h<2)return;
-  const r=Math.min(parseFloat(getComputedStyle(panel).borderTopLeftRadius)||35,w/2,h/2),bevel=Math.min(30,w/3,h/3),key=[w,h,r,bevel].join(":");
-  const entry=flowLensFilter(key,w,h,r,bevel);if(!entry)return;
-  panel.style.setProperty("--flow-lens",'url("#'+entry.id+'")');panel.classList.add("flow-refractive");current=key;
-  for(const [k,v] of flowLensCache){if(flowLensCache.size<=flowLensCacheLimit)break;if(k!==current){v.filter.remove();flowLensCache.delete(k);}}
- });},70);};
- new ResizeObserver(refresh).observe(panel);desktop.addEventListener("change",refresh);flowLensReduced.addEventListener("change",refresh);refresh();
+ const desktop=matchMedia("(min-width:701px)"),bar=document.querySelector(".tabs");
+ if(!flowLensSupported||typeof ResizeObserver==="undefined")return;
+ let timer=0,frame=0,previous=null;
+ function refresh(){clearTimeout(timer);cancelAnimationFrame(frame);timer=setTimeout(()=>{frame=requestAnimationFrame(()=>{
+  const tab=bar.querySelector('[aria-selected="true"]');
+  if(previous&&previous!==tab){previous.style.removeProperty("--flow-lens");previous.classList.remove("flow-refractive");}
+  previous=tab;if(!tab)return;
+  if(!desktop.matches||flowLensReduced.matches||motionReduced.matches||document.hidden){tab.style.removeProperty("--flow-lens");tab.classList.remove("flow-refractive");return;}
+  const w=Math.round(tab.clientWidth),h=Math.round(tab.clientHeight);
+  if(w<2||h<2||w>300||h>70)return;
+  const radius=Math.min(parseFloat(getComputedStyle(tab).borderTopLeftRadius)||20,w/2,h/2),bevel=Math.min(12,w/3,h/3),key=[w,h,radius,bevel].join(":");
+  const entry=flowLensFilter(key,w,h,radius,bevel);if(!entry)return;
+  tab.style.setProperty("--flow-lens",'url("#'+entry.id+'")');tab.classList.add("flow-refractive");
+  for(const [k,v] of flowLensCache){if(flowLensCache.size<=flowLensCacheLimit)break;if(k!==key){v.filter.remove();flowLensCache.delete(k);}}
+ });},70);}
+ new ResizeObserver(refresh).observe(bar);
+ new MutationObserver(refresh).observe(bar,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
+ desktop.addEventListener("change",refresh);flowLensReduced.addEventListener("change",refresh);motionReduced.addEventListener("change",refresh);document.addEventListener("visibilitychange",refresh);refresh();
 }
 initCatalogOptics();
-const hoverSelector=".catalog-hero .portrait,.catalog-page .primary,.catalog-page .secondary,.catalog-page .tabs button,.catalog-page .manager-link,.catalog-page .copy,.catalog-page .qr-frame,.catalog-page .console";
-document.addEventListener("pointermove",e=>{
- if(e.pointerType==="touch")return;
- const target=e.target.closest(hoverSelector),panel=e.target.closest(".console");
- for(const el of new Set([target,panel].filter(Boolean))){
-  const b=el.getBoundingClientRect();const x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
-  el.style.setProperty("--glass-x",x*100+"%");el.style.setProperty("--glass-y",y*100+"%");el.style.setProperty("--tilt-x",(y-.5)*-10+"deg");el.style.setProperty("--tilt-y",(x-.5)*10+"deg");
- }
-},{passive:true});
-document.querySelector(".catalog-hero .portrait")?.addEventListener("pointerleave",e=>{e.currentTarget.style.setProperty("--tilt-x","0deg");e.currentTarget.style.setProperty("--tilt-y","0deg");});
+function syncAmbient(){document.documentElement.classList.toggle("ambient-paused",document.hidden||motionReduced.matches);}
+document.addEventListener("visibilitychange",syncAmbient);motionReduced.addEventListener("change",syncAmbient);syncAmbient();
+select(currentHash()||detect());
