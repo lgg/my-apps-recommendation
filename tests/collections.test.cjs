@@ -162,7 +162,7 @@ test("console fractures are varied, bounded, edge-aware and progressively deepen
  assert.equal(a.nearEdge,false);assert.equal(edge.nearEdge,true);
  assert.ok(a.paths.some(p=>p.stage===0&&p.kind==="main"));
  assert.ok(a.paths.some(p=>p.stage===1));assert.ok(a.paths.some(p=>p.stage===2));
- assert.ok(edge.paths.filter(p=>p.stage===0&&p.kind==="main").every(p=>p.points.at(-1).x>edge.origin.x));
+ assert.ok(edge.paths.filter(p=>p.stage===0&&p.kind==="main").some(p=>p.points.at(-1).x>edge.origin.x+15));
  for(const pattern of [a,b,edge])for(const line of pattern.paths){
   assert.ok(line.length>=5);assert.ok(line.points.length>=2);
   assert.ok(line.points.every(p=>p.x>=1&&p.x<=799&&p.y>=1&&p.y<=399));
@@ -207,8 +207,35 @@ test("console impact has varied root counts, restrained tap reach and growing co
 test("console impact moves the panel and synchronizes the moving glass lens",()=>{
  const fs=require("node:fs"),path=require("node:path");
  const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
- assert.match(js,/function kickGlass\(state,strength=1\)/);
+ assert.match(js,/function kickGlass\(state,profile\)/);
  assert.match(js,/const motion=card.animate\(/);
- assert.match(js,/kickGlass\(state,oldStage<0\?1:stage===2\?\.55:\.35\)/);
+ assert.match(js,/kickGlass\(state,consoleImpactProfile\(stage\)\)/);
  assert.match(js,/if\(dirty\|\|impacting\|\|impactWasActive\)updateLens\(\)/);
+});
+
+test("cracks cover both free sides along edges and recoil scales with hold stage",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const context=vm.createContext({});
+ vm.runInContext(js.slice(js.indexOf("function buildConsoleCrackPattern("),js.indexOf("function initConsoleFractures(")),context);
+ function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+ for(const [x,y] of [[100,5],[700,5],[100,395],[700,395],[400,200],[400,15],[400,385]]){
+  for(let i=1;i<=100;i++){
+   const p=context.buildConsoleCrackPattern(x,y,800,400,seeded(i*7919));
+   const roots=p.paths.filter(l=>l.kind==="main"&&l.stage===0);
+   assert.ok(roots.some(l=>l.points.some(q=>q.x<x-10)), "left "+x+","+y+" seed "+i);
+   assert.ok(roots.some(l=>l.points.some(q=>q.x>x+10)), "right "+x+","+y+" seed "+i);
+  }
+ }
+ for(const [x,y] of [[4,100],[796,100],[4,300],[796,300]]){
+  for(let i=1;i<=100;i++){
+   const p=context.buildConsoleCrackPattern(x,y,800,400,seeded(i*7919));
+   const roots=p.paths.filter(l=>l.kind==="main"&&l.stage===0);
+   assert.ok(roots.some(l=>l.points.some(q=>q.y<y-10)), "up "+x+","+y+" seed "+i);
+   assert.ok(roots.some(l=>l.points.some(q=>q.y>y+10)), "down "+x+","+y+" seed "+i);
+  }
+ }
+ const tap=context.consoleImpactProfile(0),medium=context.consoleImpactProfile(1),strong=context.consoleImpactProfile(2);
+ assert.ok(tap.strength<.3&&tap.strength<medium.strength&&medium.strength<strong.strength);
+ assert.equal(strong.strength,1);assert.ok(tap.duration<medium.duration&&medium.duration<strong.duration);
 });
