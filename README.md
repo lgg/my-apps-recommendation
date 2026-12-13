@@ -66,7 +66,7 @@ https://lgg.github.io/my-apps-recommendation/sources/obtainium.json
 https://lgg.github.io/my-apps-recommendation/sources/altstore.json
 ```
 
----
+<div align="center"><img src="assets/readme/section-divider.svg" width="100%" height="30" alt=""></div>
 
 <h2 align="center">Native deep links and import compatibility</h2>
 
