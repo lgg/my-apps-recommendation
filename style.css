@@ -826,7 +826,8 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
  animation:console-crack-grow var(--crack-grow,320ms) cubic-bezier(.16,.66,.23,1) var(--crack-lag,0ms) both,
  console-crack-stress var(--crack-period,900ms) ease-in-out calc(var(--crack-grow,320ms) + var(--crack-lag,0ms)) infinite;
 }
-.console-fracture-line.branch{stroke-width:.62}
+.console-fracture-line.branch{stroke-width:.67}
+.console-fracture-line.facet{stroke-width:.5;filter:drop-shadow(.4px .6px .3px #0009)}
 @keyframes console-crack-grow{0%{stroke-dashoffset:1}32%{stroke-dashoffset:.52}71%{stroke-dashoffset:.17}100%{stroke-dashoffset:0}}
 @keyframes console-crack-stress{
  0%,100%{opacity:var(--crack-light,.8)}
@@ -850,9 +851,11 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 }
 .console-fracture-flash{
  position:absolute;left:var(--impact-x);top:var(--impact-y);width:174px;height:174px;border-radius:50%;
- background:radial-gradient(circle,#e5f1ff47 0%,#bbd2f424 18%,transparent 66%);
+ background:radial-gradient(circle,#e5f1ff75 0%,#bbd2f43c 18%,transparent 66%);
  opacity:0;transform:translate(-50%,-50%) scale(.12);pointer-events:none;
- animation:console-fracture-pulse 620ms cubic-bezier(.13,.63,.24,1) both;
+}
+.console-fracture-flash.is-impacting{
+ animation:console-fracture-pulse 520ms cubic-bezier(.13,.63,.24,1) both;
 }
 .console-fracture-flash::after{
  content:"";position:absolute;inset:13%;border:1px solid #d5e5ff55;border-radius:50%;
@@ -887,3 +890,11 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){
  .catalog-page .console>.console-fracture-layer{display:none!important}
 }
+
+.catalog-page .console.is-glass-impact{will-change:transform}
+.console-fracture-layer::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ box-shadow:inset 0 0 12px #cedeff28,inset 0 0 0 1px #e0edff73;opacity:0;
+}
+.console-fracture-layer:has(.console-fracture-flash.is-impacting)::after{animation:console-glass-edge-impact 440ms ease-out both}
+@keyframes console-glass-edge-impact{0%{opacity:0}13%{opacity:.9}42%{opacity:.33}100%{opacity:0}}
