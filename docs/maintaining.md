@@ -29,3 +29,5 @@ Android selections are filtered in the browser, exported as native Obtainium JSO
 The iOS close button runs its two-strike sequence once per pointer entry, then uses staggered CSS-only stress loops for the cross, pressure waves, crack highlights and hover chips. Pointer leave/cancel and dismissal capture the current computed frame before changing state. Reduced Motion disables the stress animation; no recurring JavaScript timers are used.
 
 Main-screen glass actions use delegated native click feedback: a local optical contact ring and elastic rebound, plus a bounded traveling impulse in the existing ambient mesh. Keyboard activation uses the button center; touch uses the contact coordinates. The effect does not delay navigation or alter modal-specific animations. Reduced Motion disables it.
+
+On desktop (>700px), the main console reserves the largest natural panel height using transient inert measurement clones with the same action specifications as the live platform. Width and font changes trigger remeasurement; mobile remains content-sized. Contact sparks use randomized angular paths with bounded, dimmed highlights and preserve the original touch flash.

@@ -95,3 +95,31 @@ test("glass contact uses the actual pointer or keyboard center and a decaying tr
  assert.match(js,/contacts.length>4/);
  assert.match(css,/animation:flow-contact-ring/);
 });
+
+test("contact tracks vary per activation and have real angular segments",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const start=js.indexOf("function meshContactTracks("),end=js.indexOf("function initAmbientMesh",start);
+ const context=vm.createContext({});vm.runInContext(js.slice(start,end),context);
+ function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+ const a=context.meshContactTracks(500,350,1200,800,seeded(10)),b=context.meshContactTracks(500,350,1200,800,seeded(99));
+ assert.notEqual(JSON.stringify(a),JSON.stringify(b));
+ for(const track of [...a,...b]){
+  assert.ok(track.segments.length>=3);
+  assert.equal(track.segments[0].a.x,500);assert.equal(track.segments[0].a.y,350);
+  const [p,q]=track.segments;
+  const angle=s=>Math.atan2(s.b.y-s.a.y,s.b.x-s.a.x);
+  assert.ok(Math.abs(Math.sin(angle(p)-angle(q)))>.2);
+  assert.ok(track.total>0);
+ }
+});
+test("desktop layout reserves the measured tallest platform without changing mobile sizing",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const css=fs.readFileSync(path.join(__dirname,"../style.css"),"utf8");
+ assert.match(js,/for\(const platform of Object.keys\(configs\)\)/);
+ assert.match(js,/max=Math.max\(max,probe.getBoundingClientRect\(\).height\)/);
+ assert.match(js,/probe.inert=true/);
+ assert.match(js,/consoleEl.style.removeProperty\("--catalog-panel-height"\)/);
+ assert.match(css,/@media\(min-width:701px\)\{\s*\.catalog-page \.console>\.panel:not\(\.catalog-panel-probe\)\{min-height:var\(--catalog-panel-height,0px\);align-content:center\}/);
+});
