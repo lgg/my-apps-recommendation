@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://github.com/lgg/my-apps-recommendation"><img src="assets/icon.svg" width="120" alt="LGG Recommended Apps repository"></a>
+  <a href="https://github.com/lgg/my-apps-recommendation"><img src="assets/icon.svg" width="180" alt="LGG Recommended Apps repository"></a>
   <p><a href="https://github.com/lgg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/lgg-dark.svg"><img src="assets/readme/lgg-light.svg" width="45" height="35" alt="lgg"></picture></a> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-dark.svg"><img src="assets/readme/title-light.svg" width="274" height="39" alt="Recommended Apps"></picture><br>
   One collection. All your devices.</p>
 </div>
@@ -16,8 +16,7 @@
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"><br>
-    <a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Install via Updainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Install via Updainium"></a></p>
   <br>
   <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a></p>
   <p>
@@ -33,8 +32,7 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"><br>
-    <a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Install via Updainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/#macos"><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Install via Updainium"></a></p>
   <br>
   <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a></p>
   <p>
@@ -50,8 +48,7 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"><br>
-    <a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="244" height="36" alt="Install via Obtainium"></a></p>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/#android"><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"></a><br><a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="244" height="36" alt="Install via Obtainium"></a></p>
   <br>
   <p><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="225" height="225" alt="QR code for Android source"></a></p>
   <p>
@@ -67,8 +64,7 @@ https://lgg.github.io/my-apps-recommendation/sources/obtainium.json
 ---
 
 <div align="center">
-  <p><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"><br>
-    <a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="154" height="32" alt="LiveContainer"></a>&nbsp;&nbsp;<a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="154" height="32" alt="AltStore Classic"></a>&nbsp;&nbsp;<a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="154" height="32" alt="SideStore"></a><br>
+  <p><a href="https://lgg.github.io/my-apps-recommendation/#ios"><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"></a><br><a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="154" height="32" alt="LiveContainer"></a>&nbsp;&nbsp;<a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="154" height="32" alt="AltStore Classic"></a>&nbsp;&nbsp;<a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="154" height="32" alt="SideStore"></a><br>
     <a href="https://github.com/claration/feather"><img src="assets/readme/manager-feather.svg" width="154" height="32" alt="Feather"></a>&nbsp;&nbsp;<a href="https://github.com/mirazbakis/AltLoad"><img src="assets/readme/manager-altload.svg" width="154" height="32" alt="AltLoad"></a></p>
   <br>
   <p><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="225" height="225" alt="QR code for iOS source"></a></p>
