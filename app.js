@@ -108,6 +108,61 @@ const motionReduced=matchMedia("(prefers-reduced-motion: reduce)");
   }
  }
  function confirmPlatformMark(b){if(b)runTabMotion(b,"pick");}
+ // Each exit has its own visual narrative. Capture the current rendered pose
+ // before removing hover so even an interrupted gesture returns continuously.
+ function recoverPlatformParts(b,state){
+  const parts=[...b.querySelectorAll(".win-pane,.win-pulse,.mac-body,.mac-leaf,.mac-outline,.mac-sheen,.mac-glints,.droid-head,.droid-eyes,.droid-waves,.droid-signal,.ios-phone,.ios-apple,.ios-scan,.ios-echo,.ios-screen")];
+  const snapshot=parts.map(part=>{const s=getComputedStyle(part);return {transform:s.transform,opacity:s.opacity,strokeDashoffset:s.strokeDashoffset};});
+  state.restores.forEach(a=>a.cancel());state.restores=[];
+  b.classList.remove("platform-engaged");
+  if(motionReduced.matches)return;
+  const selected=b.getAttribute("aria-selected")==="true";
+  parts.forEach((part,i)=>{
+   const s=getComputedStyle(part),from=snapshot[i],to={transform:s.transform,opacity:s.opacity,strokeDashoffset:s.strokeDashoffset};
+   const is=name=>part.classList.contains(name);
+   let middle=[],duration=620,delay=0;
+   if(is("win-pane")){
+    const dx=parseFloat(part.style.getPropertyValue("--dx")),dy=parseFloat(part.style.getPropertyValue("--dy"));
+    // Four tiles pull toward the center, then slot back into their own positions.
+    middle=[{transform:"translate("+(-dx*.85)+"px,"+(-dy*.85)+"px) scale(.82)",offset:.35},{transform:"translate("+(dx*.2)+"px,"+(dy*.2)+"px) scale(1.04)",offset:.69}];
+    delay=(3-[...b.querySelectorAll(".win-pane")].indexOf(part))*24;
+   }else if(is("win-pulse")){
+    middle=[{opacity:.7,transform:"scale(1.3)",offset:.16},{opacity:.45,transform:"scale(.62)",offset:.58}];to.opacity="0";
+   }else if(is("mac-body")){
+    middle=[{transform:"translateY(-1.35px) rotate(7deg) scale(1.055)",offset:.32},{transform:"translateY(.45px) rotate(-3deg)",offset:.72}];
+   }else if(is("mac-leaf")){
+    middle=[{transform:"rotate(-19deg) translateY(.6px)",offset:.34},{transform:"rotate(7deg)",offset:.70}];duration=720;
+   }else if(is("mac-sheen")){
+    middle=[{opacity:.62,transform:"translateX(13px)",offset:.2},{opacity:.42,transform:"translateX(3px)",offset:.56}];
+    to.opacity="0";to.transform="translateX(-10px)";
+   }else if(is("mac-glints")){
+    middle=[{opacity:.62,transform:"scale(1.15)",offset:.18},{opacity:.3,transform:"scale(.55)",offset:.55}];to.opacity="0";to.transform="scale(.25)";
+   }else if(is("mac-outline")){
+    middle=[{opacity:.58,strokeDashoffset:"0px",offset:.18},{opacity:.32,strokeDashoffset:".65px",offset:.64}];to.opacity="0";to.strokeDashoffset="1px";
+   }else if(is("droid-head")){
+    middle=[{transform:"translateY(1.8px) rotate(7deg) scale(.95)",offset:.32},{transform:"translateY(-.8px) rotate(-3deg)",offset:.68}];
+   }else if(is("droid-eyes")){
+    middle=[{transform:"scaleY(1)",offset:.16},{transform:"scaleY(.08)",offset:.36},{transform:"scaleY(.08)",offset:.52},{transform:"scaleY(1)",offset:.75}];to.transform="none";
+   }else if(is("droid-waves")){
+    middle=[{opacity:.75,transform:"scale(1.24)",offset:.16},{opacity:.4,transform:"scale(.7)",offset:.55}];to.opacity="0";to.transform="scale(.45)";
+   }else if(is("droid-signal")){
+    middle=[{opacity:.8,offset:.20},{opacity:.5,offset:.52}];to.opacity=selected?".35":"0";
+   }else if(is("ios-phone")){
+    middle=[{transform:"translateY(1.3px) rotate(-8deg) scale(.95)",offset:.31},{transform:"translateY(-.5px) rotate(3deg)",offset:.69}];
+   }else if(is("ios-apple")){
+    middle=[{transform:"scale(.72)",offset:.36},{transform:"scale(1.08)",offset:.68}];
+   }else if(is("ios-scan")){
+    middle=[{opacity:.85,transform:"translateY(17px)",offset:.14},{opacity:.65,transform:"translateY(5px)",offset:.55}];to.opacity="0";to.transform="translateY(-4px)";
+   }else if(is("ios-echo")){
+    middle=[{opacity:.64,transform:"scale(1.38)",offset:.18},{opacity:.4,transform:"scale(1.05)",offset:.58}];to.opacity="0";to.transform="scale(.9)";
+   }else if(is("ios-screen")){
+    middle=[{opacity:selected?.77:.51,offset:.14},{opacity:selected?.61:.24,offset:.62}];to.opacity=selected?".55":".12";
+   }
+   if(!middle.length||typeof part.animate!=="function")return;
+   const frames=[{...from,offset:0},...middle,{...to,offset:1}];
+   state.restores.push(part.animate(frames,{duration,delay,easing:"ease-in-out",fill:"backwards"}));
+  });
+ }
  function updateTabEngagement(b){
   const state=tabState(b),engaged=state.pointer||state.keyboard;
   if(engaged===b.classList.contains("platform-engaged"))return;
@@ -115,17 +170,7 @@ const motionReduced=matchMedia("(prefers-reduced-motion: reduce)");
    state.queuedLeave=false;state.restores.forEach(a=>a.cancel());state.restores=[];
    b.classList.add("platform-engaged");return;
   }
-  // Recover the currently animated positions, including a mid-hover pointer exit.
-  const parts=[...b.querySelectorAll(".win-pane,.mac-body,.mac-leaf,.droid-head,.ios-phone,.ios-apple")];
-  const from=parts.map(part=>getComputedStyle(part).transform);
-  b.classList.remove("platform-engaged");
-  if(motionReduced.matches)return;
-  state.restores.forEach(a=>a.cancel());
-  state.restores=parts.flatMap((part,i)=>{
-   const to=getComputedStyle(part).transform;
-   return from[i]===to||typeof part.animate!=="function"?[]:[part.animate([{transform:from[i]},{transform:to}],{duration:350,easing:"cubic-bezier(.2,.8,.2,1)"})];
-  });
-  runTabMotion(b,"leave");
+  recoverPlatformParts(b,state);
  }
  for(const b of tabs){
   const state=tabState(b);
