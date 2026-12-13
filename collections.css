@@ -368,38 +368,42 @@ body.catalog-page:has(.collection-dialog[open]){overflow:hidden}
 }
 
 
-/* The X behaves as a loaded glass impactor: a readable wind-up, two strikes,
-   a reverse pull on exit, and a distinct particle phase before the window fades. */
+/* Two eased impacts with a continuous transform, static lighting and a seamless rest.
+   Recovery and click use their own independent animations below. */
 .ios-close-art .ios-close-pressure{opacity:0;transform-origin:18px 18px;transform-box:view-box;pointer-events:none}
 .ios-close-art .ios-close-pressure circle{stroke-width:1.25}
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-cross{
-  animation:ios-cross-strike 2.4s cubic-bezier(.23,.68,.25,1) infinite;
+  animation:ios-cross-strike 2.6s ease-in-out infinite;
+  filter:drop-shadow(0 0 3px #b8cce767);
+  will-change:transform;
 }
 @keyframes ios-cross-strike{
-  0%{transform:scale(1);filter:drop-shadow(0 0 2px #b8cce740)}
-  5%{transform:translateY(-2px) scale(1.48);filter:drop-shadow(0 0 5px #dceaff90)}
-  10%{transform:translateY(1px) scale(.68);filter:drop-shadow(0 0 7px #dceaffd0)}
-  15%{transform:scale(1.24)}
-  20%{transform:scale(1.04)}
-  25%{transform:translateY(-1.5px) scale(1.38);filter:drop-shadow(0 0 5px #dceaff90)}
-  30%{transform:translateY(1px) scale(.72);filter:drop-shadow(0 0 7px #dceaffb0)}
-  35%{transform:scale(1.19)}
-  42%,100%{transform:scale(1.06);filter:drop-shadow(0 0 3px #b8cce767)}
+  0%{transform:translateY(0px) scale(1.06)}
+  7%{transform:translateY(-2px) scale(1.34)}
+  15%{transform:translateY(1px) scale(.79)}
+  23%{transform:translateY(-.6px) scale(1.15)}
+  29%{transform:translateY(0px) scale(1.06)}
+  36%{transform:translateY(-1.7px) scale(1.30)}
+  44%{transform:translateY(.8px) scale(.82)}
+  52%{transform:translateY(-.5px) scale(1.13)}
+  59%,100%{transform:translateY(0px) scale(1.06)}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-striking:not(:active) .ios-close-pressure{
-  animation:ios-pressure-out 2.4s cubic-bezier(.12,.7,.25,1) infinite;
+  animation:ios-pressure-out 2.6s ease-out infinite;
+  will-change:transform,opacity;
 }
 @keyframes ios-pressure-out{
-  0%,8%{opacity:0;transform:scale(.5)}
-  11%{opacity:.95;transform:scale(.85)}
-  24%{opacity:0;transform:scale(2.15)}
-  26%,28%{opacity:0;transform:scale(.5)}
-  31%{opacity:.84;transform:scale(.85)}
-  46%,100%{opacity:0;transform:scale(2.05)}
+  0%,11%{opacity:0;transform:scale(.5)}
+  15%{opacity:.95;transform:scale(.85)}
+  29%{opacity:0;transform:scale(2.15)}
+  30%,40%{opacity:0;transform:scale(.5)}
+  44%{opacity:.84;transform:scale(.85)}
+  59%{opacity:0;transform:scale(2.05)}
+  60%,100%{opacity:0;transform:scale(.5)}
 }
 @media(hover:hover){
-  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-main{transition-delay:calc(.12s + var(--lag,0s));transition-duration:.42s}
-  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-branch{transition-delay:calc(.36s + var(--lag,0s));transition-duration:.36s}
+  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-main{transition-delay:calc(.29s + var(--lag,0s));transition-duration:.42s}
+  .collection-dialog[data-platform="ios"] .collection-close.ios-close-striking:hover .crack-branch{transition-delay:calc(.99s + var(--lag,0s));transition-duration:.36s}
 }
 .collection-dialog[data-platform="ios"]:not(.ios-closing) .collection-close.ios-close-healing:not(:active) .ios-close-cross{
   animation:ios-cross-heal .85s cubic-bezier(.2,.7,.25,1) both;
