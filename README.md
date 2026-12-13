@@ -7,15 +7,17 @@
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/"><img src="https://img.shields.io/badge/Open%20the%20catalog-181717?style=for-the-badge" height="28" alt="Open the catalog"></a></p>
-  <p><a href="https://github.com/lgg"><img src="https://img.shields.io/badge/Follow%20me%20on%20GitHub-30363D?style=for-the-badge&amp;logo=github&amp;logoColor=white" height="28" alt="Follow me on GitHub"></a></p>
+  <p>
+    <a href="https://lgg.github.io/my-apps-recommendation/"><img src="https://img.shields.io/badge/Open%20the%20catalog-181717?style=for-the-badge&amp;logo=bookstack&amp;logoColor=white" height="34" alt="Open the catalog"></a>&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/lgg"><img src="https://img.shields.io/badge/Follow%20me%20on%20GitHub-30363D?style=for-the-badge&amp;logo=github&amp;logoColor=white" height="34" alt="Follow me on GitHub"></a>
+  </p>
 </div>
 
 ---
 
 <div align="center">
-  <h2><img src="assets/readme/platform-windows.svg" width="30" height="30" alt=""> Windows</h2>
-  <p><img src="https://img.shields.io/badge/Updainium-30363D?style=flat-square" height="20" alt="Updainium"></p>
+  <p><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></p>
+  <p><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="154" height="32" alt="Updainium"></a></p>
 </div>
 
 ```text
@@ -33,8 +35,8 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <h2><img src="assets/readme/platform-macos.svg" width="30" height="30" alt=""> macOS</h2>
-  <p><img src="https://img.shields.io/badge/Updainium-30363D?style=flat-square" height="20" alt="Updainium"></p>
+  <p><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></p>
+  <p><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="154" height="32" alt="Updainium"></a></p>
 </div>
 
 ```text
@@ -52,8 +54,8 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <h2><img src="assets/readme/platform-android.svg" width="30" height="30" alt=""> Android</h2>
-  <p><img src="https://img.shields.io/badge/Obtainium-30363D?style=flat-square" height="20" alt="Obtainium"></p>
+  <p><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"></p>
+  <p><a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="154" height="32" alt="Obtainium"></a></p>
 </div>
 
 ```text
@@ -71,8 +73,8 @@ https://lgg.github.io/my-apps-recommendation/sources/obtainium.json
 ---
 
 <div align="center">
-  <h2><img src="assets/readme/platform-ios.svg" width="30" height="30" alt=""> iOS</h2>
-  <p><img src="https://img.shields.io/badge/LiveContainer-30363D?style=flat-square" height="20" alt="LiveContainer"> <img src="https://img.shields.io/badge/AltStore%20Classic-30363D?style=flat-square" height="20" alt="AltStore Classic"> <img src="https://img.shields.io/badge/SideStore-30363D?style=flat-square" height="20" alt="SideStore"> <img src="https://img.shields.io/badge/Feather-30363D?style=flat-square" height="20" alt="Feather"> <img src="https://img.shields.io/badge/AltLoad-30363D?style=flat-square" height="20" alt="AltLoad"></p>
+  <p><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"></p>
+  <p><a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="154" height="32" alt="LiveContainer"></a>&nbsp;<a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="154" height="32" alt="AltStore Classic"></a>&nbsp;<a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="154" height="32" alt="SideStore"></a><br><a href="https://github.com/claration/feather"><img src="assets/readme/manager-feather.svg" width="154" height="32" alt="Feather"></a>&nbsp;<a href="https://github.com/mirazbakis/AltLoad"><img src="assets/readme/manager-altload.svg" width="154" height="32" alt="AltLoad"></a></p>
 </div>
 
 ```text
@@ -94,8 +96,9 @@ https://lgg.github.io/my-apps-recommendation/sources/altstore.json
 > **Catalog notes**  
 > Windows and macOS share one platform-aware Updainium catalog. Obtainium imports a snapshot rather than subscribing to an external feed. The initial collection is empty while apps are being curated.
 
-<details>
-<summary>Native deep links and import compatibility</summary>
+---
+
+<h2 align="center">Native deep links and import compatibility</h2>
 
 GitHub's README renderer restricts custom URI schemes in clickable links, so the buttons use a minimal HTTPS launcher. The native links below use the same public JSON URLs and can be copied into a compatible launcher. AltStore PAL is not supported by this Classic-format source.
 
@@ -136,8 +139,6 @@ altload://source?url=https%3A%2F%2Flgg.github.io%2Fmy-apps-recommendation%2Fsour
 ```
 
 **Obtainium:** bulk import uses `obtainium://apps/<URL-encoded JSON array>`, not a remote JSON URL. The import button reads the current collection and builds this payload. Empty collections have nothing to import.
-
-</details>
 
 ---
 
