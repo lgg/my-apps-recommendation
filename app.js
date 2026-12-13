@@ -410,7 +410,7 @@ function initAmbientMesh(){
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
  let logoNext=performance.now()+600+Math.random()*650,logoEvent=null,logoLastKind="",logoCount=0,logoSent=0,logoDeck=["showcase","import","update"];
  const logoDurations={scan:1.75,relay:1.75,pulse:2.05,showcase:16.5,import:8.5,update:8.5};
- const logoRelease={scan:1.02,relay:.98,pulse:1.12,showcase:15.28,import:7.28,update:7.28};
+ const logoRelease={scan:1.02,relay:.98,pulse:1.12,showcase:15.48,import:7.48,update:7.48};
  function clearLogo(){logoEvent=null;portrait.removeAttribute("data-logo-event");portrait.classList.remove("is-story-finale");}
  function logoVisible(){const r=portrait.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<h&&r.right>0&&r.left<w;}
  function beginLogo(kind){
