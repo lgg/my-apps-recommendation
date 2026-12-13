@@ -16,13 +16,13 @@ let revision=0,toastTimer;
 const glyphs={subscribe:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',preview:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',json:'<path d="M9 4H7a2 2 0 0 0-2 2v3l-2 3 2 3v3a2 2 0 0 0 2 2h2m6-16h2a2 2 0 0 1 2 2v3l2 3-2 3v3a2 2 0 0 1-2 2h-2"/>',external:'<path d="M7 17 17 7M7 7h10v10"/>'};
 function glyph(name){const el=document.createElementNS("http://www.w3.org/2000/svg","svg");el.setAttribute("viewBox","0 0 24 24");el.setAttribute("aria-hidden","true");el.innerHTML=glyphs[name];return el;}
 const windowsActionGlyphs={"subscribe":"<g class=\"sub-add\"><rect x=\"5.5\" y=\"5.5\" width=\"21\" height=\"21\" rx=\"6\" fill=\"#718079\" fill-opacity=\".09\" stroke=\"#65736b\" stroke-width=\"1.2\"/><path d=\"M16 10v12m-6-6h12\" stroke=\"#3d4943\" stroke-width=\"2.5\" fill=\"none\"/></g><g class=\"sub-transfer\"><path class=\"sub-drop\" d=\"M16 3.5v13m-5.5-5.5L16 17l5.5-6\" stroke=\"#527b60\" stroke-width=\"2.6\" fill=\"none\"/><path d=\"M8.5 18.5v3h15v-3\" stroke=\"#527b60\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"3\" y=\"26\" width=\"26\" height=\"3.5\" rx=\"1.75\" fill=\"#a4ada5\"/><rect class=\"sub-bar\" x=\"3\" y=\"26\" width=\"26\" height=\"3.5\" rx=\"1.75\" fill=\"#568267\"/></g><g class=\"sub-done\"><circle class=\"sub-disc\" cx=\"16\" cy=\"16\" r=\"11\" fill=\"#a7c7ae\"/><circle class=\"sub-circle\" cx=\"16\" cy=\"16\" r=\"11\" fill=\"none\" stroke=\"#567e61\" stroke-width=\"1.7\" pathLength=\"1\" transform=\"rotate(-90 16 16)\"/><path class=\"sub-tick\" d=\"m10.5 16 3.6 3.9 7.5-8\" stroke=\"#3e6e4b\" stroke-width=\"2.6\" fill=\"none\" pathLength=\"1\"/></g>","preview":"<defs><radialGradient id=\"catalog-preview-iris\"><stop stop-color=\"#d2e0e9\"/><stop offset=\".48\" stop-color=\"#8fadc4\"/><stop offset=\"1\" stop-color=\"#526d94\"/></radialGradient><clipPath id=\"catalog-preview-clip\"><path d=\"M2.5 16Q8 6.3 16 6.3T29.5 16Q24 25.7 16 25.7T2.5 16Z\"/></clipPath><clipPath id=\"catalog-preview-opening\"><rect class=\"eye-opening\" x=\"0\" y=\"0\" width=\"32\" height=\"32\"/></clipPath></defs>\n<g clip-path=\"url(#catalog-preview-opening)\"><g clip-path=\"url(#catalog-preview-clip)\"><path d=\"M2.5 16Q8 6.3 16 6.3T29.5 16Q24 25.7 16 25.7T2.5 16Z\" fill=\"#b7c8da\" fill-opacity=\".17\"/><circle cx=\"16\" cy=\"16\" r=\"7\" fill=\"url(#catalog-preview-iris)\" stroke=\"#b6cbde\" stroke-width=\".8\"/><g class=\"eye-aperture\" stroke=\"#e0e9f2\" stroke-opacity=\".72\" stroke-width=\".65\"><path d=\"M16 10v2m4.2-.3-1.4 1.4m3.2 2.9h-2m.2 4.2-1.4-1.4M16 22v-2m-4.2.2 1.4-1.4M10 16h2m-.2-4.2 1.4 1.4\"/></g><circle cx=\"16\" cy=\"16\" r=\"3.3\" fill=\"#192534\"/><circle cx=\"17.5\" cy=\"14.4\" r=\"1.2\" fill=\"#f3f6fa\"/><circle cx=\"14.5\" cy=\"17.7\" r=\".55\" fill=\"#e1e9f1\"/></g></g>\n<path class=\"eye-upper\" d=\"M2.5 16Q8 20 16 20T29.5 16\" stroke=\"#aab9ca\" fill=\"none\" stroke-width=\"1.45\"/><path class=\"eye-lower\" d=\"M2.5 16Q8 20 16 20T29.5 16\" stroke=\"#aab9ca\" fill=\"none\" stroke-width=\"1.1\"/><g class=\"eye-lashes\" stroke=\"#aab9ca\" stroke-width=\"1.15\" fill=\"none\"><path d=\"m8 18.9-2 2.9m10-1.8v3m8-4.1 2 2.9\"/></g><path class=\"eye-glint\" d=\"m25.4 5.4 1.1 2.1 2.1 1-2.1 1-1.1 2.1-1-2.1-2.1-1 2.1-1Z\" fill=\"#bdcfe0\"/><g class=\"eye-sparks\" fill=\"#d9efff\">\n<path class=\"eye-spark\" style=\"--dx:5px;--dy:-7px;--delay:.08s\" d=\"M25 7l.85 2.4 2.4.85-2.4.85-.85 2.4-.85-2.4-2.4-.85 2.4-.85Z\"/>\n<circle class=\"eye-spark\" style=\"--dx:-7px;--dy:-4px;--delay:.17s\" cx=\"7\" cy=\"12\" r=\"1.25\"/>\n<path class=\"eye-spark\" style=\"--dx:-6px;--dy:6px;--delay:.27s\" d=\"M8 21l.7 1.65 1.7.7-1.7.7L8 25.7l-.7-1.65-1.7-.7 1.7-.7Z\"/>\n<circle class=\"eye-spark\" style=\"--dx:7px;--dy:5px;--delay:.40s\" cx=\"24\" cy=\"21\" r=\"1\"/>\n<circle class=\"eye-spark\" style=\"--dx:1px;--dy:-8px;--delay:.65s\" cx=\"17\" cy=\"8\" r=\".8\"/>\n</g>","json":"<defs><linearGradient id=\"catalog-json-panel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#d4beb0\"/><stop offset=\"1\" stop-color=\"#9d7663\"/></linearGradient></defs>\n<g class=\"json-idle\"><path d=\"M5 8h22v16H5Z\" fill=\"#bdc3cc\" fill-opacity=\".07\" stroke=\"#aeb6c4\" stroke-width=\"1.1\"/><path d=\"m12 12-4 4 4 4m8-8 4 4-4 4m-2-9-4 10\" fill=\"none\" stroke=\"#bdc3cc\" stroke-width=\"1.5\"/></g>\n<g class=\"json-editor\"><rect x=\"3.3\" y=\"5.2\" width=\"25.4\" height=\"22\" rx=\"4\" fill=\"#302b28\" stroke=\"#b49a89\" stroke-width=\"1\"/><path d=\"M3.3 9.8h25.4\" stroke=\"#b49a89\" stroke-width=\".7\"/><circle cx=\"6.8\" cy=\"7.5\" r=\".65\" fill=\"#cfad98\"/><circle cx=\"9.2\" cy=\"7.5\" r=\".65\" fill=\"#b8b8b3\"/><circle cx=\"11.6\" cy=\"7.5\" r=\".65\" fill=\"#929c96\"/>\n<g class=\"json-gutter\" stroke=\"#8f8985\" stroke-width=\".7\"><path d=\"M6.7 12.9h1.7m-1.7 3.8h1.7m-1.7 3.8h1.7m-1.7 3.8h1.7\"/></g>\n<g class=\"json-code\" fill=\"none\" stroke-width=\"1.4\"><path class=\"json-line\" style=\"--lag:.17s\" pathLength=\"1\" d=\"M12.7 12.1h-1.2v1.5l-1 1\" stroke=\"#d8c2ad\"/><path class=\"json-line\" style=\"--lag:.32s\" pathLength=\"1\" d=\"M13 16h4m2 0h5\" stroke=\"#bdc4b8\"/><path class=\"json-line\" style=\"--lag:.48s\" pathLength=\"1\" d=\"M13 19.9h5m2 0h2.7\" stroke=\"#d8b299\"/><path class=\"json-line\" style=\"--lag:.64s\" pathLength=\"1\" d=\"m10.5 22.4 1 1v1.5h1.2\" stroke=\"#d8c2ad\"/></g><path class=\"json-cursor\" d=\"M15.5 23v2.6\" stroke=\"#f0d7c6\" stroke-width=\"1.15\"/></g>\n<path class=\"json-fold\" d=\"M4.6 6.6h22.8v2H4.6Z\" fill=\"url(#catalog-json-panel)\"/><path class=\"json-scan\" d=\"M5 12h22\" stroke=\"#d4b8a4\" stroke-width=\".8\" fill=\"none\"/>"};
-function actionContent(el,label){
+function actionContent(el,label,platform=$("panel").dataset.activePlatform){
  const name=/JSON/i.test(label)?"json":label==="Preview"?"preview":"subscribe",icon=glyph(name);
- if(isStyledCollection($("panel").dataset.activePlatform)){
+ if(isStyledCollection(platform)){
   icon.setAttribute("viewBox","0 0 32 32");icon.classList.add("live-action-icon","custom-art","art-"+name);icon.innerHTML=windowsActionGlyphs[name];
   el.classList.add("art-control","art-control-"+name);
   const text=document.createElement("span");
-  if($("panel").dataset.activePlatform==="ios"&&label.startsWith("Add to ")){
+  if(platform==="ios"&&label.startsWith("Add to ")){
    const prefix=document.createElement("span"),target=document.createElement("span");prefix.className="ios-add-prefix";prefix.textContent="Add to";target.className="ios-add-target";target.textContent=label.slice(7);text.append(prefix,document.createTextNode(" "),target);el.setAttribute("aria-label",label);el.title=label;
   }else text.textContent=label;
   el.append(icon,text);
@@ -31,10 +31,26 @@ function actionContent(el,label){
 function managerLinks(c){const heading=$("manager"),links=$("manager-links");heading.replaceChildren();links.replaceChildren();if(c.managers.length===1){const [label,href]=c.managers[0];const a=document.createElement("a");a.href=href;a.textContent=label;a.title="Open "+label+" on GitHub";heading.append(document.createTextNode("Use "),a);links.hidden=true;}else{heading.textContent=c.name;links.hidden=false;for(const [label,href] of c.managers){const a=document.createElement("a");a.className="manager-link";a.href=href;a.title="Open "+label+" on GitHub";a.append(document.createTextNode(label),glyph("external"));links.append(flowGlassAction(a));}}}
 function action(label,href,kind="secondary",download=false){const a=document.createElement("a");a.className=kind;actionContent(a,label);a.href=href;if(download)a.download="";$("actions").append(flowGlassAction(a));}
 function disabledAction(label){const b=document.createElement("button");b.className="primary";actionContent(b,label);b.disabled=true;$("actions").append(flowGlassAction(b));}
-function actionsFor(platform,url,data){$("actions").replaceChildren();const encoded=encodeURIComponent(url);
- if(platform==="ios"){action("Add to LiveContainer","livecontainer://source?url="+encoded);action("Add to AltStore Classic","altstore-classic://source?url="+encoded);action("Add to SideStore","sidestore://source?url="+encoded);action("Add to Feather","feather://source/"+url);action("Add to AltLoad","altload://source?url="+encoded);action("Open JSON",url);}
- else if(platform==="android"){const apps=data?.apps;if(Array.isArray(apps)&&apps.length){const uri="obtainium://apps/"+encodeURIComponent(JSON.stringify(apps));if(uri.length<=7500)action("Import into Obtainium",uri,"primary");else action("Download import file",url,"primary",true);}else disabledAction("Import into Obtainium");action("Open JSON",url);}
- else{action("Subscribe in Updainium","updainium://action/subscribe-catalog?url="+encoded,"primary");action("Preview","updainium://action/catalog?url="+encoded);action("Open JSON",url);}
+function actionSpecs(platform,url,data){
+ const encoded=encodeURIComponent(url);
+ if(platform==="ios")return [
+  ["Add to LiveContainer","livecontainer://source?url="+encoded],["Add to AltStore Classic","altstore-classic://source?url="+encoded],
+  ["Add to SideStore","sidestore://source?url="+encoded],["Add to Feather","feather://source/"+url],
+  ["Add to AltLoad","altload://source?url="+encoded],["Open JSON",url]
+ ];
+ if(platform==="android"){
+  const apps=data?.apps;let spec;
+  if(Array.isArray(apps)&&apps.length){const uri="obtainium://apps/"+encodeURIComponent(JSON.stringify(apps));spec=uri.length<=7500?["Import into Obtainium",uri,"primary"]:["Download import file",url,"primary",true];}
+  else spec=["Import into Obtainium",null,"primary"];
+  return [spec,["Open JSON",url]];
+ }
+ return [["Subscribe in Updainium","updainium://action/subscribe-catalog?url="+encoded,"primary"],["Preview","updainium://action/catalog?url="+encoded],["Open JSON",url]];
+}
+function actionsFor(platform,url,data){
+ $("actions").replaceChildren();
+ for(const [label,href,kind,download] of actionSpecs(platform,url,data)){
+  if(href===null)disabledAction(label);else action(label,href,kind,download);
+ }
 }
 const cache=new Map();
 async function load(file){if(!cache.has(file)){const pending=fetch("sources/"+file+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(data=>{if(!Array.isArray(data.apps))throw Error("Invalid source");return data;});cache.set(file,pending);pending.catch(()=>{if(cache.get(file)===pending)cache.delete(file);});}return cache.get(file);}
@@ -445,6 +461,27 @@ function meshContactForce(x,y,wave){
  const strength=envelope*envelope*fade;
  return {x:d>1?dx/d*strength*94:0,y:d>1?dy/d*strength*94:0,light:strength};
 }
+// Generate new, angular, asymmetric tracks for each contact. Distances are arc lengths,
+// so a traveling highlight follows the bends instead of cutting across them.
+function meshContactTracks(x,y,width,height,random=Math.random){
+ const rnd=(a,b)=>a+random()*(b-a),count=3+Math.floor(random()*3),heading=rnd(0,Math.PI*2),tracks=[];
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ for(let i=0;i<count;i++){
+  const angle=heading+i/count*Math.PI*2+rnd(-.48,.48);
+  const reach=rnd(.32,.68)*Math.min(Math.max(width,height),920);
+  const nodes=[{x,y}];let direction=angle,sign=random()<.5?-1:1;
+  const steps=3+Math.floor(random()*3);
+  for(let j=0;j<steps;j++){
+   const prev=nodes.at(-1),length=reach/steps*rnd(.7,1.3);
+   if(j>0){direction+=sign*rnd(.35,1.04);sign*=-1;}
+   nodes.push({x:clamp(prev.x+Math.cos(direction)*length,-80,width+80),y:clamp(prev.y+Math.sin(direction)*length,-80,height+80)});
+  }
+  const segments=[];let total=0;
+  for(let j=1;j<nodes.length;j++){const a=nodes[j-1],b=nodes[j],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<1)continue;segments.push({a,b,len,from:total});total+=len;}
+  if(total>1)tracks.push({segments,total});
+ }
+ return tracks;
+}
 function initAmbientMesh(){
  const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
  const card=document.querySelector(".catalog-page .console");
@@ -548,15 +585,12 @@ function initAmbientMesh(){
  function startContact(x,y){
   if(!active()||!w||!h)return;
   const life=Math.min(1.7,Math.max(.85,Math.hypot(Math.max(x,w-x),Math.max(y,h-y))/720+.12));
-  const rays=Array.from({length:w<700?5:7},(_,i)=>{
-   const angle=i/(w<700?5:7)*Math.PI*2+rnd(-.19,.19);
-   return {angle,bend:rnd(-.22,.22),length:rnd(48,105),speed:rnd(490,740),color:pick(palette)};
-  });
+  const rays=meshContactTracks(x,y,w,h).map(path=>({path,length:rnd(38,78),speed:rnd(320,530),delay:rnd(0,.14),color:pick(palette)}));
   contacts.push({x,y,age:0,life,rays});if(contacts.length>4)contacts.shift();
-  const count=Math.min(room("pointer"),w<700?7:10);
+  const count=Math.min(room("pointer"),w<700?4:6);
   for(let i=0;i<count;i++){
-   const angle=i/count*Math.PI*2+rnd(-.25,.25),speed=rnd(85,170);
-   pushNode({kind:"pointer",x:x+Math.cos(angle)*9,y:y+Math.sin(angle)*9,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:.05,life:rnd(.85,1.55),phase:rnd(0,Math.PI*2),color:pick(palette),r:rnd(.8,1.65),strength:1.2});
+   const angle=rnd(0,Math.PI*2),speed=rnd(45,105);
+   pushNode({kind:"pointer",x:x+Math.cos(angle)*9,y:y+Math.sin(angle)*9,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:.05,life:rnd(.85,1.55),phase:rnd(0,Math.PI*2),color:pick(palette),r:rnd(.65,1.3),strength:.9});
   }
  }
  window.addEventListener("catalog-glass-contact",e=>{const {x,y}=e.detail;if(Number.isFinite(x)&&Number.isFinite(y))startContact(x,y);});
@@ -620,20 +654,29 @@ function initAmbientMesh(){
     for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
    }
    const contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
-   ctx.strokeStyle=rgba(e.a.color,k*(.34+contactLight*.95)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.95)*(glass?1.22:1);ctx.stroke();
+   ctx.strokeStyle=rgba(e.a.color,k*(.34+contactLight*.52)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.48)*(glass?1.22:1);ctx.stroke();
   }
-  // Short irregular light trails spread from the touch along the same refracted scene.
+  // Light packets follow individually generated angular tracks, with a quiet fading tail.
   for(const wave of contacts){
    const fade=Math.max(0,1-wave.age/wave.life);
    for(const ray of wave.rays){
-    const distance=wave.age*ray.speed,tail=Math.max(0,distance-ray.length);
-    const at=d=>({x:wave.x+Math.cos(ray.angle)*d+Math.cos(ray.angle+Math.PI/2)*Math.sin(d/95)*ray.bend*d*.24,y:wave.y+Math.sin(ray.angle)*d+Math.sin(ray.angle+Math.PI/2)*Math.sin(d/95)*ray.bend*d*.24});
-    const a=at(tail),b=at(distance);if(glass&&!nearGlass(a,b))continue;
-    for(let i=0;i<7;i++){
-     const p=at(tail+(distance-tail)*i/7),q=at(tail+(distance-tail)*(i+1)/7),v=point(p.x,p.y,glass),u=point(q.x,q.y,glass),k=(i+1)/7;
-     ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(u.x,u.y);
-     ctx.strokeStyle=rgba(ray.color,fade*k*.19*boost);ctx.lineWidth=3.1*k;ctx.stroke();
-     ctx.strokeStyle=rgba(ray.color,fade*k*.69*boost);ctx.lineWidth=.55+k*.8;ctx.stroke();
+    const travel=(wave.age-ray.delay)*ray.speed;if(travel<=0||travel>ray.path.total+ray.length)continue;
+    const distance=Math.min(travel,ray.path.total),tail=Math.max(0,travel-ray.length);
+    if(tail>=distance)continue;
+    // Split at every bend so even short trails preserve the refracted geometry.
+    for(const segment of ray.path.segments){
+     const from=Math.max(tail,segment.from),to=Math.min(distance,segment.from+segment.len);if(to<=from)continue;
+     const a=meshPathPoint(ray.path,from),b=meshPathPoint(ray.path,to);
+     if(glass&&!nearGlass(a,b))continue;
+     const steps=Math.max(1,Math.ceil((to-from)/12));
+     for(let i=0;i<steps;i++){
+      const lo=from+(to-from)*i/steps,hi=from+(to-from)*(i+1)/steps;
+      const p=meshPathPoint(ray.path,lo),q=meshPathPoint(ray.path,hi),v=point(p.x,p.y,glass),u=point(q.x,q.y,glass);
+      const k=Math.max(0,1-(travel-hi)/ray.length);
+      ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(u.x,u.y);
+      ctx.strokeStyle=rgba(ray.color,fade*k*.10*boost);ctx.lineWidth=2.3*k;ctx.stroke();
+      ctx.strokeStyle=rgba(ray.color,fade*k*.39*boost);ctx.lineWidth=.5+k*.55;ctx.stroke();
+     }
     }
    }
   }
@@ -672,7 +715,7 @@ function initAmbientMesh(){
   for(const n of nodes){
    const alpha=n.alpha*boost;if(alpha<.014)continue;
    const v=visual(n);if(glass&&!nearGlass(v,v))continue;
-   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53)+(n.contactLight||0)*alpha*.35);ctx.fill();
+   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53)+(n.contactLight||0)*alpha*.19);ctx.fill();
   }
  }
  function roundedPath(r){
@@ -740,5 +783,47 @@ function initAmbientMesh(){
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
 }
+// Measure the natural height of every platform at the actual desktop panel width.
+function initStableCatalogPanel(){
+ const panel=$("panel"),consoleEl=panel.parentElement,desktop=matchMedia("(min-width: 701px)");
+ const template=panel.cloneNode(true);let lastWidth=0,frame=0;
+ function measure(){
+  frame=0;if(!desktop.matches){lastWidth=0;consoleEl.style.removeProperty("--catalog-panel-height");return;}
+  const width=panel.getBoundingClientRect().width;if(width<=0)return;
+  lastWidth=width;let max=0;
+  // Measure only inert, transient clones, never mutate the live selection or fetch data.
+  for(const platform of Object.keys(configs)){
+   const probe=template.cloneNode(true);probe.classList.add("catalog-panel-probe");probe.dataset.activePlatform=platform;
+   probe.style.width=width+"px";probe.inert=true;probe.setAttribute("aria-hidden","true");
+   probe.querySelector("#windows-manager").hidden=!isDesktopCollection(platform);
+   probe.querySelector("#obtainium-manager").hidden=platform!=="android";
+   probe.querySelector("#ios-managers").hidden=platform!=="ios";
+   probe.querySelector("#desktop-manager-platform").textContent=configs[platform].label;
+   const note=probe.querySelector("#note");note.hidden=!isDesktopCollection(platform);note.textContent=isDesktopCollection(platform)?"If the link doesn’t open, copy the URL into Updainium → Catalogs.":"";
+   probe.querySelector(".collection-trigger-label").textContent=platform==="ios"?"Explore collection":"Customize collection";
+   const actions=probe.querySelector(".actions");actions.replaceChildren();
+   for(const [label,href,kind] of actionSpecs(platform,root+"sources/"+configs[platform].file+".json",null)){
+    const el=document.createElement(href===null?"button":"a");el.className=kind||"secondary";actionContent(el,label,platform);actions.append(el);
+   }
+   for(const node of probe.querySelectorAll("[id]"))node.removeAttribute("id");
+   probe.removeAttribute("id");consoleEl.append(probe);
+   max=Math.max(max,probe.getBoundingClientRect().height);
+   if(platform==="android"){
+    const primary=actions.firstElementChild;primary.replaceChildren();actionContent(primary,"Download import file",platform);
+    for(const node of primary.querySelectorAll("[id]"))node.removeAttribute("id");
+    max=Math.max(max,probe.getBoundingClientRect().height);
+   }
+   probe.remove();
+  }
+  if(max>0)consoleEl.style.setProperty("--catalog-panel-height",Math.ceil(max)+"px");
+ }
+ function schedule(force=false){if(!force&&Math.abs(panel.getBoundingClientRect().width-lastWidth)<.5)return;if(!frame)frame=requestAnimationFrame(measure);}
+ measure();
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>schedule()).observe(consoleEl);
+ window.addEventListener("resize",()=>schedule(true),{passive:true});
+ desktop.addEventListener("change",()=>schedule(true));
+ document.fonts?.ready.then(()=>schedule(true));
+}
+initStableCatalogPanel();
 initAmbientMesh();
 select(currentHash()||detect());

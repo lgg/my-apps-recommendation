@@ -792,3 +792,12 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 @keyframes flow-contact-life{0%{opacity:0}10%{opacity:1}32%{opacity:.83}100%{opacity:0}}
 @keyframes flow-contact-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.025)}36%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.catalog-page .flow-glass-action>.flow-contact-layer{display:none!important}}
+
+/* Desktop: reserve the tallest platform's natural height without stretching its contents. */
+@media(min-width:701px){
+ .catalog-page .console>.panel:not(.catalog-panel-probe){min-height:var(--catalog-panel-height,0px);align-content:center}
+}
+.catalog-page .console>.catalog-panel-probe{
+ position:absolute;visibility:hidden;pointer-events:none;inset:auto;left:0;top:0;
+ min-height:0;max-height:none;align-content:start;contain:layout paint;
+}
