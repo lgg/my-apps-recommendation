@@ -534,3 +534,61 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 .catalog-page .tabs button .ios-exit-lock path{opacity:1}
 .catalog-page .tabs button .platform-exit-art .ios-exit-lock{transform-box:view-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.catalog-page .tabs button .platform-exit-art{display:none}}
+
+/* The original four-tile mark, with independent glass details. */
+.catalog-hero .portrait{display:block;flex:none;padding:0;cursor:pointer;isolation:isolate;appearance:none;-webkit-appearance:none;touch-action:manipulation}
+.catalog-hero .portrait .hero-icon{position:relative;display:block;overflow:visible;pointer-events:none}
+.catalog-hero .portrait .hero-logo-halo{position:absolute;inset:-28%;border-radius:40%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#8da8d31f 0%,#8da8d30b 42%,transparent 72%);opacity:0;transform:scale(.8)}
+.catalog-hero .portrait.is-lit .hero-icon{filter:none}
+.catalog-hero .portrait .portrait-reflection{z-index:2;mix-blend-mode:screen;pointer-events:none}
+.hero-logo-art :is(.hero-logo-cell,.hero-logo-star,.hero-logo-relay){transform-box:fill-box;transform-origin:center}
+.hero-logo-art .hero-cell-light{fill:#b9cde6;opacity:0;stroke:#dbe7f6;stroke-width:2}
+.hero-logo-art .hero-check-trace,.hero-logo-art .hero-logo-rim-trace,.hero-logo-art .hero-logo-link{opacity:0;stroke-dasharray:1;stroke-dashoffset:1}
+.hero-logo-art .hero-logo-relay{opacity:0}
+.hero-logo-art .cell-a{--cell-lag:0ms;--cell-x:-5px;--cell-y:-5px}
+.hero-logo-art .cell-b{--cell-lag:105ms;--cell-x:5px;--cell-y:-5px}
+.hero-logo-art .cell-c{--cell-lag:210ms;--cell-x:-5px;--cell-y:5px}
+.hero-logo-art .cell-d{--cell-lag:315ms;--cell-x:5px;--cell-y:5px}
+.portrait[data-logo-event="scan"] .hero-cell-light{animation:hero-cell-scan 1.15s ease-in-out var(--cell-lag) both}
+.portrait[data-logo-event="scan"] .hero-check-trace{animation:hero-check 1.25s ease-in-out .37s both}
+.portrait[data-logo-event="scan"] .hero-logo-rim-trace{animation:hero-rim 1.65s ease-in-out both}
+.portrait:is([data-logo-event="relay"],[data-logo-event="tap"]) .hero-logo-cell{animation:hero-tile-relay 1.12s cubic-bezier(.25,.65,.25,1) var(--cell-lag) both}
+.portrait:is([data-logo-event="relay"],[data-logo-event="tap"]) .hero-cell-light{animation:hero-cell-scan 1.05s ease-in-out var(--cell-lag) both}
+.portrait:is([data-logo-event="relay"],[data-logo-event="tap"],[data-logo-event="hover"]) .hero-logo-link{animation:hero-link 1.45s ease-in-out both}
+.portrait:is([data-logo-event="relay"],[data-logo-event="tap"],[data-logo-event="hover"]) .hero-logo-relay{animation:hero-relay 1.25s ease-out both}
+.portrait[data-logo-event="hover"] .hero-logo-cell{animation:hero-tile-hover 1.2s ease-in-out var(--cell-lag) both}
+.portrait[data-logo-event="hover"] .hero-cell-light{animation:hero-cell-scan .9s ease-in-out var(--cell-lag) both}
+.portrait[data-logo-event="settle"] .hero-logo-cell{animation:hero-tile-settle .85s ease-in-out var(--cell-lag) both}
+.portrait[data-logo-event="settle"] .hero-logo-rim-trace{animation:hero-rim-settle 1.1s ease-out both}
+.portrait[data-logo-event="settle"] .hero-logo-star{animation:hero-star-settle 1.1s ease-in-out both}
+.portrait[data-logo-event="tap"] .hero-check-trace{animation:hero-check 1.25s ease-in-out .25s both}
+.portrait:is([data-logo-event="scan"],[data-logo-event="relay"],[data-logo-event="tap"],[data-logo-event="hover"]) .hero-logo-star{animation:hero-star-send 1.65s ease-in-out both}
+.portrait:is([data-logo-event="scan"],[data-logo-event="relay"],[data-logo-event="tap"],[data-logo-event="hover"]) .hero-logo-halo{animation:hero-halo 1.8s ease-in-out both}
+@keyframes hero-cell-scan{0%,100%{opacity:0}30%{opacity:.23}65%{opacity:.08}}
+@keyframes hero-check{0%,15%{stroke-dashoffset:1;opacity:0}50%{stroke-dashoffset:0;opacity:.8}75%{stroke-dashoffset:0;opacity:.35}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes hero-rim{0%{stroke-dashoffset:1;opacity:0}22%{opacity:.8}70%{stroke-dashoffset:0;opacity:.65}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes hero-tile-relay{0%,100%{transform:none}30%{transform:translate(var(--cell-x),var(--cell-y)) scale(1.055)}63%{transform:translate(calc(var(--cell-x)*-.35),calc(var(--cell-y)*-.35)) scale(.97)}}
+@keyframes hero-tile-hover{0%,100%{transform:none}27%{transform:translateY(-8px) scale(1.045)}64%{transform:translateY(3px) scale(.99)}}
+@keyframes hero-link{0%,15%{stroke-dashoffset:1;opacity:0}52%{stroke-dashoffset:0;opacity:.8}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes hero-relay{0%,25%{opacity:0;transform:scale(.4)}52%{opacity:.9;transform:scale(1.3)}100%{opacity:0;transform:scale(.5)}}
+@keyframes hero-tile-settle{0%,100%{transform:none}35%{transform:translate(calc(var(--cell-x)*-.75),calc(var(--cell-y)*-.75)) scale(.96)}68%{transform:scale(1.018)}}
+@keyframes hero-rim-settle{0%{stroke-dashoffset:0;opacity:.05}28%{opacity:.55}100%{stroke-dashoffset:1;opacity:0}}
+@keyframes hero-star-send{0%,100%{transform:none}24%{transform:rotate(-8deg) scale(1.16)}48%{transform:rotate(8deg) scale(.84)}64%{transform:scale(1.35)}82%{transform:scale(.96)}}
+@keyframes hero-star-settle{0%,100%{transform:none}38%{transform:scale(.66) rotate(-8deg)}70%{transform:scale(1.08)}}
+@keyframes hero-halo{0%,100%{opacity:0;transform:scale(.85)}28%{opacity:.46}60%{opacity:.85;transform:scale(1.14)}}
+@media(max-width:700px){.catalog-hero .portrait .hero-logo-halo{inset:-20%}}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.catalog-hero .portrait .hero-logo-halo{display:none}.catalog-hero .hero-logo-art :is(.hero-cell-light,.hero-check-trace,.hero-logo-circuit){visibility:hidden}}
+
+.catalog-hero .hero-logo-port{position:absolute;z-index:3;left:var(--port-x,50%);top:var(--port-y,50%);width:5px;height:5px;border-radius:50%;background:#c9d9ed;opacity:0;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 7px #9fbce4}
+.catalog-hero .hero-logo-port::after{content:"";position:absolute;inset:-4px;border:1px solid #aebed9;border-radius:50%;opacity:0}
+.catalog-hero .hero-logo-port.is-sending{animation:hero-port-send .62s ease-out both}
+.catalog-hero .hero-logo-port.is-sending::after{animation:hero-port-ring .62s ease-out both}
+@keyframes hero-port-send{0%{opacity:0;scale:.3}22%{opacity:.9;scale:1.15}100%{opacity:0;scale:.65}}
+@keyframes hero-port-ring{0%{opacity:.65;scale:.35}100%{opacity:0;scale:2.2}}
+.portrait[data-logo-event="pulse"] .hero-logo-cell{animation:hero-tile-heartbeat 1.65s ease-in-out var(--cell-lag) both}
+.portrait[data-logo-event="pulse"] .hero-cell-light{animation:hero-cell-scan 1.25s ease-in-out var(--cell-lag) both}
+.portrait[data-logo-event="pulse"] .hero-logo-star{animation:hero-star-send 1.65s ease-in-out both}
+.portrait[data-logo-event="pulse"] .hero-logo-halo{animation:hero-halo 1.8s ease-in-out both}
+.portrait[data-logo-event="pulse"] .hero-check-trace{animation:hero-check 1.25s ease-in-out .37s both}
+@keyframes hero-tile-heartbeat{0%,100%{transform:none}18%{transform:scale(.94)}35%{transform:scale(1.075)}48%{transform:scale(.99)}66%{transform:scale(1.045)}}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.catalog-hero .hero-logo-port{display:none}}
