@@ -78,8 +78,8 @@
     "url": "https://fir.xcxwo.com/tasker",
     "id": null,
     "settings": {},
-    "reason": "Publisher download page; supported versioned source not confirmed.",
-    "project": "https://github.com/ITAnt/ShizukuAutoTask"
+    "reason": "Original source last updated April 2024; no GitHub releases. Publisher download page returned no usable content. Maintained third-party continuation uses another package ID, debug signing and partly closed source; not silently substituted.",
+    "project": "https://github.com/xjunz/AutoTask"
   },
   {
     "category": "Installation & system",

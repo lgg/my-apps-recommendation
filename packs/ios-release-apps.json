@@ -16,5 +16,14 @@
     "category": "utilities",
     "icon": "https://github.com/phakoda.png",
     "description": "Media utility for permitted content. Physical-device sideloading is not yet validated."
+  },
+  {
+    "repo": "huzaifah1530-bot/SideKick",
+    "name": "SideKick (experimental)",
+    "asset": "SideKick.ipa",
+    "id": "com.sidekick.app",
+    "category": "utilities",
+    "icon": "https://raw.githubusercontent.com/huzaifah1530-bot/SideKick/v0.9.2/SideKick/Assets.xcassets/AppIcon.appiconset/SideKickIcon-1024.png",
+    "description": "Early-stage SideStore-derived signing and app manager, iOS 18+. Install as a standalone manager; guest execution is not validated. Experimental Apple Account and pairing workflows: use a separate test account and review upstream limitations."
   }
 ]
