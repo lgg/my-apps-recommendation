@@ -171,67 +171,193 @@ function initConsoleLight(){
 }
 initConsoleLight();
 
-// Sparse, randomized edge-to-edge network signals; no static central glow or repeated SVG shapes.
+
+function meshRouteGeometry(w,h,random=Math.random){
+ const step=Math.max(26,Math.min(48,Math.round(Math.min(w,h)/19)));
+ const cols=Math.max(3,Math.floor(w/step)),rows=Math.max(3,Math.floor(h/step));
+ const sx=w/cols,sy=h/rows;
+ const rnd=(a,b)=>a+random()*(b-a),int=(a,b)=>Math.floor(rnd(a,b+1));
+ const side=int(0,3),endSide=(side+int(1,3))%4;
+ function gate(s){return s===0?[0,int(1,rows-1)]:s===1?[cols,int(1,rows-1)]:s===2?[int(1,cols-1),0]:[int(1,cols-1),rows];}
+ const start=gate(side),end=gate(endSide);
+ const point=([x,y])=>({x:x*sx,y:y*sy});
+ const outside=(p,s)=>({x:p.x+(s===0?-32:s===1?32:0),y:p.y+(s===2?-32:s===3?32:0)});
+ const cells=[start],seen=new Set([start.join(":")]);
+ let current=start,previousAxis=-1,run=0;
+ // Walk on a shared lattice. A weighted step prefers progress, but forces turns and avoids revisits.
+ for(let k=0;k<cols+rows+18;k++){
+  if(current[0]===end[0]&&current[1]===end[1])break;
+  const before=Math.abs(current[0]-end[0])+Math.abs(current[1]-end[1]);
+  const options=[];
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const cell=[current[0]+dx,current[1]+dy],axis=dx?0:1;
+   if(cell[0]<0||cell[0]>cols||cell[1]<0||cell[1]>rows||seen.has(cell.join(":")))continue;
+   const after=Math.abs(cell[0]-end[0])+Math.abs(cell[1]-end[1]);
+   const boundary=cell[0]===0||cell[0]===cols||cell[1]===0||cell[1]===rows;
+   if(boundary&&after!==0)continue;
+   const weight=(after<before?5:1.35)*(axis===previousAxis?(run>=2?.10:.70):2.5);
+   options.push({cell,axis,weight});
+  }
+  if(!options.length)break;
+  let roll=random()*options.reduce((n,o)=>n+o.weight,0),chosen=options[options.length-1];
+  for(const o of options){roll-=o.weight;if(roll<=0){chosen=o;break;}}
+  run=chosen.axis===previousAxis?run+1:1;previousAxis=chosen.axis;
+  current=chosen.cell;cells.push(current);seen.add(current.join(":"));
+ }
+ // Finish via lattice cells rather than a single diagonal jump.
+ let axis=previousAxis===0?1:0;
+ while(current[0]!==end[0]||current[1]!==end[1]){
+  if(current[axis]===end[axis])axis=1-axis;
+  const next=current.slice();next[axis]+=Math.sign(end[axis]-current[axis]);current=next;cells.push(current);axis=1-axis;
+ }
+ const points=[outside(point(start),side),...cells.map(point),outside(point(end),endSide)];
+ const segments=[];let total=0;
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<.1)continue;segments.push({a,b,len,from:total});total+=len;}
+ const branches=[];
+ for(let i=2;i<cells.length-2&&branches.length<8;i++){
+  if(random()>.42)continue;
+  const a=cells[i],p=cells[i-1],axis=a[0]!==p[0]?1:0,sign=random()<.5?-1:1;
+  const fork=[a.slice()];let b=a.slice();
+  for(let k=0;k<int(2,4);k++){
+   const next=b.slice(),direction=k===0?axis:random()<.65?1-axis:axis;
+   next[direction]+=k===0?sign:random()<.5?-1:1;
+   if(next[0]<=0||next[0]>=cols||next[1]<=0||next[1]>=rows||fork.some(v=>v[0]===next[0]&&v[1]===next[1]))break;
+   fork.push(next);b=next;
+  }
+  if(fork.length<2)continue;
+  const at=segments[i].from+segments[i].len;
+  branches.push({points:fork.map(point),at});
+ }
+ return {segments,branches,total};
+}
+
+function meshRefractPoint(x,y,r){
+ const ax=x-r.x-r.w/2,ay=y-r.y-r.h/2,qx=Math.abs(ax)-(r.w/2-r.radius),qy=Math.abs(ay)-(r.h/2-r.radius);
+ const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
+ const distance=r.radius-length-Math.min(Math.max(qx,qy),0);
+ // A convex glass bevel bends the transmitted background. Interior is gently magnified.
+ let nx=0,ny=0;
+ if(length>0){nx=ox/length*Math.sign(ax);ny=oy/length*Math.sign(ay);}
+ else if(qx>=qy)nx=Math.sign(ax);else ny=Math.sign(ay);
+ const t=Math.max(0,Math.min(1,distance/r.bevel));
+ const bend=distance>=0&&distance<r.bevel?Math.sin(Math.PI*t)*21:0;
+ return {x:x+ax*.035-nx*bend,y:y+ay*.035-ny*bend};
+}
+
 function initAmbientMesh(){
  const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
+ const card=document.querySelector(".catalog-page .console");
  const colors=["139,168,200","161,155,196","115,177,177","191,196,211"];
- let w=0,h=0,frame=0,last=0,clock=0,next=0,routes=[];
- const rnd=(min,max)=>min+Math.random()*(max-min);
- const pick=a=>a[Math.floor(Math.random()*a.length)];
- const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- function edge(side){
-  if(side===0)return {x:-24,y:rnd(h*.08,h*.92)};
-  if(side===1)return {x:w+24,y:rnd(h*.08,h*.92)};
-  if(side===2)return {x:rnd(w*.08,w*.92),y:-24};
-  return {x:rnd(w*.08,w*.92),y:h+24};
- }
- function route(){
-  const side=Math.floor(Math.random()*4),endSide=pick([0,1,2,3].filter(n=>n!==side));
-  const start=edge(side),end=edge(endSide),points=[start];
-  const count=Math.floor(rnd(4,7)),step=36;
-  for(let i=1;i<count;i++){
-   const t=i/count,prev=points[points.length-1],target={x:clamp(Math.round((start.x+(end.x-start.x)*t+rnd(-w*.1,w*.1))/step)*step,16,w-16),y:clamp(Math.round((start.y+(end.y-start.y)*t+rnd(-h*.1,h*.1))/step)*step,16,h-16)};
-   // Orthogonal network routes with occasional diagonal connectors.
-   if(Math.random()<.7){const horizontal=Math.abs(target.x-prev.x)>Math.abs(target.y-prev.y);const corner=horizontal?{x:target.x,y:prev.y}:{x:prev.x,y:target.y};if(Math.hypot(corner.x-prev.x,corner.y-prev.y)>5)points.push(corner);}
-   if(Math.hypot(target.x-points[points.length-1].x,target.y-points[points.length-1].y)>5)points.push(target);
-  }
-  const prev=points[points.length-1];points.push(endSide<2?{x:prev.x,y:end.y}:{x:end.x,y:prev.y},end);
-  const segments=[];let total=0;
-  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<1)continue;segments.push({a,b,len,from:total});total+=len;}
-  const branches=[];
-  for(const s of segments.slice(1,-1)){if(Math.random()>.43||branches.length>=5)continue;const a=s.b;if(a.x<16||a.x>w-16||a.y<16||a.y>h-16)continue;
-   const horizontal=Math.abs(s.b.x-s.a.x)>=Math.abs(s.b.y-s.a.y),sign=Math.random()<.5?-1:1,span=rnd(28,92),b={x:clamp(a.x+(horizontal?0:span*sign),8,w-8),y:clamp(a.y+(horizontal?span*sign:0),8,h-8)},c={x:clamp(b.x+(horizontal?rnd(20,65)*sign:0),8,w-8),y:clamp(b.y+(horizontal?0:rnd(20,65)*sign),8,h-8)};
-   branches.push({a,b,c,at:s.from+s.len});
-  }
-  return {segments,branches,total,speed:rnd(85,145),head:0,color:pick(colors),trail:rnd(170,300)};
- }
+ let w=0,h=0,frame=0,last=0,clock=0,next=0,routes=[],sparks=[],lens=null,geometryDirty=true;
+ const mouse={x:0,y:0,tx:0,ty:0,active:false,strength:0,kick:0};
+ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ function route(){return {...meshRouteGeometry(w,h),speed:rnd(85,145),head:0,color:pick(colors),trail:rnd(280,430)};}
  function dot(x,y,r,c,a){ctx.fillStyle="rgba("+c+","+a+")";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
- function line(a,b,c,alpha,width=1){ctx.strokeStyle="rgba("+c+","+alpha+")";ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
  function pos(s,d){const t=clamp((d-s.from)/s.len,0,1);return {x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t};}
- function draw(){
-  ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
+ function repel(x,y){
+  if(mouse.strength<.005)return {x,y};
+  const dx=x-mouse.x,dy=y-mouse.y,d=Math.hypot(dx,dy),radius=142;
+  if(d>=radius||d<.01)return {x,y};
+  const force=(1-d/radius)**2*(45+mouse.kick*24)*mouse.strength;
+  return {x:x+dx/d*force,y:y+dy/d*force};
+ }
+ function mapPoint(x,y,glass){
+  const p=repel(x,y);
+  return glass?meshRefractPoint(p.x,p.y,lens):p;
+ }
+ // Subdivide every segment so lens edges and cursor displacement curve the actual lines.
+ function stroke(a,b,color,alpha,width,glass){
+  const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/7));
+  ctx.beginPath();
+  for(let i=0;i<=n;i++){const t=i/n,p=mapPoint(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,glass);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
+  ctx.strokeStyle="rgba("+color+","+alpha+")";ctx.lineWidth=width;ctx.stroke();
+ }
+ function drawScene(glass){
+  const gain=glass?1.18:1;
+  function node(p,r,c,a){const q=mapPoint(p.x,p.y,glass);dot(q.x,q.y,r,c,Math.min(1,a*gain));}
+  function line(a,b,c,alpha,width=1){stroke(a,b,c,Math.min(1,alpha*gain),width,glass);}
   for(const r of routes){
    const head=r.head,tail=head-r.trail;
    for(const s of r.segments){
     const from=Math.max(s.from,tail),to=Math.min(s.from+s.len,head);if(to<=from)continue;
     const a=pos(s,from),b=pos(s,to),opacity=clamp((to-tail)/r.trail,0,1);
-    line(a,b,r.color,.10+opacity*.16,3);line(a,b,r.color,.16+opacity*.39,.85);
-    if(head>=s.from&&head<s.from+s.len){dot(b.x,b.y,4,r.color,.12);dot(b.x,b.y,1.9,r.color,.88);}
-    if(to===s.from+s.len)dot(b.x,b.y,1.4,r.color,opacity*.55);
+    line(a,b,r.color,.07+opacity*.14,3);line(a,b,r.color,.10+opacity*.52,.9);
+    if(head>=s.from&&head<s.from+s.len){node(b,4,r.color,.14);node(b,1.9,r.color,.9);}
+    if(to===s.from+s.len)node(b,1.4,r.color,opacity*.55);
    }
-   for(const branch of r.branches){const age=head-branch.at;if(age<0||age>r.trail)continue;const fade=(1-age/r.trail)*Math.min(1,age/22);
-    line(branch.a,branch.b,r.color,.22*fade);line(branch.b,branch.c,r.color,.16*fade);dot(branch.a.x,branch.a.y,1.8,r.color,.6*fade);dot(branch.c.x,branch.c.y,1.3,r.color,.45*fade);
+   for(const branch of r.branches){
+    const age=head-branch.at;if(age<0||age>r.trail)continue;
+    const fade=(1-age/r.trail)*Math.min(1,age/22);
+    let remaining=age*1.25;
+    for(let i=1;i<branch.points.length&&remaining>0;i++){
+     const a=branch.points[i-1],b=branch.points[i],len=Math.hypot(b.x-a.x,b.y-a.y),t=Math.min(1,remaining/len),p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+     line(a,p,r.color,.34*fade,.85);node(p,1.3,r.color,.55*fade);remaining-=len;
+    }
    }
   }
+  for(const s of sparks){
+   const a={x:s.x-s.vx*.12,y:s.y-s.vy*.12},b={x:s.x,y:s.y},alpha=clamp(s.life/s.max,0,1)*.52;
+   line(a,b,s.color,alpha,1);node(b,1.6,s.color,alpha);
+  }
  }
- function resize(){w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1500000/(w*h)));canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);routes=[];next=0;if(w>32&&h>32){const first=route();first.head=first.total*.28;routes.push(first);}draw();}
+ function updateLens(){
+  geometryDirty=false;const r=card.getBoundingClientRect();
+  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(40,r.width/4,r.height/4)}:null;
+ }
+ function roundedPath(r){
+  const {x,y,w,h,radius:q}=r;
+  ctx.beginPath();ctx.moveTo(x+q,y);ctx.lineTo(x+w-q,y);ctx.quadraticCurveTo(x+w,y,x+w,y+q);ctx.lineTo(x+w,y+h-q);ctx.quadraticCurveTo(x+w,y+h,x+w-q,y+h);ctx.lineTo(x+q,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-q);ctx.lineTo(x,y+q);ctx.quadraticCurveTo(x,y,x+q,y);ctx.closePath();
+ }
+ function draw(){
+  if(geometryDirty)updateLens();
+  ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
+  drawScene(false);
+  if(!lens||lens.x>=w||lens.y>=h||lens.x+lens.w<=0||lens.y+lens.h<=0)return;
+  // Replace (not overlay) the original backdrop inside the card with the bent scene.
+  // Only the procedural background is rendered twice; no DOM/backdrop filter or pixel readback.
+  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(true);ctx.restore();
+ }
+ function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;
+  const dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1500000/(w*h)));
+  canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  routes=[];sparks=[];next=clock;geometryDirty=true;
+  if(w>32&&h>32){const first=route();first.head=first.total*.28;routes.push(first);}
+  draw();
+ }
  const active=()=>!document.hidden&&!motionReduced.matches&&!flowLensReduced.matches;
- function tick(now){frame=0;if(!active())return;if(!last)last=now;const elapsed=now-last;if(elapsed>=1000/30-1){last=now;const dt=Math.min(elapsed/1000,.07);clock+=dt;
+ function tick(now){
+  frame=0;if(!active())return;if(!last)last=now;
+  const elapsed=now-last;if(elapsed>=1000/30-1){
+   last=now;const dt=Math.min(elapsed/1000,.07);clock+=dt;
+   const smooth=1-Math.exp(-dt*13);mouse.x+=(mouse.tx-mouse.x)*smooth;mouse.y+=(mouse.ty-mouse.y)*smooth;mouse.strength+=((mouse.active?1:0)-mouse.strength)*smooth;mouse.kick*=Math.exp(-dt*3);
    if(clock>=next&&routes.length<(w<700?2:3)&&w>32&&h>32){routes.push(route());next=clock+rnd(2.6,5.4);}
-   for(const r of routes)r.head+=r.speed*dt;routes=routes.filter(r=>r.head<r.total+r.trail);draw();
-  }frame=requestAnimationFrame(tick);}
- function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(active()){resize();frame=requestAnimationFrame(tick);}else ctx.clearRect(0,0,w,h);}
+   for(const r of routes)r.head+=r.speed*dt;routes=routes.filter(r=>r.head<r.total+r.trail);
+   for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;}
+   sparks=sparks.filter(s=>s.life>0&&s.x>-30&&s.x<w+30&&s.y>-30&&s.y<h+30);
+   draw();
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ let lastPointer=0,lastBurst=0;
+ window.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch"||!active())return;
+  const now=performance.now(),distance=Math.hypot(e.clientX-mouse.tx,e.clientY-mouse.ty),dt=Math.max(8,now-lastPointer);
+  if(!mouse.active){mouse.x=e.clientX;mouse.y=e.clientY;}
+  const speed=distance/dt;mouse.active=true;mouse.tx=e.clientX;mouse.ty=e.clientY;lastPointer=now;mouse.kick=Math.max(mouse.kick,Math.min(1,speed*.65));
+  // Scatter a few transient particles only when the cursor approaches an active signal.
+  if(speed>.5&&now-lastBurst>240&&sparks.length<12){
+   let nearby=null;
+   for(const r of routes){for(const s of r.segments){if(r.head<s.from||r.head-r.trail>s.from+s.len)continue;const p=pos(s,clamp(r.head,s.from,s.from+s.len));if(Math.hypot(p.x-mouse.tx,p.y-mouse.ty)<85){nearby={p,color:r.color};break;}}if(nearby)break;}
+   if(nearby){lastBurst=now;for(let i=0;i<3;i++){const angle=Math.atan2(nearby.p.y-mouse.ty,nearby.p.x-mouse.tx)+rnd(-.8,.8),v=rnd(55,125),life=rnd(.45,.9);sparks.push({x:nearby.p.x,y:nearby.p.y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,life,max:life,color:nearby.color});}}
+  }
+ },{passive:true});
+ const leave=()=>{mouse.active=false;};
+ document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
+ function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(active()){resize();frame=requestAnimationFrame(tick);}else{leave();mouse.strength=0;ctx.clearRect(0,0,w,h);}}
  window.addEventListener("resize",()=>{if(active())resize();},{passive:true});
+ window.addEventListener("scroll",()=>{geometryDirty=true;},{passive:true});
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{geometryDirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
 }
 initAmbientMesh();
