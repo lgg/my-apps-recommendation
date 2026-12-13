@@ -173,13 +173,16 @@ initConsoleLight();
 
 
 function meshConnections(nodes,radius,maxLinks=4){
- const edges=[],degree=new Uint8Array(nodes.length),rr=radius*radius;
- // The Boloto Space approach: connect nearby moving vertices, not predetermined routes.
+ const edges=[],degree=new Uint8Array(nodes.length),rr=radius*radius,cells=new Map();
+ const key=(x,y)=>x+":"+y;
+ for(let i=0;i<nodes.length;i++){const n=nodes[i],k=key(Math.floor(n.x/radius),Math.floor(n.y/radius));if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i);}
  for(let i=0;i<nodes.length;i++){
-  const a=nodes[i],candidates=[];
-  for(let j=i+1;j<nodes.length;j++){
-   const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
-   if(d2<rr&&d2>9)candidates.push({i,j,d2});
+  const a=nodes[i],cx=Math.floor(a.x/radius),cy=Math.floor(a.y/radius),candidates=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   for(const j of cells.get(key(cx+dx,cy+dy))||[]){
+    if(j<=i)continue;const b=nodes[j],x=a.x-b.x,y=a.y-b.y,d2=x*x+y*y;
+    if(d2<rr&&d2>9)candidates.push({i,j,d2});
+   }
   }
   candidates.sort((a,b)=>a.d2-b.d2);
   for(const e of candidates){if(degree[i]>=maxLinks)break;if(degree[e.j]>=maxLinks)continue;edges.push(e);degree[i]++;degree[e.j]++;}
@@ -191,92 +194,145 @@ function meshRefractPoint(x,y,r){
  const ax=x-r.x-r.w/2,ay=y-r.y-r.h/2,qx=Math.abs(ax)-(r.w/2-r.radius),qy=Math.abs(ay)-(r.h/2-r.radius);
  const ox=Math.max(qx,0),oy=Math.max(qy,0),length=Math.hypot(ox,oy);
  const distance=r.radius-length-Math.min(Math.max(qx,qy),0);
- // A convex glass bevel bends the transmitted background. Interior is gently magnified.
  let nx=0,ny=0;
  if(length>0){nx=ox/length*Math.sign(ax);ny=oy/length*Math.sign(ay);}
  else if(qx>=qy)nx=Math.sign(ax);else ny=Math.sign(ay);
+ // Wider convex bevel and a distinct magnification throughout the transmitted image.
  const t=Math.max(0,Math.min(1,distance/r.bevel));
- const bend=distance>=0&&distance<r.bevel?Math.sin(Math.PI*t)*21:0;
- return {x:x+ax*.035-nx*bend,y:y+ay*.035-ny*bend};
+ const bend=distance>=0?Math.sin(Math.PI*t)*42+12*(1-t):12*Math.max(0,1+distance/48);
+ return {x:x+ax*.075-nx*bend,y:y+ay*.075-ny*bend};
+}
+
+function meshSignalPath(w,h,lens,random=Math.random){
+ const rnd=(a,b)=>a+random()*(b-a),side=Math.floor(random()*4),endSide=(side+1+Math.floor(random()*3))%4;
+ function edge(s){return s===0?{x:-45,y:rnd(h*.12,h*.88)}:s===1?{x:w+45,y:rnd(h*.12,h*.88)}:s===2?{x:rnd(w*.12,w*.88),y:-45}:{x:rnd(w*.12,w*.88),y:h+45};}
+ const a=edge(side),b=edge(endSide),target=lens&&random()<.86?{x:lens.x+lens.w*rnd(.2,.8),y:lens.y+lens.h*rnd(.2,.8)}:{x:w*rnd(.3,.7),y:h*rnd(.3,.7)};
+ const control=[a],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ // Irregular zigzags on each leg, not a rigid traveling group.
+ for(const [from,to] of [[a,target],[target,b]]){
+  const count=3+Math.floor(random()*3),dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1;
+  for(let i=1;i<count;i++){
+   const t=i/count,offset=(i%2?1:-1)*rnd(.10,.29)*Math.min(len,Math.min(w,h));
+   control.push({x:clamp(from.x+dx*t-dy/len*offset,12,w-12),y:clamp(from.y+dy*t+dx/len*offset,12,h-12)});
+  }
+  control.push(to);
+ }
+ const segments=[];let total=0;
+ for(let i=1;i<control.length;i++){const a=control[i-1],b=control[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<1)continue;segments.push({a,b,len,from:total});total+=len;}
+ return {segments,total};
+}
+
+function meshPathPoint(path,d){
+ const s=path.segments.find(v=>d<=v.from+v.len)||path.segments[path.segments.length-1];
+ const t=Math.max(0,Math.min(1,(d-s.from)/s.len));
+ return {x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t,angle:Math.atan2(s.b.y-s.a.y,s.b.x-s.a.x)};
+}
+
+function meshBudgetStep(budget,min,max,fps,cost,rafMs){
+ if(fps<26||cost>13||rafMs>38)return Math.max(min,Math.floor(budget*.85));
+ if(fps>=28&&cost<7&&rafMs<35)return Math.min(max,budget+8);
+ return budget;
 }
 
 function initAmbientMesh(){
  const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
  const card=document.querySelector(".catalog-page .console");
  const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
- let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],lens=null,dirty=true;
+ let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],lens=null,dirty=true,id=0;
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
  const mouse={x:0,y:0,active:false};
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- const limit=()=>w<700?48:78, radius=()=>Math.min(190,Math.max(108,Math.min(w,h)*.21));
+ let budget=96,edges=new Map(),topologyAt=0,stats={start:0,draws:0,cost:0,raf:0,rafCount:0,lastRaf:0};
+ const minBudget=()=>w<700?36:56,maxBudget=()=>w<700?112:224;
+ const radius=()=>Math.min(190,Math.max(108,Math.min(w,h)*.21));
  function active(){return !document.hidden&&!motionReduced.matches&&!flowLensReduced.matches;}
- function pushNode(n){if(nodes.length>=limit()){const oldest=nodes.findIndex(v=>v.kind==="pointer");if(oldest<0)return;nodes.splice(oldest,1);}nodes.push(n);}
- function edge(side){return side===0?{x:-90,y:rnd(h*.15,h*.85)}:side===1?{x:w+90,y:rnd(h*.15,h*.85)}:side===2?{x:rnd(w*.15,w*.85),y:-90}:{x:rnd(w*.15,w*.85),y:h+90};}
- function autonomous(initial=false){
-  const side=Math.floor(rnd(0,4)),endSide=(side+Math.floor(rnd(1,4)))%4,a=edge(side),b=edge(endSide);
-  // Guide some clusters across the actual glass instead of hugging the screen perimeter.
-  const target=lens&&Math.random()<.78?{x:lens.x+lens.w*rnd(.2,.8),y:lens.y+lens.h*rnd(.2,.8)}:{x:w*rnd(.25,.75),y:h*rnd(.25,.75)};
-  const color=pick(palette),duration=rnd(13,20),size=Math.min(radius()*.92,140),count=w<700?12:19;
-  const guide={a,b,target,duration,age:initial?duration*.37:0};
-  for(let i=0;i<count;i++){
-   const angle=rnd(0,Math.PI*2),spread=Math.sqrt(Math.random())*size;
-   const node={kind:"ambient",guide,ox:Math.cos(angle)*spread,oy:Math.sin(angle)*spread,phase:rnd(0,Math.PI*2),age:guide.age,life:duration,color,r:rnd(.65,1.65),strength:rnd(.7,1.2),x:a.x,y:a.y};
-   pushNode(node);
+ function room(kind){
+  // Reserve room for autonomous signals. Never delete living particles to admit new ones.
+  const pointerCount=nodes.reduce((n,v)=>n+(v.kind==="pointer"?1:0),0);
+  return Math.max(0,Math.min(budget-nodes.length,kind==="pointer"?Math.floor(budget*.64)-pointerCount:budget));
+ }
+ function pushNode(n){nodes.push({...n,id:++id,alpha:0,dx:0,dy:0});}
+ function startSignal(initial=false){
+  const path=meshSignalPath(w,h,lens),speed=rnd(105,165),color=pick(palette);
+  const s={path,speed,color,head:0,next:0,station:0};
+  signals.push(s);
+  if(initial){s.head=Math.min(path.total*.34,speed*3);s.next=Math.max(0,s.head-speed*2.7);emitSignal(s);}
+ }
+ function emitSignal(s){
+  const spacing=w<700?46:42;
+  while(s.next<=Math.min(s.head,s.path.total)){
+   const p=meshPathPoint(s.path,s.next),count=Math.min(room("ambient"),s.station%3===0?3:2);
+   for(let i=0;i<count;i++){
+    const side=i%2?1:-1,spread=i===0?rnd(5,18):rnd(28,85),along=rnd(-13,13);
+    const x=p.x+Math.cos(p.angle)*along-Math.sin(p.angle)*spread*side,y=p.y+Math.sin(p.angle)*along+Math.cos(p.angle)*spread*side;
+    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age:0,life:rnd(3.9,6.1),phase:rnd(0,Math.PI*2),color:s.color,r:rnd(.65,1.65),strength:rnd(.8,1.2)});
+   }
+   s.station++;s.next+=spacing;
   }
  }
  function spawnAt(x,y,dx,dy){
-  const count=w<700?3:5,color=pick(palette),direction=Math.atan2(dy,dx);
+  const count=Math.min(room("pointer"),w<700?3:5),color=pick(palette),direction=Math.atan2(dy,dx);
   for(let i=0;i<count;i++){
    const angle=direction+i/count*Math.PI*2+rnd(-.35,.35),spread=rnd(8,40),speed=rnd(20,62);
    pushNode({kind:"pointer",x:x+Math.cos(angle)*spread,y:y+Math.sin(angle)*spread,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,life:rnd(3.2,5.5),phase:rnd(0,Math.PI*2),color,r:rnd(.6,1.5),strength:rnd(.85,1.2)});
   }
  }
  function advance(dt){
-  const guides=new Set();
-  for(const n of nodes)if(n.guide)guides.add(n.guide);
-  for(const g of guides)g.age+=dt;
+  for(const s of signals){s.head+=s.speed*dt;emitSignal(s);}
+  signals=signals.filter(s=>s.head<s.path.total+1);
   for(const n of nodes){
    n.age+=dt;
-   if(n.guide){
-    const g=n.guide,t=clamp(g.age/g.duration,0,1),u=1-t;
-    // Quadratic guide through the intended middle region; individual vertices undulate independently.
-    const control={x:2*g.target.x-(g.a.x+g.b.x)/2,y:2*g.target.y-(g.a.y+g.b.y)/2};
-    const cx=u*u*g.a.x+2*u*t*control.x+t*t*g.b.x,cy=u*u*g.a.y+2*u*t*control.y+t*t*g.b.y;
-    n.x=cx+n.ox+Math.sin(clock*.7+n.phase)*17;
-    n.y=cy+n.oy+Math.cos(clock*.59+n.phase)*20;
+   if(n.kind==="ambient"){
+    n.baseX+=Math.sin(clock*.57+n.phase)*2*dt;n.baseY+=Math.cos(clock*.49+n.phase)*2*dt;
    }else{
-    if(mouse.active){const dx=n.x-mouse.x,dy=n.y-mouse.y,d=Math.hypot(dx,dy);if(d>1&&d<105){const f=(1-d/105)*30*dt;n.vx+=dx/d*f;n.vy+=dy/d*f;}}
     const drag=Math.exp(-dt*.26);n.vx*=drag;n.vy*=drag;n.x+=n.vx*dt;n.y+=n.vy*dt;
    }
-   const t=clamp(n.age/n.life,0,1);
-   n.alpha=Math.min(1,t*9)*(1-t)**.8*n.strength;
+   // Existing autonomous and pointer nodes both bend away from the mouse, then relax smoothly.
+   const x=n.kind==="ambient"?n.baseX:n.x,y=n.kind==="ambient"?n.baseY:n.y;
+   let dx=0,dy=0;
+   if(mouse.active){const mx=x-mouse.x,my=y-mouse.y,d=Math.hypot(mx,my);if(d>1&&d<155){const f=(1-d/155)**1.55*73;dx=mx/d*f;dy=my/d*f;if(n.kind==="pointer"){n.vx+=mx/d*f*.32*dt;n.vy+=my/d*f*.32*dt;}}}
+   const ease=1-Math.exp(-dt*9);n.dx+=(dx-n.dx)*ease;n.dy+=(dy-n.dy)*ease;
+   const t=clamp(n.age/n.life,0,1);n.alpha=Math.min(1,t*9)*(1-t)**.9*n.strength;
   }
   nodes=nodes.filter(n=>n.age<n.life);
  }
  function updateLens(){
   dirty=false;const r=card.getBoundingClientRect();
-  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(40,r.width/4,r.height/4)}:null;
+  lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(66,r.width/3,r.height/3)}:null;
+ }
+ function visual(n){return {x:n.x+n.dx,y:n.y+n.dy};}
+ function updateTopology(dt){
+  if(clock>=topologyAt){
+   topologyAt=clock+.12;
+   const positions=nodes.map(visual),links=meshConnections(positions,radius(),4);
+   for(const e of edges.values())e.target=0;
+   for(const l of links){const a=nodes[l.i],b=nodes[l.j],key=a.id+":"+b.id;let e=edges.get(key);if(!e){e={a,b,opacity:0,target:1};edges.set(key,e);}e.target=1;}
+  }
+  const fade=1-Math.exp(-dt*9);
+  for(const [key,e] of edges){e.opacity+=(e.target-e.opacity)*fade;if(e.target===0&&e.opacity<.015)edges.delete(key);}
  }
  function point(x,y,glass){return glass?meshRefractPoint(x,y,lens):{x,y};}
- function rgba(c,a){return "rgba("+c+","+Math.min(1,a)+")";}
- function drawScene(edges,glass){
-  const boost=glass?1.22:1,R=radius(),rr=R*R;
-  for(const e of edges){
-   const a=nodes[e.i],b=nodes[e.j],k=(1-Math.sqrt(e.d2/rr))*Math.min(a.alpha||0,b.alpha||0);
-   if(k<.014)continue;
-   // Same bowed neighbor links as Boloto Space; interpolate before applying the glass lens.
-   const mx=(a.x+b.x)/2+Math.sin(clock*.48+a.phase)*12*k,my=(a.y+b.y)/2+Math.cos(clock*.48+b.phase)*12*k;
+ function rgba(c,a){return "rgba("+c+","+Math.min(1,Math.max(0,a))+")";}
+ function nearGlass(a,b){return Math.max(a.x,b.x)>=lens.x-120&&Math.min(a.x,b.x)<=lens.x+lens.w+120&&Math.max(a.y,b.y)>=lens.y-120&&Math.min(a.y,b.y)<=lens.y+lens.h+120;}
+ function drawScene(glass){
+  const boost=glass?1.38:1,R=radius();
+  for(const e of edges.values()){
+   const a=visual(e.a),b=visual(e.b),dist=Math.hypot(a.x-b.x,a.y-b.y);
+   const k=Math.max(0,1-dist/R)*Math.min(e.a.alpha,e.b.alpha)*e.opacity;
+   if(k<.009||(glass&&!nearGlass(a,b)))continue;
+   const mx=(a.x+b.x)/2+Math.sin(clock*.48+e.a.phase)*12*k,my=(a.y+b.y)/2+Math.cos(clock*.48+e.b.phase)*12*k;
    ctx.beginPath();
    if(!glass){ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,b.x,b.y);}
    else{
-    const steps=Math.max(2,Math.ceil(Math.sqrt(e.d2)/8));
+    const steps=Math.max(3,Math.ceil(dist/5));
     for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
    }
-   ctx.strokeStyle=rgba(a.color,k*.34*boost);ctx.lineWidth=.55+k*.58;ctx.stroke();
+   ctx.strokeStyle=rgba(e.a.color,k*.34*boost);ctx.lineWidth=(.55+k*.58)*(glass?1.12:1);ctx.stroke();
   }
   for(const n of nodes){
-   const alpha=(n.alpha||0)*boost;if(alpha<.014)continue;
-   const p=point(n.x,n.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r,0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*.53);ctx.fill();
+   const alpha=n.alpha*boost;if(alpha<.014)continue;
+   const v=visual(n);if(glass&&!nearGlass(v,v))continue;
+   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*.53);ctx.fill();
   }
  }
  function roundedPath(r){
@@ -285,24 +341,43 @@ function initAmbientMesh(){
  }
  function draw(){
   if(dirty)updateLens();
-  const edges=meshConnections(nodes,radius(),4);
   ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
-  drawScene(edges,false);
+  drawScene(false);
   if(!lens||lens.x>=w||lens.y>=h||lens.x+lens.w<=0||lens.y+lens.h<=0)return;
-  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(edges,true);ctx.restore();
+  // Replace rather than overlay the original mesh under the glass; foreground content is unaffected.
+  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(true);ctx.restore();
  }
  function resize(){
-  w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;
+  const nw=canvas.clientWidth,nh=canvas.clientHeight;if(!nw||!nh)return;
+  const changed=nw!==w||nh!==h;w=nw;h=nh;
   const dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1500000/(w*h)));
-  canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-  nodes=[];dirty=true;updateLens();next=clock+rnd(5,8);if(w>32&&h>32){autonomous(true);advance(0);}draw();
+  const pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  dirty=true;updateLens();budget=clamp(budget,minBudget(),maxBudget());
+  if(!nodes.length&&!signals.length&&w>32&&h>32){startSignal(true);next=clock+rnd(5,8);}
+  if(changed)topologyAt=clock;draw();
  }
+ function resetStats(now=0){stats={start:now,draws:0,cost:0,raf:0,rafCount:0,lastRaf:0};}
  function tick(now){
-  frame=0;if(!active())return;if(!last)last=now;
+  frame=0;if(!active())return;
+  if(!stats.start)stats.start=now;
+  if(stats.lastRaf){stats.raf+=now-stats.lastRaf;stats.rafCount++;}
+  stats.lastRaf=now;
+  if(!last)last=now;
   const elapsed=now-last;if(elapsed>=1000/30-1){
-   last=now;const dt=Math.min(elapsed/1000,.07);clock+=dt;
-   if(clock>=next&&w>32&&h>32){const guides=new Set(nodes.filter(n=>n.guide).map(n=>n.guide));if(guides.size<(w<700?2:3))autonomous();next=clock+rnd(5,8);}
-   advance(dt);draw();
+   last=now;const start=performance.now(),dt=Math.min(elapsed/1000,.07);clock+=dt;
+   if(dirty)updateLens();
+   if(clock>=next&&w>32&&h>32){if(signals.length<(w<700?2:3))startSignal();next=clock+rnd(5,8);}
+   advance(dt);updateTopology(dt);draw();
+   stats.draws++;stats.cost+=performance.now()-start;
+  }
+  if(now-stats.start>=2400&&stats.draws>0){
+   const fps=stats.draws*1000/(now-stats.start),cost=stats.cost/stats.draws,rafMs=stats.raf/Math.max(1,stats.rafCount);
+   budget=meshBudgetStep(budget,minBudget(),maxBudget(),fps,cost,rafMs);
+   // Readable telemetry in DevTools; no polling/network logging.
+   canvas.dataset.meshBudget=String(budget);canvas.dataset.meshNodes=String(nodes.length);canvas.dataset.meshFps=fps.toFixed(1);canvas.dataset.meshFrameMs=cost.toFixed(1);
+   resetStats(now);
   }
   frame=requestAnimationFrame(tick);
  }
@@ -316,7 +391,7 @@ function initAmbientMesh(){
  },{passive:true});
  const leave=()=>{mouse.active=false;pointerReady=false;};
  document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
- function sync(){cancelAnimationFrame(frame);frame=0;last=0;leave();if(active()){resize();frame=requestAnimationFrame(tick);}else ctx.clearRect(0,0,w,h);}
+ function sync(){cancelAnimationFrame(frame);frame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);}else ctx.clearRect(0,0,w,h);}
  window.addEventListener("resize",()=>{if(active())resize();},{passive:true});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
