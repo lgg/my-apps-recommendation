@@ -637,8 +637,8 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
 .portrait[data-logo-event="showcase"] .cinema-update .hero-original-glyph{animation:hero-glyph-morph var(--scene-length) ease-in-out var(--scene-delay) both}
 .portrait[data-logo-event="showcase"] .cinema-update .hero-story-layer{animation:hero-scene-morph var(--scene-length) ease-in-out var(--scene-delay) both}
 .portrait[data-logo-event="showcase"] .cinema-update .hero-idle-glass{animation:hero-tile-decor var(--scene-length) ease-in-out var(--scene-delay) both}
-.portrait[data-logo-event="showcase"] :is(.story-win,.story-droid){animation:hero-story-swipe-out var(--scene-length) cubic-bezier(.45,.05,.22,1) var(--scene-delay) both}
-.portrait[data-logo-event="showcase"] :is(.story-mac,.story-ios){animation:hero-story-swipe-in var(--scene-length) cubic-bezier(.45,.05,.22,1) var(--scene-delay) both}
+.portrait[data-logo-event="showcase"] .story-win{animation:hero-story-swipe-out var(--scene-length) cubic-bezier(.45,.05,.22,1) var(--scene-delay) both}
+.portrait[data-logo-event="showcase"] .story-mac{animation:hero-story-swipe-in var(--scene-length) cubic-bezier(.45,.05,.22,1) var(--scene-delay) both}
 .portrait[data-logo-event="showcase"] .story-desktop-sweep{animation:hero-story-screen-scan 1.1s ease-in-out .55s both}
 .portrait[data-logo-event="showcase"] .story-import-card{animation:hero-story-card 1.2s cubic-bezier(.2,.8,.2,1) calc(var(--scene-delay) + var(--card-lag) + 580ms) both}
 .portrait[data-logo-event="showcase"] .story-import-rails{animation:hero-story-rails 1.1s linear calc(var(--scene-delay) + 350ms) both}
@@ -709,3 +709,32 @@ body.catalog-page:has(.qr-preview[open]){overflow:hidden}
    raster per frame. Use the existing per-tile shadows while it is animated. */
 .portrait[data-logo-event="showcase"] .hero-original-grid{filter:none}
 .portrait[data-logo-event="showcase"] .hero-idle-glass path{animation-play-state:paused}
+
+/* Mobile chapter: two contiguous, clipped screen surfaces and platform-specific
+   miniature interactions. Every track shares the existing 3.4 s mobile clock. */
+.hero-logo-art :is(.story-android-home,.story-android-drawer,.story-ios-home,.story-ios-sheet,.story-ios-dock,.story-ios-island){transform-box:fill-box;transform-origin:center}
+.hero-logo-art .story-android-progress{transform-box:fill-box;transform-origin:left center}
+.hero-logo-art .story-ios-tick{stroke-dasharray:1;stroke-dashoffset:1}
+.hero-logo-art .story-android-drawer,.hero-logo-art .story-ios-sheet{opacity:0}
+.portrait[data-logo-event="showcase"] .story-droid{animation:hero-mobile-swipe-out var(--scene-length) linear var(--scene-delay) both}
+.portrait[data-logo-event="showcase"] .story-ios{animation:hero-mobile-swipe-in var(--scene-length) linear var(--scene-delay) both}
+@keyframes hero-mobile-swipe-out{0%,43%{opacity:1;transform:translateX(0);animation-timing-function:cubic-bezier(.45,.05,.22,1)}57%{opacity:1;transform:translateX(calc(var(--story-swipe,1)*-60px))}58%,100%{opacity:0;transform:translateX(calc(var(--story-swipe,1)*-60px))}}
+@keyframes hero-mobile-swipe-in{0%,42.9%{opacity:0;transform:translateX(calc(var(--story-swipe,1)*60px))}43%{opacity:1;transform:translateX(calc(var(--story-swipe,1)*60px));animation-timing-function:cubic-bezier(.45,.05,.22,1)}57%,100%{opacity:1;transform:translateX(0)}}
+.portrait[data-logo-event="showcase"] .story-android-home{animation:hero-mobile-home var(--scene-length) ease-in-out var(--scene-delay) both}
+@keyframes hero-mobile-home{0%,23%{transform:none;opacity:1}32%,100%{transform:translateY(-5px) scale(.94);opacity:.28}}
+.portrait[data-logo-event="showcase"] .story-android-drawer{animation:hero-mobile-drawer var(--scene-length) cubic-bezier(.2,.8,.2,1) var(--scene-delay) both}
+@keyframes hero-mobile-drawer{0%,20%{opacity:0;transform:translateY(19px) scale(.91)}31%{opacity:1;transform:translateY(-1px) scale(1.01)}36%,100%{opacity:1;transform:none}}
+.portrait[data-logo-event="showcase"] .story-android-progress{animation:hero-mobile-progress var(--scene-length) linear var(--scene-delay) both}
+@keyframes hero-mobile-progress{0%,30%{scale:0 1}42%,100%{scale:1 1}}
+.portrait[data-logo-event="showcase"] .story-ios-home{animation:hero-mobile-ios-home var(--scene-length) ease-in-out var(--scene-delay) both}
+@keyframes hero-mobile-ios-home{0%,58%{opacity:1;transform:none}68%,82%{opacity:.42;transform:scale(.94)}92%,100%{opacity:1;transform:none}}
+.portrait[data-logo-event="showcase"] .story-ios-sheet{animation:hero-mobile-ios-sheet var(--scene-length) ease-in-out var(--scene-delay) both}
+@keyframes hero-mobile-ios-sheet{0%,59%{opacity:0;transform:translateY(16px) scale(.72)}68%,80%{opacity:1;transform:none}91%,100%{opacity:0;transform:translateY(12px) scale(.82)}}
+.portrait[data-logo-event="showcase"] .story-ios-dock{animation:hero-mobile-ios-dock var(--scene-length) ease-in-out var(--scene-delay) both}
+@keyframes hero-mobile-ios-dock{0%,59%{transform:none}68%,80%{transform:translateY(3px) scale(.94)}92%,100%{transform:none}}
+.portrait[data-logo-event="showcase"] .story-ios-island{animation:hero-mobile-island var(--scene-length) ease-in-out var(--scene-delay) both}
+@keyframes hero-mobile-island{0%,61%{transform:none}68%,80%{transform:scaleX(1.38)}91%,100%{transform:none}}
+.portrait[data-logo-event="showcase"] .story-ios-tick{animation:hero-mobile-tick var(--scene-length) ease-out var(--scene-delay) both}
+@keyframes hero-mobile-tick{0%,68%{stroke-dashoffset:1}76%,100%{stroke-dashoffset:0}}
+.portrait[data-logo-event="showcase"] .story-mobile-swipe-glint{animation:hero-mobile-glint var(--scene-length) linear var(--scene-delay) both}
+@keyframes hero-mobile-glint{0%,43%{opacity:0;transform:translateX(calc(30px + var(--story-swipe,1)*30px));animation-timing-function:cubic-bezier(.45,.05,.22,1)}46%{opacity:.55}57%,100%{opacity:0;transform:translateX(calc(30px - var(--story-swipe,1)*30px))}}
