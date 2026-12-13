@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://github.com/lgg/my-apps-recommendation"><img src="assets/icon.svg" width="180" alt="LGG Recommended Apps repository"></a>
+  <p><a href="https://github.com/lgg/my-apps-recommendation"><img src="assets/icon.svg" width="180" alt="LGG Recommended Apps repository"></a></p>
   <p><a href="https://github.com/lgg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/lgg-dark.svg"><img src="assets/readme/lgg-light.svg" width="45" height="35" alt="lgg"></picture></a> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-dark.svg"><img src="assets/readme/title-light.svg" width="274" height="39" alt="Recommended Apps"></picture><br>
   One collection. All your devices.</p>
 </div>
