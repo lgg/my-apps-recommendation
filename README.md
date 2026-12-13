@@ -21,9 +21,12 @@
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/action-updainium.svg" width="244" height="36" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></p>
-  <br>
-  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a></p>
+  <table align="center">
+    <tr>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/#windows"><img src="assets/readme/platform-windows.svg" width="244" height="64" alt="Windows"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=windows"><img src="assets/readme/action-updainium.svg" width="244" height="36" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></td>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for Windows source"></a></td>
+    </tr>
+  </table>
 </div>
 
 ```text
@@ -33,9 +36,12 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/#macos"><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="assets/readme/action-updainium.svg" width="244" height="36" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></p>
-  <br>
-  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a></p>
+  <table align="center">
+    <tr>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/#macos"><img src="assets/readme/platform-macos.svg" width="244" height="64" alt="macOS"></a><br><a href="https://github.com/lgg/Updainium"><img src="assets/readme/manager-updainium.svg" width="244" height="36" alt="Use Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=macos"><img src="assets/readme/action-updainium.svg" width="244" height="36" alt="Add to Updainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></td>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/sources/updainium.json"><img src="assets/qr-updainium.svg" width="225" height="225" alt="QR code for macOS source"></a></td>
+    </tr>
+  </table>
 </div>
 
 ```text
@@ -45,9 +51,12 @@ https://lgg.github.io/my-apps-recommendation/sources/updainium.json
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/#android"><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"></a><br><a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="244" height="36" alt="Use Obtainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=obtainium"><img src="assets/readme/action-obtainium.svg" width="244" height="36" alt="Import into Obtainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></p>
-  <br>
-  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="225" height="225" alt="QR code for Android source"></a></p>
+  <table align="center">
+    <tr>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/#android"><img src="assets/readme/platform-android.svg" width="244" height="64" alt="Android"></a><br><a href="https://github.com/ImranR98/Obtainium"><img src="assets/readme/manager-obtainium.svg" width="244" height="36" alt="Use Obtainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=obtainium"><img src="assets/readme/action-obtainium.svg" width="244" height="36" alt="Import into Obtainium"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></td>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/sources/obtainium.json"><img src="assets/qr-obtainium.svg" width="225" height="225" alt="QR code for Android source"></a></td>
+    </tr>
+  </table>
 </div>
 
 ```text
@@ -57,9 +66,12 @@ https://lgg.github.io/my-apps-recommendation/sources/obtainium.json
 ---
 
 <div align="center">
-  <p><a href="https://lgg.github.io/my-apps-recommendation/#ios"><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"></a><br><a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="174" height="36" alt="LiveContainer"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=livecontainer"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to LiveContainer"></a><br><a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="174" height="36" alt="AltStore Classic"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altstore"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to AltStore Classic"></a><br><a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="174" height="36" alt="SideStore"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=sidestore"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to SideStore"></a><br><a href="https://github.com/claration/feather"><img src="assets/readme/manager-feather.svg" width="174" height="36" alt="Feather"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=feather"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to Feather"></a><br><a href="https://github.com/mirazbakis/AltLoad"><img src="assets/readme/manager-altload.svg" width="174" height="36" alt="AltLoad"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altload"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to AltLoad"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></p>
-  <br>
-  <p><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="225" height="225" alt="QR code for iOS source"></a></p>
+  <table align="center">
+    <tr>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/#ios"><img src="assets/readme/platform-ios.svg" width="244" height="64" alt="iOS"></a><br><a href="https://github.com/LiveContainer/LiveContainer"><img src="assets/readme/manager-livecontainer.svg" width="174" height="36" alt="LiveContainer"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=livecontainer"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to LiveContainer"></a><br><a href="https://github.com/altstoreio/AltStore"><img src="assets/readme/manager-altstore.svg" width="174" height="36" alt="AltStore Classic"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altstore"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to AltStore Classic"></a><br><a href="https://github.com/SideStore/SideStore"><img src="assets/readme/manager-sidestore.svg" width="174" height="36" alt="SideStore"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=sidestore"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to SideStore"></a><br><a href="https://github.com/claration/feather"><img src="assets/readme/manager-feather.svg" width="174" height="36" alt="Feather"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=feather"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to Feather"></a><br><a href="https://github.com/mirazbakis/AltLoad"><img src="assets/readme/manager-altload.svg" width="174" height="36" alt="AltLoad"></a><a href="https://lgg.github.io/my-apps-recommendation/open.html?app=altload"><img src="assets/readme/action-ios-add.svg" width="70" height="36" alt="Add to AltLoad"></a><br><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/readme/action-json.svg" width="244" height="36" alt="Open JSON"></a></td>
+      <td align="center" valign="middle"><a href="https://lgg.github.io/my-apps-recommendation/sources/altstore.json"><img src="assets/qr-altstore.svg" width="225" height="225" alt="QR code for iOS source"></a></td>
+    </tr>
+  </table>
 </div>
 
 ```text
