@@ -123,3 +123,28 @@ test("desktop layout reserves the measured tallest platform without changing mob
  assert.match(js,/consoleEl.style.removeProperty\("--catalog-panel-height"\)/);
  assert.match(css,/@media\(min-width:701px\)\{\s*\.catalog-page \.console>\.panel:not\(\.catalog-panel-probe\)\{min-height:var\(--catalog-panel-height,0px\);align-content:center\}/);
 });
+
+test("Android reserves the same desktop note row without exposing its placeholder",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const css=fs.readFileSync(path.join(__dirname,"../style.css"),"utf8");
+ const context=vm.createContext({isDesktopCollection:p=>p==="windows"||p==="macos"});
+ vm.runInContext(js.slice(js.indexOf("function setPlatformNote("),js.indexOf("async function select(")),context);
+ const note=()=>({attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
+ const win=note(),android=note(),ios=note();
+ context.setPlatformNote(win,"windows");context.setPlatformNote(android,"android");context.setPlatformNote(ios,"ios");
+ assert.equal(win.textContent,android.textContent);assert.equal(android.hidden,false);
+ assert.equal(android.attrs["aria-hidden"],"true");assert.equal(ios.hidden,true);
+ assert.match(css,/\.panel\[data-active-platform="android"\]\{\s*grid-template-areas:"manager manager" "qr info" "qr note";align-items:start/);
+ assert.match(css,/\.panel\[data-active-platform="android"\] \.note\{visibility:hidden\}/);
+});
+test("contact trails are faster connected ambient strips, not isolated drawn beams",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ assert.match(js,/speed=rnd\(690,835\)/);
+ assert.match(js,/trail:rnd\(230,410\),contact:true/);
+ assert.match(js,/s.contact\?contactRoom\(\):room\("ambient"\)/);
+ assert.match(js,/contact:!!s.contact/);
+ assert.match(js,/const limit=w<700\?20:36/);
+ assert.ok(!js.includes("for(const ray of wave.rays)"));
+});
