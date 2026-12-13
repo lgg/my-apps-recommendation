@@ -70,7 +70,7 @@ function toast(s){$("toast").textContent=s;clearTimeout(toastTimer);toastTimer=s
 $("copy").addEventListener("click",async()=>{const el=$("source");try{await navigator.clipboard.writeText(el.value);toast("Source URL copied");}catch{el.focus();el.select();try{if(document.execCommand("copy"))toast("Source URL copied");else toast("Select and copy the URL");}catch{toast("Select and copy the URL");}}});
 window.addEventListener("hashchange",()=>select(currentHash()||detect()));
 
-// Pointer lighting from lgg.github.io's flowGlassAction; only a translated highlight is updated.
+// Pointer lighting and contact feedback share the same glass action surfaces.
 const motionReduced=matchMedia("(prefers-reduced-motion: reduce)");
  // Gesture motion is separate from the selected-state styling and existing SVG hover timelines.
  const tabMotionState=new WeakMap();
@@ -204,6 +204,40 @@ function flowGlassAction(a){
  return a;
 }
 for(const el of document.querySelectorAll(".catalog-hero .follow,.tabs button,.copy,.windows-manager,.ios-manager,.collection-customize"))flowGlassAction(el);
+
+// A single delegated activation covers static and dynamically rebuilt main-screen buttons.
+// Native link, dialog and keyboard actions remain immediate; modal controls keep their own art.
+const glassPressAnimations=new WeakMap();
+function glassContactPoint(event,rect){
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ return event.detail>0&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)
+  ?{x:clamp(event.clientX,rect.left,rect.right),y:clamp(event.clientY,rect.top,rect.bottom)}
+  :{x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+}
+document.addEventListener("click",event=>{
+ const action=event.target.closest?.(".flow-glass-action");
+ if(!action||!action.closest(".catalog-main,.catalog-top")||action.closest("dialog")||action.matches(":disabled,[aria-disabled=true]")||event.button!==0||motionReduced.matches)return;
+ const rect=action.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const point=glassContactPoint(event,rect),x=point.x-rect.left,y=point.y-rect.top;
+ const previous=glassPressAnimations.get(action);if(previous){previous.motion.cancel();previous.layer.remove();}
+ const layer=document.createElement("span");layer.className="flow-contact-layer";layer.setAttribute("aria-hidden","true");
+ layer.style.setProperty("--contact-x",x+"px");layer.style.setProperty("--contact-y",y+"px");
+ layer.style.setProperty("--contact-size",2*Math.max(Math.hypot(x,y),Math.hypot(rect.width-x,y),Math.hypot(x,rect.height-y),Math.hypot(rect.width-x,rect.height-y))+"px");
+ action.prepend(layer);
+ const tilt=(x/rect.width-.5)*2;
+ const motion=action.animate([
+  {scale:".975",translate:"0 1px",offset:0},
+  {scale:".955 1.035",translate:(tilt*-1.5)+"px 1.4px",offset:.16},
+  {scale:"1.035 .985",translate:(tilt*1.1)+"px -1px",offset:.36},
+  {scale:".992 1.008",translate:(tilt*-.45)+"px .35px",offset:.62},
+  {scale:"1",translate:"0 0",offset:1}
+ ],{duration:510,easing:"cubic-bezier(.2,.7,.25,1)"});
+ const current={motion,layer};glassPressAnimations.set(action,current);
+ const cleanup=()=>{if(glassPressAnimations.get(action)===current){layer.remove();glassPressAnimations.delete(action);}};
+ layer.addEventListener("animationend",e=>{if(e.animationName==="flow-contact-life")cleanup();});
+ layer.addEventListener("animationcancel",cleanup);
+ window.dispatchEvent(new CustomEvent("catalog-glass-contact",{detail:point}));
+},{capture:true});
 const portrait=document.querySelector(".portrait"),portraitLight=portrait.querySelector(".portrait-reflection");
 let portraitFrame=0,portraitBounds=null,portraitPoint=null;
 const portraitCells=[...portrait.querySelectorAll(".hero-logo-cell")],portraitCellCenters=[[.30,.35],[.59,.31],[.34,.63],[.63,.60]];
@@ -402,11 +436,20 @@ function meshBudgetStep(budget,min,max,fps,cost,rafMs){
  return budget;
 }
 
+// A traveling radial front displaces the existing connected mesh, not a second canvas.
+function meshContactForce(x,y,wave){
+ const dx=x-wave.x,dy=y-wave.y,d=Math.hypot(dx,dy);
+ const front=wave.age*720,band=92;
+ const envelope=Math.max(0,1-Math.abs(d-front)/band);
+ const fade=Math.max(0,1-wave.age/wave.life);
+ const strength=envelope*envelope*fade;
+ return {x:d>1?dx/d*strength*94:0,y:d>1?dy/d*strength*94:0,light:strength};
+}
 function initAmbientMesh(){
  const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
  const card=document.querySelector(".catalog-page .console");
  const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
- let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],lens=null,dirty=true,id=0;
+ let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],signals=[],contacts=[],lens=null,dirty=true,id=0;
  let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
  let logoNext=performance.now()+600+Math.random()*650,logoEvent=null,logoCount=0,logoSent=0,logoFrame=0;
  const logoDuration=16.95,logoRelease=15.48;
@@ -502,8 +545,25 @@ function initAmbientMesh(){
    pushNode({kind:"pointer",x:x+Math.cos(angle)*spread,y:y+Math.sin(angle)*spread,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,life:rnd(3.2,5.5),phase:rnd(0,Math.PI*2),color,r:rnd(.6,1.5),strength:rnd(.85,1.2)});
   }
  }
+ function startContact(x,y){
+  if(!active()||!w||!h)return;
+  const life=Math.min(1.7,Math.max(.85,Math.hypot(Math.max(x,w-x),Math.max(y,h-y))/720+.12));
+  const rays=Array.from({length:w<700?5:7},(_,i)=>{
+   const angle=i/(w<700?5:7)*Math.PI*2+rnd(-.19,.19);
+   return {angle,bend:rnd(-.22,.22),length:rnd(48,105),speed:rnd(490,740),color:pick(palette)};
+  });
+  contacts.push({x,y,age:0,life,rays});if(contacts.length>4)contacts.shift();
+  const count=Math.min(room("pointer"),w<700?7:10);
+  for(let i=0;i<count;i++){
+   const angle=i/count*Math.PI*2+rnd(-.25,.25),speed=rnd(85,170);
+   pushNode({kind:"pointer",x:x+Math.cos(angle)*9,y:y+Math.sin(angle)*9,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:.05,life:rnd(.85,1.55),phase:rnd(0,Math.PI*2),color:pick(palette),r:rnd(.8,1.65),strength:1.2});
+  }
+ }
+ window.addEventListener("catalog-glass-contact",e=>{const {x,y}=e.detail;if(Number.isFinite(x)&&Number.isFinite(y))startContact(x,y);});
  function advance(dt){
   const now=performance.now();
+  for(const wave of contacts)wave.age+=dt;
+  contacts=contacts.filter(wave=>wave.age<wave.life);
   for(const s of signals){
    s.head=s.logo?Math.max(s.head,(now-s.launchedAt)/1000*s.speed):s.head+s.speed*dt;
    emitSignal(s);
@@ -520,7 +580,10 @@ function initAmbientMesh(){
    const x=n.kind==="ambient"?n.baseX:n.x,y=n.kind==="ambient"?n.baseY:n.y;
    let dx=0,dy=0;
    if(mouse.active){const mx=x-mouse.x,my=y-mouse.y,d=Math.hypot(mx,my);if(d>1&&d<155){const f=(1-d/155)**1.55*73;dx=mx/d*f;dy=my/d*f;if(n.kind==="pointer"){n.vx+=mx/d*f*.32*dt;n.vy+=my/d*f*.32*dt;}}}
-   const ease=1-Math.exp(-dt*9);n.dx+=(dx-n.dx)*ease;n.dy+=(dy-n.dy)*ease;
+   let contactLight=0;
+   for(const wave of contacts){const force=meshContactForce(x,y,wave);dx+=force.x;dy+=force.y;contactLight=Math.max(contactLight,force.light);}
+   const ease=1-Math.exp(-dt*9);n.dx+=(clamp(dx,-135,135)-n.dx)*ease;n.dy+=(clamp(dy,-135,135)-n.dy)*ease;
+   n.contactLight=contactLight;
    const t=clamp(n.age/n.life,0,1);n.alpha=Math.min(1,t*9)*(1-t)**.9*n.strength;
   }
   nodes=nodes.filter(n=>n.age<n.life);
@@ -556,7 +619,23 @@ function initAmbientMesh(){
     const steps=Math.max(3,Math.ceil(dist/5));
     for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
    }
-   ctx.strokeStyle=rgba(e.a.color,k*.34*boost);ctx.lineWidth=(.55+k*.58)*(glass?1.22:1);ctx.stroke();
+   const contactLight=Math.max(e.a.contactLight||0,e.b.contactLight||0);
+   ctx.strokeStyle=rgba(e.a.color,k*(.34+contactLight*.95)*boost);ctx.lineWidth=(.55+k*.58+contactLight*.95)*(glass?1.22:1);ctx.stroke();
+  }
+  // Short irregular light trails spread from the touch along the same refracted scene.
+  for(const wave of contacts){
+   const fade=Math.max(0,1-wave.age/wave.life);
+   for(const ray of wave.rays){
+    const distance=wave.age*ray.speed,tail=Math.max(0,distance-ray.length);
+    const at=d=>({x:wave.x+Math.cos(ray.angle)*d+Math.cos(ray.angle+Math.PI/2)*Math.sin(d/95)*ray.bend*d*.24,y:wave.y+Math.sin(ray.angle)*d+Math.sin(ray.angle+Math.PI/2)*Math.sin(d/95)*ray.bend*d*.24});
+    const a=at(tail),b=at(distance);if(glass&&!nearGlass(a,b))continue;
+    for(let i=0;i<7;i++){
+     const p=at(tail+(distance-tail)*i/7),q=at(tail+(distance-tail)*(i+1)/7),v=point(p.x,p.y,glass),u=point(q.x,q.y,glass),k=(i+1)/7;
+     ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(u.x,u.y);
+     ctx.strokeStyle=rgba(ray.color,fade*k*.19*boost);ctx.lineWidth=3.1*k;ctx.stroke();
+     ctx.strokeStyle=rgba(ray.color,fade*k*.69*boost);ctx.lineWidth=.55+k*.8;ctx.stroke();
+    }
+   }
   }
   // A recognizable moving packet: launch sparks, a graduated beam and
   // two small accompanying flecks, all rendered in the same refracted mesh.
@@ -593,7 +672,7 @@ function initAmbientMesh(){
   for(const n of nodes){
    const alpha=n.alpha*boost;if(alpha<.014)continue;
    const v=visual(n);if(glass&&!nearGlass(v,v))continue;
-   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53));ctx.fill();
+   const p=point(v.x,v.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r*(glass?1.14:1),0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*(glass?.65:.53)+(n.contactLight||0)*alpha*.35);ctx.fill();
   }
  }
  function roundedPath(r){
@@ -656,7 +735,7 @@ function initAmbientMesh(){
  const leave=()=>{mouse.active=false;pointerReady=false;};
  document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
  function logoTick(){logoFrame=0;if(!active())return;advanceLogo();logoFrame=requestAnimationFrame(logoTick);}
- function sync(){cancelAnimationFrame(frame);cancelAnimationFrame(logoFrame);frame=0;logoFrame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);logoFrame=requestAnimationFrame(logoTick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo);ctx.clearRect(0,0,w,h);}}
+ function sync(){cancelAnimationFrame(frame);cancelAnimationFrame(logoFrame);frame=0;logoFrame=0;last=0;leave();resetStats();if(active()){resize();frame=requestAnimationFrame(tick);logoFrame=requestAnimationFrame(logoTick);}else{clearLogo();portrait.querySelector(".hero-logo-port").classList.remove("is-sending");logoNext=performance.now()+rnd(1500,3500);signals=signals.filter(s=>!s.logo);contacts=[];ctx.clearRect(0,0,w,h);}}
  window.addEventListener("resize",()=>{if(active())resize();},{passive:true});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();

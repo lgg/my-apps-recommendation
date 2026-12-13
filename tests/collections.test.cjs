@@ -72,3 +72,26 @@ test("held close glyph uses visible lateral travel and a stronger pulse without 
  assert.match(stress,/scale\(\.99\)/);
  assert.match(stress,/0%,100%\{transform:translate\(0,0\) rotate\(0\) scale\(1\.06\)\}/);
 });
+
+test("glass contact uses the actual pointer or keyboard center and a decaying traveling mesh front",()=>{
+ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+ const js=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+ const css=fs.readFileSync(path.join(__dirname,"../style.css"),"utf8");
+ const context=vm.createContext({});
+ for(const [name,next] of [["glassContactPoint","document.addEventListener"],["meshContactForce","function initAmbientMesh"]]){
+  const start=js.indexOf("function "+name+"("),end=js.indexOf(next,start);
+  vm.runInContext(js.slice(start,end),context);
+ }
+ const r={left:10,top:20,right:110,bottom:60,width:100,height:40};
+ const point=context.glassContactPoint({detail:1,clientX:35,clientY:45},r);
+ assert.equal(point.x,35);assert.equal(point.y,45);
+ const center=context.glassContactPoint({detail:0,clientX:0,clientY:0},r);
+ assert.equal(center.x,60);assert.equal(center.y,40);
+ const wave={x:0,y:0,age:.2,life:1};
+ assert.ok(context.meshContactForce(144,0,wave).x>50);
+ assert.equal(context.meshContactForce(144,0,wave).y,0);
+ assert.equal(context.meshContactForce(400,0,wave).light,0);
+ assert.equal(context.meshContactForce(720,0,{...wave,age:1}).light,0);
+ assert.match(js,/contacts.length>4/);
+ assert.match(css,/animation:flow-contact-ring/);
+});
