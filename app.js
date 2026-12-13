@@ -172,63 +172,19 @@ function initConsoleLight(){
 initConsoleLight();
 
 
-function meshRouteGeometry(w,h,random=Math.random){
- const step=Math.max(26,Math.min(48,Math.round(Math.min(w,h)/19)));
- const cols=Math.max(3,Math.floor(w/step)),rows=Math.max(3,Math.floor(h/step));
- const sx=w/cols,sy=h/rows;
- const rnd=(a,b)=>a+random()*(b-a),int=(a,b)=>Math.floor(rnd(a,b+1));
- const side=int(0,3),endSide=(side+int(1,3))%4;
- function gate(s){return s===0?[0,int(1,rows-1)]:s===1?[cols,int(1,rows-1)]:s===2?[int(1,cols-1),0]:[int(1,cols-1),rows];}
- const start=gate(side),end=gate(endSide);
- const point=([x,y])=>({x:x*sx,y:y*sy});
- const outside=(p,s)=>({x:p.x+(s===0?-32:s===1?32:0),y:p.y+(s===2?-32:s===3?32:0)});
- const cells=[start],seen=new Set([start.join(":")]);
- let current=start,previousAxis=-1,run=0;
- // Walk on a shared lattice. A weighted step prefers progress, but forces turns and avoids revisits.
- for(let k=0;k<cols+rows+18;k++){
-  if(current[0]===end[0]&&current[1]===end[1])break;
-  const before=Math.abs(current[0]-end[0])+Math.abs(current[1]-end[1]);
-  const options=[];
-  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const cell=[current[0]+dx,current[1]+dy],axis=dx?0:1;
-   if(cell[0]<0||cell[0]>cols||cell[1]<0||cell[1]>rows||seen.has(cell.join(":")))continue;
-   const after=Math.abs(cell[0]-end[0])+Math.abs(cell[1]-end[1]);
-   const boundary=cell[0]===0||cell[0]===cols||cell[1]===0||cell[1]===rows;
-   if(boundary&&after!==0)continue;
-   const weight=(after<before?5:1.35)*(axis===previousAxis?(run>=2?.10:.70):2.5);
-   options.push({cell,axis,weight});
+function meshConnections(nodes,radius,maxLinks=4){
+ const edges=[],degree=new Uint8Array(nodes.length),rr=radius*radius;
+ // The Boloto Space approach: connect nearby moving vertices, not predetermined routes.
+ for(let i=0;i<nodes.length;i++){
+  const a=nodes[i],candidates=[];
+  for(let j=i+1;j<nodes.length;j++){
+   const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+   if(d2<rr&&d2>9)candidates.push({i,j,d2});
   }
-  if(!options.length)break;
-  let roll=random()*options.reduce((n,o)=>n+o.weight,0),chosen=options[options.length-1];
-  for(const o of options){roll-=o.weight;if(roll<=0){chosen=o;break;}}
-  run=chosen.axis===previousAxis?run+1:1;previousAxis=chosen.axis;
-  current=chosen.cell;cells.push(current);seen.add(current.join(":"));
+  candidates.sort((a,b)=>a.d2-b.d2);
+  for(const e of candidates){if(degree[i]>=maxLinks)break;if(degree[e.j]>=maxLinks)continue;edges.push(e);degree[i]++;degree[e.j]++;}
  }
- // Finish via lattice cells rather than a single diagonal jump.
- let axis=previousAxis===0?1:0;
- while(current[0]!==end[0]||current[1]!==end[1]){
-  if(current[axis]===end[axis])axis=1-axis;
-  const next=current.slice();next[axis]+=Math.sign(end[axis]-current[axis]);current=next;cells.push(current);axis=1-axis;
- }
- const points=[outside(point(start),side),...cells.map(point),outside(point(end),endSide)];
- const segments=[];let total=0;
- for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len<.1)continue;segments.push({a,b,len,from:total});total+=len;}
- const branches=[];
- for(let i=2;i<cells.length-2&&branches.length<8;i++){
-  if(random()>.42)continue;
-  const a=cells[i],p=cells[i-1],axis=a[0]!==p[0]?1:0,sign=random()<.5?-1:1;
-  const fork=[a.slice()];let b=a.slice();
-  for(let k=0;k<int(2,4);k++){
-   const next=b.slice(),direction=k===0?axis:random()<.65?1-axis:axis;
-   next[direction]+=k===0?sign:random()<.5?-1:1;
-   if(next[0]<=0||next[0]>=cols||next[1]<=0||next[1]>=rows||fork.some(v=>v[0]===next[0]&&v[1]===next[1]))break;
-   fork.push(next);b=next;
-  }
-  if(fork.length<2)continue;
-  const at=segments[i].from+segments[i].len;
-  branches.push({points:fork.map(point),at});
- }
- return {segments,branches,total};
+ return edges;
 }
 
 function meshRefractPoint(x,y,r){
@@ -247,117 +203,122 @@ function meshRefractPoint(x,y,r){
 function initAmbientMesh(){
  const canvas=$("ambient-mesh"),ctx=canvas.getContext("2d");if(!ctx)return;
  const card=document.querySelector(".catalog-page .console");
- const colors=["139,168,200","161,155,196","115,177,177","191,196,211"];
- let w=0,h=0,frame=0,last=0,clock=0,next=0,routes=[],sparks=[],lens=null,geometryDirty=true;
- const mouse={x:0,y:0,tx:0,ty:0,active:false,strength:0,kick:0};
+ const palette=["176,193,215","154,189,190","179,173,207","193,202,214"];
+ let w=0,h=0,frame=0,last=0,clock=0,next=0,nodes=[],lens=null,dirty=true;
+ let lastSpawn=-Infinity,lastX=0,lastY=0,pointerReady=false;
+ const mouse={x:0,y:0,active:false};
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- function route(){return {...meshRouteGeometry(w,h),speed:rnd(85,145),head:0,color:pick(colors),trail:rnd(280,430)};}
- function dot(x,y,r,c,a){ctx.fillStyle="rgba("+c+","+a+")";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
- function pos(s,d){const t=clamp((d-s.from)/s.len,0,1);return {x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t};}
- function repel(x,y){
-  if(mouse.strength<.005)return {x,y};
-  const dx=x-mouse.x,dy=y-mouse.y,d=Math.hypot(dx,dy),radius=142;
-  if(d>=radius||d<.01)return {x,y};
-  const force=(1-d/radius)**2*(45+mouse.kick*24)*mouse.strength;
-  return {x:x+dx/d*force,y:y+dy/d*force};
- }
- function mapPoint(x,y,glass){
-  const p=repel(x,y);
-  return glass?meshRefractPoint(p.x,p.y,lens):p;
- }
- // Subdivide every segment so lens edges and cursor displacement curve the actual lines.
- function stroke(a,b,color,alpha,width,glass){
-  const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/7));
-  ctx.beginPath();
-  for(let i=0;i<=n;i++){const t=i/n,p=mapPoint(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,glass);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
-  ctx.strokeStyle="rgba("+color+","+alpha+")";ctx.lineWidth=width;ctx.stroke();
- }
- function drawScene(glass){
-  const gain=glass?1.18:1;
-  function node(p,r,c,a){const q=mapPoint(p.x,p.y,glass);dot(q.x,q.y,r,c,Math.min(1,a*gain));}
-  function line(a,b,c,alpha,width=1){stroke(a,b,c,Math.min(1,alpha*gain),width,glass);}
-  for(const r of routes){
-   const head=r.head,tail=head-r.trail;
-   for(const s of r.segments){
-    const from=Math.max(s.from,tail),to=Math.min(s.from+s.len,head);if(to<=from)continue;
-    const a=pos(s,from),b=pos(s,to),opacity=clamp((to-tail)/r.trail,0,1);
-    line(a,b,r.color,.07+opacity*.14,3);line(a,b,r.color,.10+opacity*.52,.9);
-    if(head>=s.from&&head<s.from+s.len){node(b,4,r.color,.14);node(b,1.9,r.color,.9);}
-    if(to===s.from+s.len)node(b,1.4,r.color,opacity*.55);
-   }
-   for(const branch of r.branches){
-    const age=head-branch.at;if(age<0||age>r.trail)continue;
-    const fade=(1-age/r.trail)*Math.min(1,age/22);
-    let remaining=age*1.25;
-    for(let i=1;i<branch.points.length&&remaining>0;i++){
-     const a=branch.points[i-1],b=branch.points[i],len=Math.hypot(b.x-a.x,b.y-a.y),t=Math.min(1,remaining/len),p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
-     line(a,p,r.color,.34*fade,.85);node(p,1.3,r.color,.55*fade);remaining-=len;
-    }
-   }
+ const limit=()=>w<700?48:78, radius=()=>Math.min(190,Math.max(108,Math.min(w,h)*.21));
+ function active(){return !document.hidden&&!motionReduced.matches&&!flowLensReduced.matches;}
+ function pushNode(n){if(nodes.length>=limit()){const oldest=nodes.findIndex(v=>v.kind==="pointer");if(oldest<0)return;nodes.splice(oldest,1);}nodes.push(n);}
+ function edge(side){return side===0?{x:-90,y:rnd(h*.15,h*.85)}:side===1?{x:w+90,y:rnd(h*.15,h*.85)}:side===2?{x:rnd(w*.15,w*.85),y:-90}:{x:rnd(w*.15,w*.85),y:h+90};}
+ function autonomous(initial=false){
+  const side=Math.floor(rnd(0,4)),endSide=(side+Math.floor(rnd(1,4)))%4,a=edge(side),b=edge(endSide);
+  // Guide some clusters across the actual glass instead of hugging the screen perimeter.
+  const target=lens&&Math.random()<.78?{x:lens.x+lens.w*rnd(.2,.8),y:lens.y+lens.h*rnd(.2,.8)}:{x:w*rnd(.25,.75),y:h*rnd(.25,.75)};
+  const color=pick(palette),duration=rnd(13,20),size=Math.min(radius()*.92,140),count=w<700?12:19;
+  const guide={a,b,target,duration,age:initial?duration*.37:0};
+  for(let i=0;i<count;i++){
+   const angle=rnd(0,Math.PI*2),spread=Math.sqrt(Math.random())*size;
+   const node={kind:"ambient",guide,ox:Math.cos(angle)*spread,oy:Math.sin(angle)*spread,phase:rnd(0,Math.PI*2),age:guide.age,life:duration,color,r:rnd(.65,1.65),strength:rnd(.7,1.2),x:a.x,y:a.y};
+   pushNode(node);
   }
-  for(const s of sparks){
-   const a={x:s.x-s.vx*.12,y:s.y-s.vy*.12},b={x:s.x,y:s.y},alpha=clamp(s.life/s.max,0,1)*.52;
-   line(a,b,s.color,alpha,1);node(b,1.6,s.color,alpha);
+ }
+ function spawnAt(x,y,dx,dy){
+  const count=w<700?3:5,color=pick(palette),direction=Math.atan2(dy,dx);
+  for(let i=0;i<count;i++){
+   const angle=direction+i/count*Math.PI*2+rnd(-.35,.35),spread=rnd(8,40),speed=rnd(20,62);
+   pushNode({kind:"pointer",x:x+Math.cos(angle)*spread,y:y+Math.sin(angle)*spread,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,life:rnd(3.2,5.5),phase:rnd(0,Math.PI*2),color,r:rnd(.6,1.5),strength:rnd(.85,1.2)});
   }
+ }
+ function advance(dt){
+  const guides=new Set();
+  for(const n of nodes)if(n.guide)guides.add(n.guide);
+  for(const g of guides)g.age+=dt;
+  for(const n of nodes){
+   n.age+=dt;
+   if(n.guide){
+    const g=n.guide,t=clamp(g.age/g.duration,0,1),u=1-t;
+    // Quadratic guide through the intended middle region; individual vertices undulate independently.
+    const control={x:2*g.target.x-(g.a.x+g.b.x)/2,y:2*g.target.y-(g.a.y+g.b.y)/2};
+    const cx=u*u*g.a.x+2*u*t*control.x+t*t*g.b.x,cy=u*u*g.a.y+2*u*t*control.y+t*t*g.b.y;
+    n.x=cx+n.ox+Math.sin(clock*.7+n.phase)*17;
+    n.y=cy+n.oy+Math.cos(clock*.59+n.phase)*20;
+   }else{
+    if(mouse.active){const dx=n.x-mouse.x,dy=n.y-mouse.y,d=Math.hypot(dx,dy);if(d>1&&d<105){const f=(1-d/105)*30*dt;n.vx+=dx/d*f;n.vy+=dy/d*f;}}
+    const drag=Math.exp(-dt*.26);n.vx*=drag;n.vy*=drag;n.x+=n.vx*dt;n.y+=n.vy*dt;
+   }
+   const t=clamp(n.age/n.life,0,1);
+   n.alpha=Math.min(1,t*9)*(1-t)**.8*n.strength;
+  }
+  nodes=nodes.filter(n=>n.age<n.life);
  }
  function updateLens(){
-  geometryDirty=false;const r=card.getBoundingClientRect();
+  dirty=false;const r=card.getBoundingClientRect();
   lens=r.width>0&&r.height>0?{x:r.left,y:r.top,w:r.width,h:r.height,radius:Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||35,r.width/2,r.height/2),bevel:Math.min(40,r.width/4,r.height/4)}:null;
+ }
+ function point(x,y,glass){return glass?meshRefractPoint(x,y,lens):{x,y};}
+ function rgba(c,a){return "rgba("+c+","+Math.min(1,a)+")";}
+ function drawScene(edges,glass){
+  const boost=glass?1.22:1,R=radius(),rr=R*R;
+  for(const e of edges){
+   const a=nodes[e.i],b=nodes[e.j],k=(1-Math.sqrt(e.d2/rr))*Math.min(a.alpha||0,b.alpha||0);
+   if(k<.014)continue;
+   // Same bowed neighbor links as Boloto Space; interpolate before applying the glass lens.
+   const mx=(a.x+b.x)/2+Math.sin(clock*.48+a.phase)*12*k,my=(a.y+b.y)/2+Math.cos(clock*.48+b.phase)*12*k;
+   ctx.beginPath();
+   if(!glass){ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,b.x,b.y);}
+   else{
+    const steps=Math.max(2,Math.ceil(Math.sqrt(e.d2)/8));
+    for(let i=0;i<=steps;i++){const t=i/steps,u=1-t,p=point(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y,true);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
+   }
+   ctx.strokeStyle=rgba(a.color,k*.34*boost);ctx.lineWidth=.55+k*.58;ctx.stroke();
+  }
+  for(const n of nodes){
+   const alpha=(n.alpha||0)*boost;if(alpha<.014)continue;
+   const p=point(n.x,n.y,glass);ctx.beginPath();ctx.arc(p.x,p.y,n.r,0,Math.PI*2);ctx.fillStyle=rgba(n.color,alpha*.53);ctx.fill();
+  }
  }
  function roundedPath(r){
   const {x,y,w,h,radius:q}=r;
   ctx.beginPath();ctx.moveTo(x+q,y);ctx.lineTo(x+w-q,y);ctx.quadraticCurveTo(x+w,y,x+w,y+q);ctx.lineTo(x+w,y+h-q);ctx.quadraticCurveTo(x+w,y+h,x+w-q,y+h);ctx.lineTo(x+q,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-q);ctx.lineTo(x,y+q);ctx.quadraticCurveTo(x,y,x+q,y);ctx.closePath();
  }
  function draw(){
-  if(geometryDirty)updateLens();
+  if(dirty)updateLens();
+  const edges=meshConnections(nodes,radius(),4);
   ctx.clearRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
-  drawScene(false);
+  drawScene(edges,false);
   if(!lens||lens.x>=w||lens.y>=h||lens.x+lens.w<=0||lens.y+lens.h<=0)return;
-  // Replace (not overlay) the original backdrop inside the card with the bent scene.
-  // Only the procedural background is rendered twice; no DOM/backdrop filter or pixel readback.
-  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(true);ctx.restore();
+  ctx.save();roundedPath(lens);ctx.clip();ctx.clearRect(lens.x-1,lens.y-1,lens.w+2,lens.h+2);drawScene(edges,true);ctx.restore();
  }
  function resize(){
   w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;
   const dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1500000/(w*h)));
   canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-  routes=[];sparks=[];next=clock;geometryDirty=true;
-  if(w>32&&h>32){const first=route();first.head=first.total*.28;routes.push(first);}
-  draw();
+  nodes=[];dirty=true;updateLens();next=clock+rnd(5,8);if(w>32&&h>32){autonomous(true);advance(0);}draw();
  }
- const active=()=>!document.hidden&&!motionReduced.matches&&!flowLensReduced.matches;
  function tick(now){
   frame=0;if(!active())return;if(!last)last=now;
   const elapsed=now-last;if(elapsed>=1000/30-1){
    last=now;const dt=Math.min(elapsed/1000,.07);clock+=dt;
-   const smooth=1-Math.exp(-dt*13);mouse.x+=(mouse.tx-mouse.x)*smooth;mouse.y+=(mouse.ty-mouse.y)*smooth;mouse.strength+=((mouse.active?1:0)-mouse.strength)*smooth;mouse.kick*=Math.exp(-dt*3);
-   if(clock>=next&&routes.length<(w<700?2:3)&&w>32&&h>32){routes.push(route());next=clock+rnd(2.6,5.4);}
-   for(const r of routes)r.head+=r.speed*dt;routes=routes.filter(r=>r.head<r.total+r.trail);
-   for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;}
-   sparks=sparks.filter(s=>s.life>0&&s.x>-30&&s.x<w+30&&s.y>-30&&s.y<h+30);
-   draw();
+   if(clock>=next&&w>32&&h>32){const guides=new Set(nodes.filter(n=>n.guide).map(n=>n.guide));if(guides.size<(w<700?2:3))autonomous();next=clock+rnd(5,8);}
+   advance(dt);draw();
   }
   frame=requestAnimationFrame(tick);
  }
- let lastPointer=0,lastBurst=0;
  window.addEventListener("pointermove",e=>{
   if(e.pointerType==="touch"||!active())return;
-  const now=performance.now(),distance=Math.hypot(e.clientX-mouse.tx,e.clientY-mouse.ty),dt=Math.max(8,now-lastPointer);
-  if(!mouse.active){mouse.x=e.clientX;mouse.y=e.clientY;}
-  const speed=distance/dt;mouse.active=true;mouse.tx=e.clientX;mouse.ty=e.clientY;lastPointer=now;mouse.kick=Math.max(mouse.kick,Math.min(1,speed*.65));
-  // Scatter a few transient particles only when the cursor approaches an active signal.
-  if(speed>.5&&now-lastBurst>240&&sparks.length<12){
-   let nearby=null;
-   for(const r of routes){for(const s of r.segments){if(r.head<s.from||r.head-r.trail>s.from+s.len)continue;const p=pos(s,clamp(r.head,s.from,s.from+s.len));if(Math.hypot(p.x-mouse.tx,p.y-mouse.ty)<85){nearby={p,color:r.color};break;}}if(nearby)break;}
-   if(nearby){lastBurst=now;for(let i=0;i<3;i++){const angle=Math.atan2(nearby.p.y-mouse.ty,nearby.p.x-mouse.tx)+rnd(-.8,.8),v=rnd(55,125),life=rnd(.45,.9);sparks.push({x:nearby.p.x,y:nearby.p.y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,life,max:life,color:nearby.color});}}
+  const now=performance.now();mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true;
+  const dx=pointerReady?mouse.x-lastX:0,dy=pointerReady?mouse.y-lastY:0;
+  if(now-lastSpawn>=160&&(!pointerReady||Math.hypot(dx,dy)>=24)){
+   spawnAt(mouse.x,mouse.y,dx,dy);lastSpawn=now;lastX=mouse.x;lastY=mouse.y;pointerReady=true;
   }
  },{passive:true});
- const leave=()=>{mouse.active=false;};
+ const leave=()=>{mouse.active=false;pointerReady=false;};
  document.documentElement.addEventListener("pointerleave",leave);window.addEventListener("blur",leave);window.addEventListener("pointercancel",leave);
- function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(active()){resize();frame=requestAnimationFrame(tick);}else{leave();mouse.strength=0;ctx.clearRect(0,0,w,h);}}
- window.addEventListener("resize",()=>{if(active())resize();},{passive:true});
- window.addEventListener("scroll",()=>{geometryDirty=true;},{passive:true});
- if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{geometryDirty=true;}).observe(card);
+ function sync(){cancelAnimationFrame(frame);frame=0;last=0;leave();if(active()){resize();frame=requestAnimationFrame(tick);}else ctx.clearRect(0,0,w,h);}
+ window.addEventListener("resize",()=>{if(active())resize();},{passive:true});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{dirty=true;}).observe(card);
  document.addEventListener("visibilitychange",sync);motionReduced.addEventListener("change",sync);flowLensReduced.addEventListener("change",sync);sync();
 }
 initAmbientMesh();
