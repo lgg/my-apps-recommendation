@@ -108,60 +108,61 @@ const motionReduced=matchMedia("(prefers-reduced-motion: reduce)");
   }
  }
  function confirmPlatformMark(b){if(b)runTabMotion(b,"pick");}
- // Each exit has its own visual narrative. Capture the current rendered pose
- // before removing hover so even an interrupted gesture returns continuously.
+ // Separate exit stories, not a reversed hover. Recover the old artwork
+ // continuously, then run a distinct small action on the icon itself.
  function recoverPlatformParts(b,state){
   const parts=[...b.querySelectorAll(".win-pane,.win-pulse,.mac-body,.mac-leaf,.mac-outline,.mac-sheen,.mac-glints,.droid-head,.droid-eyes,.droid-waves,.droid-signal,.ios-phone,.ios-apple,.ios-scan,.ios-echo,.ios-screen")];
   const snapshot=parts.map(part=>{const s=getComputedStyle(part);return {transform:s.transform,opacity:s.opacity,strokeDashoffset:s.strokeDashoffset};});
   state.restores.forEach(a=>a.cancel());state.restores=[];
   b.classList.remove("platform-engaged");
   if(motionReduced.matches)return;
-  const selected=b.getAttribute("aria-selected")==="true";
+  const selected=b.getAttribute("aria-selected")==="true",kind=b.dataset.platform;
+  function play(el,frames,duration=720,delay=0,easing="ease-in-out"){
+   if(el&&typeof el.animate==="function")state.restores.push(el.animate(frames,{duration,delay,easing,fill:"backwards"}));
+  }
+  const q=selector=>b.querySelector(selector);
   parts.forEach((part,i)=>{
    const s=getComputedStyle(part),from=snapshot[i],to={transform:s.transform,opacity:s.opacity,strokeDashoffset:s.strokeDashoffset};
    const is=name=>part.classList.contains(name);
-   let middle=[],duration=620,delay=0;
+   let middle=[],duration=260,delay=0;
    if(is("win-pane")){
-    const dx=parseFloat(part.style.getPropertyValue("--dx")),dy=parseFloat(part.style.getPropertyValue("--dy"));
-    // Four tiles pull toward the center, then slot back into their own positions.
-    middle=[{transform:"translate("+(-dx*.85)+"px,"+(-dy*.85)+"px) scale(.82)",offset:.35},{transform:"translate("+(dx*.2)+"px,"+(dy*.2)+"px) scale(1.04)",offset:.69}];
-    delay=(3-[...b.querySelectorAll(".win-pane")].indexOf(part))*24;
-   }else if(is("win-pulse")){
-    middle=[{opacity:.7,transform:"scale(1.3)",offset:.16},{opacity:.45,transform:"scale(.62)",offset:.58}];to.opacity="0";
+    // Sequential hinge-like shutter: horizontal faces turn edge-on and open again.
+    middle=[{transform:"scaleX(.18) scaleY(.95)",offset:.43},{transform:"scaleX(1.03)",offset:.77}];
+    duration=590;delay=[0,80,40,120][[...b.querySelectorAll(".win-pane")].indexOf(part)];to.transform="none";
    }else if(is("mac-body")){
-    middle=[{transform:"translateY(-1.35px) rotate(7deg) scale(1.055)",offset:.32},{transform:"translateY(.45px) rotate(-3deg)",offset:.72}];
+    middle=[{transform:"translateY(.9px) scale(.94,1.04)",offset:.40},{transform:"scale(1.025,.99)",offset:.72}];duration=660;to.transform="none";
    }else if(is("mac-leaf")){
-    middle=[{transform:"rotate(-19deg) translateY(.6px)",offset:.34},{transform:"rotate(7deg)",offset:.70}];duration=720;
-   }else if(is("mac-sheen")){
-    middle=[{opacity:.62,transform:"translateX(13px)",offset:.2},{opacity:.42,transform:"translateX(3px)",offset:.56}];
-    to.opacity="0";to.transform="translateX(-10px)";
-   }else if(is("mac-glints")){
-    middle=[{opacity:.62,transform:"scale(1.15)",offset:.18},{opacity:.3,transform:"scale(.55)",offset:.55}];to.opacity="0";to.transform="scale(.25)";
-   }else if(is("mac-outline")){
-    middle=[{opacity:.58,strokeDashoffset:"0px",offset:.18},{opacity:.32,strokeDashoffset:".65px",offset:.64}];to.opacity="0";to.strokeDashoffset="1px";
+    middle=[{transform:"translateY(1px) scaleY(.72)",offset:.42}];duration=650;to.transform="none";
    }else if(is("droid-head")){
-    middle=[{transform:"translateY(1.8px) rotate(7deg) scale(.95)",offset:.32},{transform:"translateY(-.8px) rotate(-3deg)",offset:.68}];
+    middle=[{transform:"translateY(2.6px) scale(1.04,.86)",offset:.38},{transform:"translateY(1.3px) scale(1.02,.94)",offset:.65}];duration=760;to.transform="none";
    }else if(is("droid-eyes")){
-    middle=[{transform:"scaleY(1)",offset:.16},{transform:"scaleY(.08)",offset:.36},{transform:"scaleY(.08)",offset:.52},{transform:"scaleY(1)",offset:.75}];to.transform="none";
-   }else if(is("droid-waves")){
-    middle=[{opacity:.75,transform:"scale(1.24)",offset:.16},{opacity:.4,transform:"scale(.7)",offset:.55}];to.opacity="0";to.transform="scale(.45)";
-   }else if(is("droid-signal")){
-    middle=[{opacity:.8,offset:.20},{opacity:.5,offset:.52}];to.opacity=selected?".35":"0";
-   }else if(is("ios-phone")){
-    middle=[{transform:"translateY(1.3px) rotate(-8deg) scale(.95)",offset:.31},{transform:"translateY(-.5px) rotate(3deg)",offset:.69}];
-   }else if(is("ios-apple")){
-    middle=[{transform:"scale(.72)",offset:.36},{transform:"scale(1.08)",offset:.68}];
-   }else if(is("ios-scan")){
-    middle=[{opacity:.85,transform:"translateY(17px)",offset:.14},{opacity:.65,transform:"translateY(5px)",offset:.55}];to.opacity="0";to.transform="translateY(-4px)";
-   }else if(is("ios-echo")){
-    middle=[{opacity:.64,transform:"scale(1.38)",offset:.18},{opacity:.4,transform:"scale(1.05)",offset:.58}];to.opacity="0";to.transform="scale(.9)";
+    middle=[{opacity:0,offset:.24},{opacity:0,offset:.70}];duration=760;to.opacity="1";to.transform="none";
    }else if(is("ios-screen")){
-    middle=[{opacity:selected?.77:.51,offset:.14},{opacity:selected?.61:.24,offset:.62}];to.opacity=selected?".55":".12";
+    middle=[{opacity:.09,offset:.34},{opacity:.09,offset:.74}];duration=850;to.opacity=selected?".41":".12";
+   }else if(is("ios-apple")){
+    middle=[{opacity:0,transform:"scale(.92)",offset:.32},{opacity:0,offset:.72}];duration=850;to.opacity="1";to.transform="none";
+   }else if(is("mac-sheen")||is("mac-glints")||is("mac-outline")||is("win-pulse")||is("droid-waves")||is("ios-echo")||is("ios-scan")){
+    // The old hover effect simply dissipates; it is not replayed backwards.
+    to.opacity="0";
    }
-   if(!middle.length||typeof part.animate!=="function")return;
-   const frames=[{...from,offset:0},...middle,{...to,offset:1}];
-   state.restores.push(part.animate(frames,{duration,delay,easing:"ease-in-out",fill:"backwards"}));
+   if(!middle.length&&from.transform===to.transform&&from.opacity===to.opacity&&from.strokeDashoffset===to.strokeDashoffset)return;
+   play(part,[{...from,offset:0},...middle,{...to,offset:1}],duration,delay);
   });
+  const fade=(a,b,c)=>[{opacity:0,transform:a,offset:0},{opacity:.72,transform:b,offset:.32},{opacity:0,transform:c,offset:1}];
+  if(kind==="windows"){
+   play(q(".win-exit-scan"),[{opacity:0,transform:"translateY(-3px)",offset:0},{opacity:.68,transform:"translateY(0px)",offset:.2},{opacity:.48,transform:"translateY(15px)",offset:.8},{opacity:0,transform:"translateY(17px)",offset:1}],710);
+   play(q(".win-exit-dot"),fade("scale(.3)","scale(1.5)","scale(.2)"),420,290);
+  }else if(kind==="macos"){
+   play(q(".mac-exit-orbit"),[{opacity:0,strokeDashoffset:"0px",offset:0},{opacity:.57,strokeDashoffset:"-.12px",offset:.18},{opacity:.4,strokeDashoffset:"-.65px",offset:.72},{opacity:0,strokeDashoffset:"-.83px",offset:1}],760);
+   play(q(".mac-exit-bead"),[{opacity:0,transform:"translate(0px,0px)",offset:0},{opacity:.82,transform:"translate(2px,5px)",offset:.20},{opacity:.65,transform:"translate(-3px,13px)",offset:.50},{opacity:.44,transform:"translate(-13px,14px)",offset:.78},{opacity:0,transform:"translate(-17px,10px)",offset:1}],760);
+  }else if(kind==="android"){
+   play(q(".droid-exit-lid"),[{opacity:0,transform:"translateY(0px)",offset:0},{opacity:1,transform:"translateY(1.5px)",offset:.25},{opacity:1,transform:"translateY(1px)",offset:.68},{opacity:0,transform:"translateY(0px)",offset:1}],760);
+   play(q(".droid-exit-z"),fade("translate(-1px,4px) scale(.55)","translate(0px,0px) scale(1)","translate(1px,-5px) scale(.8)"),730,80);
+   play(q(".droid-exit-z2"),fade("translate(-1px,3px) scale(.5)","translate(0px,0px) scale(1)","translate(1px,-4px) scale(.7)"),590,220);
+  }else if(kind==="ios"){
+   play(q(".ios-exit-shutter"),[{opacity:0,transform:"scaleX(1)",offset:0},{opacity:.8,transform:"scaleX(1)",offset:.22},{opacity:.85,transform:"scaleX(.12)",offset:.48},{opacity:0,transform:"scaleX(.04)",offset:.72},{opacity:0,offset:1}],420);
+   play(q(".ios-exit-lock"),[{opacity:0,transform:"scale(.65)",offset:0},{opacity:.8,transform:"scale(1.08)",offset:.28},{opacity:.8,transform:"scale(1)",offset:.68},{opacity:0,transform:"scale(.88)",offset:1}],510,300);
+  }
  }
  function updateTabEngagement(b){
   const state=tabState(b),engaged=state.pointer||state.keyboard;
