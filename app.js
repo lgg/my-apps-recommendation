@@ -254,18 +254,20 @@ function initAmbientMesh(){
  function pushNode(n){nodes.push({...n,id:++id,alpha:0,dx:0,dy:0});}
  function startSignal(initial=false){
   const path=meshSignalPath(w,h,lens),speed=rnd(465,645),color=pick(palette);
-  const s={path,speed,color,head:0,next:0,station:0};
+  const s={path,speed,color,head:0,next:0,station:0,trail:rnd(650,950)};
   signals.push(s);
-  if(initial){s.head=Math.min(path.total*.34,speed*3);s.next=Math.max(0,s.head-speed*2.7);emitSignal(s);}
+  if(initial){s.head=Math.min(path.total*.34,s.trail*.8);s.next=Math.max(0,s.head-s.trail*.85);emitSignal(s);}
  }
  function emitSignal(s){
   const spacing=w<700?42:38;
   while(s.next<=Math.min(s.head,s.path.total)){
    const p=meshPathPoint(s.path,s.next),count=Math.min(room("ambient"),s.station%3===0?3:2);
+   // A fixed spatial tail makes the fade travel at the same speed as the signal front.
+   const age=Math.max(0,(s.head-s.next)/s.speed),life=s.trail/s.speed;
    for(let i=0;i<count;i++){
     const side=i%2?1:-1,spread=i===0?rnd(5,18):rnd(28,85),along=rnd(-13,13);
     const x=p.x+Math.cos(p.angle)*along-Math.sin(p.angle)*spread*side,y=p.y+Math.sin(p.angle)*along+Math.cos(p.angle)*spread*side;
-    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age:0,life:rnd(3.9,6.1),phase:rnd(0,Math.PI*2),color:s.color,r:rnd(.65,1.65),strength:rnd(.8,1.2)});
+    pushNode({kind:"ambient",x,y,baseX:x,baseY:y,vx:0,vy:0,age,life,phase:rnd(0,Math.PI*2),color:s.color,r:rnd(.65,1.65),strength:rnd(.8,1.2)});
    }
    s.station++;s.next+=spacing;
   }
@@ -355,7 +357,7 @@ function initAmbientMesh(){
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   dirty=true;updateLens();budget=clamp(budget,minBudget(),maxBudget());
-  if(!nodes.length&&!signals.length&&w>32&&h>32){startSignal(true);next=clock+rnd(3.8,6);}
+  if(!nodes.length&&!signals.length&&w>32&&h>32){startSignal(true);next=clock+rnd(1.35,2.4);}
   if(changed)topologyAt=clock;draw();
  }
  function resetStats(now=0){stats={start:now,draws:0,cost:0,raf:0,rafCount:0,lastRaf:0};}
@@ -368,7 +370,10 @@ function initAmbientMesh(){
   const elapsed=now-last;if(elapsed>=1000/30-1){
    last=now;const start=performance.now(),dt=Math.min(elapsed/1000,.07);clock+=dt;
    if(dirty)updateLens();
-   if(clock>=next&&w>32&&h>32){if(signals.length<(w<700?2:3))startSignal();next=clock+rnd(3.8,6);}
+   if(clock>=next&&w>32&&h>32){
+    if(signals.length<(w<700?2:3)&&room("ambient")>=Math.min(12,Math.ceil(budget*.16))){startSignal();next=clock+rnd(1.35,2.4);}
+    else next=clock+rnd(.25,.5);
+   }
    advance(dt);updateTopology(dt);draw();
    stats.draws++;stats.cost+=performance.now()-start;
   }
