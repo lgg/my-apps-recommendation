@@ -1,0 +1,86 @@
+name: Package experimental DeviceKit runner
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/devicekit-altstore.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: devicekit-altstore
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify upstream unsigned IPA
+        run: |
+          curl -fL --retry 2 -o /tmp/devicekit-original.ipa https://github.com/mobile-next/devicekit-ios/releases/download/0.0.38/devicekit-ios-runner.ipa
+          echo '33af1d6b64c2ce8f8775e88b1cf339162aba9d67b6650d8b4058bf1050ee61e2  /tmp/devicekit-original.ipa' | sha256sum -c -
+      - name: Repack and validate
+        run: |
+          python3 - <<'PY'
+          import zipfile, plistlib, pathlib, hashlib
+          src = pathlib.Path('/tmp/devicekit-original.ipa')
+          dst = pathlib.Path('/tmp/devicekit-ios-altstore-0.0.38-b2.ipa')
+          base = 'Payload/devicekit-iosUITests-Runner.app/'
+          outer = base + 'Info.plist'
+          inner = base + 'PlugIns/devicekit-iosUITests.xctest/Info.plist'
+          with zipfile.ZipFile(src) as z:
+              a = plistlib.loads(z.read(outer))
+              b = plistlib.loads(z.read(inner))
+              assert a['CFBundleIdentifier'] == 'com.mobilenext.devicekit-iosUITests.xctrunner'
+              assert b['CFBundleIdentifier'] == 'com.mobilenext.devicekit-iosUITests'
+              assert a['CFBundleShortVersionString'] == b['CFBundleShortVersionString'] == '0.0.38'
+              assert a['CFBundleVersion'] == b['CFBundleVersion'] == '1'
+              b['CFBundleIdentifier'] = a['CFBundleIdentifier']
+              a['CFBundleVersion'] = b['CFBundleVersion'] = '2'
+              edits = {outer: plistlib.dumps(a, fmt=plistlib.FMT_BINARY), inner: plistlib.dumps(b, fmt=plistlib.FMT_BINARY)}
+              with zipfile.ZipFile(dst, 'w') as out:
+                  for info in z.infolist():
+                      out.writestr(info, edits.get(info.filename, z.read(info)))
+          with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst) as out:
+              assert out.testzip() is None
+              assert z.namelist() == out.namelist()
+              assert all(z.read(n) == out.read(n) for n in z.namelist() if n not in edits)
+              assert plistlib.loads(out.read(inner))['CFBundleIdentifier'] == plistlib.loads(out.read(outer))['CFBundleIdentifier']
+              assert base+'LICENSE' in out.namelist()
+              assert base+'THIRD_PARTY_NOTICES.md' in out.namelist()
+          print(dst.stat().st_size, hashlib.sha256(dst.read_bytes()).hexdigest())
+          PY
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=devicekit-ios-altstore-0.0.38-b2
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" /tmp/devicekit-ios-altstore-0.0.38-b2.ipa --clobber
+          else
+            gh release create "$tag" /tmp/devicekit-ios-altstore-0.0.38-b2.ipa --target "$GITHUB_SHA" --prerelease --title "DeviceKit iOS 0.0.38 — experimental AltStore repack (build 2)" --notes "Unofficial, unsigned experimental repack for noncommercial testing; not verified on-device. Original: https://github.com/mobile-next/devicekit-ios/releases/tag/0.0.38. License: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE. Third-party notices and all runtime files preserved. Only matching the nested XCTest bundle identifier and incrementing build metadata; AltStore must perform device-specific signing."
+          fi
+          curl -fL --retry 3 -o /tmp/published.ipa "https://github.com/lgg/my-apps-recommendation/releases/download/$tag/devicekit-ios-altstore-0.0.38-b2.ipa"
+          cmp /tmp/devicekit-ios-altstore-0.0.38-b2.ipa /tmp/published.ipa
+      - name: Update existing experimental source after verification
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('devicekit-ios-source.json')
+          s=json.loads(p.read_text())
+          a=s['apps'][0]
+          d='Unofficial unsigned experimental AltStore repack (build 2). Nested XCTest bundle ID matched to runner; runtime frameworks and notices preserved. Device-specific signing and XCTest launch are not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE'
+          url='https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-altstore-0.0.38-b2/devicekit-ios-altstore-0.0.38-b2.ipa'
+          size=pathlib.Path('/tmp/published.ipa').stat().st_size
+          a.update(subtitle='Experimental AltStore repack (build 2)', localizedDescription=d, versionDescription=d, versionDate='2026-12-15', downloadURL=url,size=size)
+          v=dict(a['versions'][0], buildVersion='2', date='2026-12-15T00:00:00Z', localizedDescription=d,downloadURL=url,size=size)
+          a['versions']=[v]+[x for x in a['versions'] if x.get('buildVersion')!='2']
+          p.write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add devicekit-ios-source.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Point experimental DeviceKit source to verified AltStore repack"
+            git push origin HEAD:master
+          fi
