@@ -24,7 +24,7 @@ jobs:
           python3 - <<'PY'
           import zipfile, plistlib, pathlib, hashlib
           src = pathlib.Path('/tmp/devicekit-original.ipa')
-          dst = pathlib.Path('/tmp/devicekit-ios-altstore-0.0.38-b2.ipa')
+          dst = pathlib.Path('/tmp/devicekit-ios-altstore-0.0.38-b3.ipa')
           base = 'Payload/devicekit-iosUITests-Runner.app/'
           outer = base + 'Info.plist'
           inner = base + 'PlugIns/devicekit-iosUITests.xctest/Info.plist'
@@ -36,15 +36,18 @@ jobs:
               assert a['CFBundleShortVersionString'] == b['CFBundleShortVersionString'] == '0.0.38'
               assert a['CFBundleVersion'] == b['CFBundleVersion'] == '1'
               b['CFBundleIdentifier'] = a['CFBundleIdentifier']
-              a['CFBundleVersion'] = b['CFBundleVersion'] = '2'
+              a['CFBundleVersion'] = b['CFBundleVersion'] = '3'
               edits = {outer: plistlib.dumps(a, fmt=plistlib.FMT_BINARY), inner: plistlib.dumps(b, fmt=plistlib.FMT_BINARY)}
               with zipfile.ZipFile(dst, 'w') as out:
                   for info in z.infolist():
+                      if any(part.endswith('.dSYM') for part in info.filename.split('/')):
+                          continue
                       out.writestr(info, edits.get(info.filename, z.read(info)))
           with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst) as out:
               assert out.testzip() is None
-              assert z.namelist() == out.namelist()
-              assert all(z.read(n) == out.read(n) for n in z.namelist() if n not in edits)
+              assert out.namelist() == [n for n in z.namelist() if not any(part.endswith('.dSYM') for part in n.split('/'))]
+              assert {n[len(base+'PlugIns/'):].split('/')[0] for n in out.namelist() if n.startswith(base+'PlugIns/') and n != base+'PlugIns/'} == {'devicekit-iosUITests.xctest'}
+              assert all(z.read(n) == out.read(n) for n in out.namelist() if n not in edits)
               assert plistlib.loads(out.read(inner))['CFBundleIdentifier'] == plistlib.loads(out.read(outer))['CFBundleIdentifier']
               assert base+'LICENSE' in out.namelist()
               assert base+'THIRD_PARTY_NOTICES.md' in out.namelist()
@@ -54,14 +57,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=devicekit-ios-altstore-0.0.38-b2
+          tag=devicekit-ios-altstore-0.0.38-b3
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" /tmp/devicekit-ios-altstore-0.0.38-b2.ipa --clobber
+            gh release upload "$tag" /tmp/devicekit-ios-altstore-0.0.38-b3.ipa --clobber
           else
-            gh release create "$tag" /tmp/devicekit-ios-altstore-0.0.38-b2.ipa --target "$GITHUB_SHA" --prerelease --title "DeviceKit iOS 0.0.38 — experimental AltStore repack (build 2)" --notes "Unofficial, unsigned experimental repack for noncommercial testing; not verified on-device. Original: https://github.com/mobile-next/devicekit-ios/releases/tag/0.0.38. License: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE. Third-party notices and all runtime files preserved. Only matching the nested XCTest bundle identifier and incrementing build metadata; AltStore must perform device-specific signing."
+            gh release create "$tag" /tmp/devicekit-ios-altstore-0.0.38-b3.ipa --target "$GITHUB_SHA" --prerelease --title "DeviceKit iOS 0.0.38 — experimental AltStore repack (build 3)" --notes "Unofficial, unsigned experimental repack for noncommercial testing; not verified on-device. Original: https://github.com/mobile-next/devicekit-ios/releases/tag/0.0.38. License: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE. Third-party notices and all runtime files preserved. Matching the nested XCTest bundle identifier, removing non-runtime dSYM debug symbols, and incrementing build metadata; AltStore must perform device-specific signing."
           fi
-          curl -fL --retry 3 -o /tmp/published.ipa "https://github.com/lgg/my-apps-recommendation/releases/download/$tag/devicekit-ios-altstore-0.0.38-b2.ipa"
-          cmp /tmp/devicekit-ios-altstore-0.0.38-b2.ipa /tmp/published.ipa
+          curl -fL --retry 3 -o /tmp/published.ipa "https://github.com/lgg/my-apps-recommendation/releases/download/$tag/devicekit-ios-altstore-0.0.38-b3.ipa"
+          cmp /tmp/devicekit-ios-altstore-0.0.38-b3.ipa /tmp/published.ipa
       - name: Update existing experimental source after verification
         run: |
           python3 - <<'PY'
@@ -69,12 +72,12 @@ jobs:
           p=pathlib.Path('devicekit-ios-source.json')
           s=json.loads(p.read_text())
           a=s['apps'][0]
-          d='Unofficial unsigned experimental AltStore repack (build 2). Nested XCTest bundle ID matched to runner; runtime frameworks and notices preserved. Device-specific signing and XCTest launch are not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE'
-          url='https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-altstore-0.0.38-b2/devicekit-ios-altstore-0.0.38-b2.ipa'
+          d='Unofficial unsigned experimental AltStore repack (build 3). Nested XCTest bundle ID matched to runner; dSYM debug symbols removed; runtime frameworks and notices preserved. Device-specific signing and XCTest launch are not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE'
+          url='https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-altstore-0.0.38-b3/devicekit-ios-altstore-0.0.38-b3.ipa'
           size=pathlib.Path('/tmp/published.ipa').stat().st_size
-          a.update(subtitle='Experimental AltStore repack (build 2)', localizedDescription=d, versionDescription=d, versionDate='2026-12-15', downloadURL=url,size=size)
-          v=dict(a['versions'][0], buildVersion='2', date='2026-12-15T00:00:00Z', localizedDescription=d,downloadURL=url,size=size)
-          a['versions']=[v]+[x for x in a['versions'] if x.get('buildVersion')!='2']
+          a.update(subtitle='Experimental AltStore repack (build 3)', localizedDescription=d, versionDescription=d, versionDate='2026-12-14', downloadURL=url,size=size)
+          v=dict(a['versions'][0], buildVersion='3', date='2026-12-14T23:00:00Z', localizedDescription=d,downloadURL=url,size=size)
+          a['versions']=[v]+[x for x in a['versions'] if x.get('buildVersion')!='3']
           p.write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n')
           PY
           git config user.name "github-actions[bot]"
