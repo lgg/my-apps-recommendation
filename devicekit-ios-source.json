@@ -1,0 +1,33 @@
+{
+  "name": "DeviceKit iOS — Experimental",
+  "identifier": "com.lgg.devicekit-ios-source",
+  "sourceURL": "https://raw.githubusercontent.com/lgg/my-apps-recommendation/master/devicekit-ios-source.json",
+  "iconURL": "https://github.com/mobile-next.png",
+  "apps": [
+    {
+      "name": "DeviceKit iOS Runner",
+      "bundleIdentifier": "com.mobilenext.devicekit-iosUITests.xctrunner",
+      "developerName": "Mobile Next",
+      "subtitle": "Experimental XCUITest runner",
+      "localizedDescription": "Unofficial experimental listing for LiveContainer. Downloads the unmodified upstream unsigned XCUITest runner. Installing or launching it as a guest app does not establish an XCTest session; device automation is not verified. Intended for iOS 14 or newer.",
+      "iconURL": "https://github.com/mobile-next.png",
+      "version": "0.0.38",
+      "versionDate": "2026-11-13",
+      "versionDescription": "Unofficial experimental listing for LiveContainer. Downloads the unmodified upstream unsigned XCUITest runner. Installing or launching it as a guest app does not establish an XCTest session; device automation is not verified. Intended for iOS 14 or newer.",
+      "downloadURL": "https://github.com/mobile-next/devicekit-ios/releases/download/0.0.38/devicekit-ios-runner.ipa",
+      "size": 12508977,
+      "versions": [
+        {
+          "version": "0.0.38",
+          "buildVersion": "1",
+          "date": "2026-11-13T11:56:00Z",
+          "localizedDescription": "Unofficial experimental listing for LiveContainer. Downloads the unmodified upstream unsigned XCUITest runner. Installing or launching it as a guest app does not establish an XCTest session; device automation is not verified. Intended for iOS 14 or newer.",
+          "downloadURL": "https://github.com/mobile-next/devicekit-ios/releases/download/0.0.38/devicekit-ios-runner.ipa",
+          "size": 12508977,
+          "minOSVersion": "14.0"
+        }
+      ]
+    }
+  ],
+  "news": []
+}
