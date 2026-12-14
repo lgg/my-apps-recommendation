@@ -1,0 +1,84 @@
+name: Package experimental DeviceKit runner
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/devicekit-experiment.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: devicekit-experiment
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repackage upstream unsigned runner and validate
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, plistlib, urllib.request, zipfile
+          upstream = "https://github.com/mobile-next/devicekit-ios/releases/download/0.0.38/devicekit-ios-runner.ipa"
+          raw = pathlib.Path("upstream.ipa")
+          urllib.request.urlretrieve(upstream, raw)
+          assert hashlib.sha256(raw.read_bytes()).hexdigest() == "33af1d6b64c2ce8f8775e88b1cf339162aba9d67b6650d8b4058bf1050ee61e2"
+          out = pathlib.Path("devicekit-ios-runner-profile-match.ipa")
+          root = "Payload/devicekit-iosUITests-Runner.app/"
+          outer = root + "Info.plist"
+          inner = root + "PlugIns/devicekit-iosUITests.xctest/Info.plist"
+          with zipfile.ZipFile(raw) as src:
+              a = plistlib.loads(src.read(outer))
+              b = plistlib.loads(src.read(inner))
+              assert a["CFBundleIdentifier"] == "com.mobilenext.devicekit-iosUITests.xctrunner"
+              assert b["CFBundleIdentifier"] == "com.mobilenext.devicekit-iosUITests"
+              b["CFBundleIdentifier"] = a["CFBundleIdentifier"]
+              for p in (a, b):
+                  p["CFBundleVersion"] = "2"
+              replacements = {outer: plistlib.dumps(a), inner: plistlib.dumps(b)}
+              with zipfile.ZipFile(out, "w") as dst:
+                  for item in src.infolist():
+                      dst.writestr(item, replacements.get(item.filename, src.read(item)))
+              with zipfile.ZipFile(out) as dst:
+                  assert dst.testzip() is None
+                  assert src.namelist() == dst.namelist()
+                  for name in src.namelist():
+                      if name not in replacements:
+                          assert src.read(name) == dst.read(name), name
+                  assert plistlib.loads(dst.read(inner))["CFBundleIdentifier"] == plistlib.loads(dst.read(outer))["CFBundleIdentifier"]
+                  assert root + "LICENSE" in dst.namelist()
+                  assert root + "THIRD_PARTY_NOTICES.md" in dst.namelist()
+          print("Validated unsigned IPA", out.stat().st_size, hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
+      - name: Publish experimental IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=devicekit-ios-0.0.38-profile-match1
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "DeviceKit 0.0.38 profile-match experiment" --notes "Unofficial unsigned repack for AltStore testing. Only XCTest bundle identifier and build number changed. No physical device testing. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE . Reference: https://github.com/altstoreio/AltStore/issues/1692"
+          fi
+          gh release upload "$tag" devicekit-ios-runner-profile-match.ipa --clobber
+      - name: Update existing standalone source
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, datetime
+          p = pathlib.Path("devicekit-ios-source.json")
+          data = json.loads(p.read_text())
+          app = data["apps"][0]
+          url = "https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-0.0.38-profile-match1/devicekit-ios-runner-profile-match.ipa"
+          size = pathlib.Path("devicekit-ios-runner-profile-match.ipa").stat().st_size
+          date = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+          description = "Experimental unsigned repack of upstream DeviceKit 0.0.38 for AltStore. Matches nested XCTest identifier to runner; all framework binaries retained. Installation and XCTest execution not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE . Original IPA: https://github.com/mobile-next/devicekit-ios/releases/download/0.0.38/devicekit-ios-runner.ipa"
+          app.update(subtitle="Experimental AltStore profile match", localizedDescription=description, versionDescription=description, downloadURL=url, size=size, versionDate=date[:10])
+          app["versions"] = [dict(version="0.0.38", buildVersion="2", date=date, localizedDescription=description, downloadURL=url, size=size, minOSVersion="14.0")]
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add devicekit-ios-source.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Point experimental DeviceKit source to validated profile-match IPA"
+            git pull --rebase origin master
+            git push origin HEAD:master
+          fi
