@@ -17,14 +17,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch and verify upstream unsigned IPA
         run: |
-          curl -fL --retry 2 -o /tmp/devicekit-original.ipa https://github.com/mobile-next/devicekit-ios/releases/download/0.0.38/devicekit-ios-runner.ipa
-          echo '33af1d6b64c2ce8f8775e88b1cf339162aba9d67b6650d8b4058bf1050ee61e2  /tmp/devicekit-original.ipa' | sha256sum -c -
+          curl -fL --retry 2 -o /tmp/devicekit-original.ipa https://github.com/mobile-next/devicekit-ios/releases/download/0.0.20/devicekit-ios-runner.ipa
+          echo 'f5fe88d4169c39001ed012101651c5ac00e8ab54aefb72c74455e7037c2e8205  /tmp/devicekit-original.ipa' | sha256sum -c -
       - name: Repack and validate
         run: |
+          curl -fL --retry 2 -o /tmp/devicekit-LICENSE https://raw.githubusercontent.com/mobile-next/devicekit-ios/0.0.20/LICENSE
+          curl -fL --retry 2 -o /tmp/devicekit-NOTICES https://raw.githubusercontent.com/mobile-next/devicekit-ios/0.0.38/THIRD_PARTY_NOTICES.md
           python3 - <<'PY'
           import zipfile, plistlib, pathlib, hashlib
           src = pathlib.Path('/tmp/devicekit-original.ipa')
-          dst = pathlib.Path('/tmp/devicekit-ios-altstore-0.0.38-b3.ipa')
+          dst = pathlib.Path('/tmp/devicekit-ios-altstore-0.0.20-b4.ipa')
           base = 'Payload/devicekit-iosUITests-Runner.app/'
           outer = base + 'Info.plist'
           inner = base + 'PlugIns/devicekit-iosUITests.xctest/Info.plist'
@@ -33,21 +35,24 @@ jobs:
               b = plistlib.loads(z.read(inner))
               assert a['CFBundleIdentifier'] == 'com.mobilenext.devicekit-iosUITests.xctrunner'
               assert b['CFBundleIdentifier'] == 'com.mobilenext.devicekit-iosUITests'
-              assert a['CFBundleShortVersionString'] == b['CFBundleShortVersionString'] == '0.0.38'
+              assert a['CFBundleShortVersionString'] == b['CFBundleShortVersionString'] == '0.0.20'
               assert a['CFBundleVersion'] == b['CFBundleVersion'] == '1'
               b['CFBundleIdentifier'] = a['CFBundleIdentifier']
-              a['CFBundleVersion'] = b['CFBundleVersion'] = '3'
+              a['CFBundleVersion'] = b['CFBundleVersion'] = '4'
               edits = {outer: plistlib.dumps(a, fmt=plistlib.FMT_BINARY), inner: plistlib.dumps(b, fmt=plistlib.FMT_BINARY)}
               with zipfile.ZipFile(dst, 'w') as out:
                   for info in z.infolist():
                       if any(part.endswith('.dSYM') for part in info.filename.split('/')):
                           continue
                       out.writestr(info, edits.get(info.filename, z.read(info)))
+                  for name, file in [('LICENSE', '/tmp/devicekit-LICENSE'), ('THIRD_PARTY_NOTICES.md', '/tmp/devicekit-NOTICES')]:
+                      if base+name not in z.namelist():
+                          out.writestr(base+name, pathlib.Path(file).read_bytes())
           with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst) as out:
               assert out.testzip() is None
-              assert out.namelist() == [n for n in z.namelist() if not any(part.endswith('.dSYM') for part in n.split('/'))]
+              assert set(out.namelist()) == {n for n in z.namelist() if not any(part.endswith('.dSYM') for part in n.split('/'))} | {base+'LICENSE',base+'THIRD_PARTY_NOTICES.md'}
               assert {n[len(base+'PlugIns/'):].split('/')[0] for n in out.namelist() if n.startswith(base+'PlugIns/') and n != base+'PlugIns/'} == {'devicekit-iosUITests.xctest'}
-              assert all(z.read(n) == out.read(n) for n in out.namelist() if n not in edits)
+              assert all(z.read(n) == out.read(n) for n in out.namelist() if n in z.namelist() and n not in edits)
               assert plistlib.loads(out.read(inner))['CFBundleIdentifier'] == plistlib.loads(out.read(outer))['CFBundleIdentifier']
               assert base+'LICENSE' in out.namelist()
               assert base+'THIRD_PARTY_NOTICES.md' in out.namelist()
@@ -57,14 +62,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=devicekit-ios-altstore-0.0.38-b3
+          tag=devicekit-ios-altstore-0.0.20-b4
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" /tmp/devicekit-ios-altstore-0.0.38-b3.ipa --clobber
+            gh release upload "$tag" /tmp/devicekit-ios-altstore-0.0.20-b4.ipa --clobber
           else
-            gh release create "$tag" /tmp/devicekit-ios-altstore-0.0.38-b3.ipa --target "$GITHUB_SHA" --prerelease --title "DeviceKit iOS 0.0.38 — experimental AltStore repack (build 3)" --notes "Unofficial, unsigned experimental repack for noncommercial testing; not verified on-device. Original: https://github.com/mobile-next/devicekit-ios/releases/tag/0.0.38. License: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE. Third-party notices and all runtime files preserved. Matching the nested XCTest bundle identifier, removing non-runtime dSYM debug symbols, and incrementing build metadata; AltStore must perform device-specific signing."
+            gh release create "$tag" /tmp/devicekit-ios-altstore-0.0.20-b4.ipa --target "$GITHUB_SHA" --prerelease --title "DeviceKit iOS 0.0.20 — experimental AltStore repack (build 4)" --notes "Unofficial, unsigned experimental repack for noncommercial testing; not verified on-device. Original: https://github.com/mobile-next/devicekit-ios/releases/tag/0.0.20. License: https://github.com/mobile-next/devicekit-ios/blob/0.0.20/LICENSE. Upstream license and third-party notices included; all runtime files preserved. Matching the nested XCTest bundle identifier, removing non-runtime dSYM debug symbols, and incrementing build metadata; AltStore must perform device-specific signing."
           fi
-          curl -fL --retry 3 -o /tmp/published.ipa "https://github.com/lgg/my-apps-recommendation/releases/download/$tag/devicekit-ios-altstore-0.0.38-b3.ipa"
-          cmp /tmp/devicekit-ios-altstore-0.0.38-b3.ipa /tmp/published.ipa
+          curl -fL --retry 3 -o /tmp/published.ipa "https://github.com/lgg/my-apps-recommendation/releases/download/$tag/devicekit-ios-altstore-0.0.20-b4.ipa"
+          cmp /tmp/devicekit-ios-altstore-0.0.20-b4.ipa /tmp/published.ipa
       - name: Update existing experimental source after verification
         run: |
           python3 - <<'PY'
@@ -72,12 +77,12 @@ jobs:
           p=pathlib.Path('devicekit-ios-source.json')
           s=json.loads(p.read_text())
           a=s['apps'][0]
-          d='Unofficial unsigned experimental AltStore repack (build 3). Nested XCTest bundle ID matched to runner; dSYM debug symbols removed; runtime frameworks and notices preserved. Device-specific signing and XCTest launch are not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.38/LICENSE'
-          url='https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-altstore-0.0.38-b3/devicekit-ios-altstore-0.0.38-b3.ipa'
+          d='Unofficial unsigned experimental AltStore repack (build 4). Nested XCTest bundle ID matched to runner; dSYM debug symbols removed; runtime frameworks preserved; upstream license and notices included. Built with Xcode 16.4 / iOS 18.5 SDK. Device-specific signing and XCTest launch are not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.20/LICENSE'
+          url='https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-altstore-0.0.20-b4/devicekit-ios-altstore-0.0.20-b4.ipa'
           size=pathlib.Path('/tmp/published.ipa').stat().st_size
-          a.update(subtitle='Experimental AltStore repack (build 3)', localizedDescription=d, versionDescription=d, versionDate='2026-12-14', downloadURL=url,size=size)
-          v=dict(a['versions'][0], buildVersion='3', date='2026-12-14T23:00:00Z', localizedDescription=d,downloadURL=url,size=size)
-          a['versions']=[v]+[x for x in a['versions'] if x.get('buildVersion')!='3']
+          a.update(subtitle='Experimental AltStore repack (build 4)', localizedDescription=d, versionDescription=d, version='0.0.20', versionDate='2026-12-15', downloadURL=url,size=size)
+          v=dict(a['versions'][0], version='0.0.20', buildVersion='4', date='2026-12-15T00:00:00Z', minOSVersion='16.0', localizedDescription=d,downloadURL=url,size=size)
+          a['versions']=[v]+[x for x in a['versions'] if not (x.get('version')=='0.0.20' and x.get('buildVersion')=='4')]
           p.write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n')
           PY
           git config user.name "github-actions[bot]"
