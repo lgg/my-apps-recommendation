@@ -365,13 +365,21 @@
         "privacy": []
       },
       "screenshots": [],
-      "version": "1.3.5",
-      "versionDate": "2026-12-15T05:57:07Z",
-      "versionDescription": "IPA Watch upstream release v1.3.5; embedded app version 1.3.5. Requires iOS 16.0 or later.",
-      "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.5/IPA-Watch-1.3.5-unsigned.ipa",
-      "size": 6871426,
+      "version": "1.3.6",
+      "versionDate": "2026-12-16T12:15:59Z",
+      "versionDescription": "IPA Watch upstream release v1.3.6; embedded app version 1.3.6. Requires iOS 16.0 or later.",
+      "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.6/IPA-Watch-1.3.6-unsigned.ipa",
+      "size": 6921220,
       "minOSVersion": "16.0",
       "versions": [
+        {
+          "version": "1.3.6",
+          "date": "2026-12-16T12:15:59Z",
+          "size": 6921220,
+          "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.6/IPA-Watch-1.3.6-unsigned.ipa",
+          "localizedDescription": "IPA Watch upstream release v1.3.6; embedded app version 1.3.6. Requires iOS 16.0 or later.",
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.3.5",
           "date": "2026-12-15T05:57:07Z",
@@ -438,13 +446,21 @@
       "iconURL": "https://github.com/StiKDebug.png",
       "tintColor": "FF2D55",
       "category": "developer",
-      "size": 17353262,
-      "version": "3.3.0",
-      "versionDate": "2026-12-10T01:28:35Z",
-      "versionDescription": "StikDebug upstream release 3.3.0; embedded app version 3.3.0. Requires iOS 17.4 or later.",
-      "downloadURL": "https://github.com/StikDebug/StikDebug/releases/download/3.3.0/StikDebug-3.3.0.ipa",
+      "size": 17399661,
+      "version": "3.4.0",
+      "versionDate": "2026-12-16T06:09:21Z",
+      "versionDescription": "StikDebug upstream release 3.4.0; embedded app version 3.4.0. Requires iOS 17.4 or later.",
+      "downloadURL": "https://github.com/StikDebug/StikDebug/releases/download/3.4.0/StikDebug-3.4.0.ipa",
       "minOSVersion": "17.4",
       "versions": [
+        {
+          "version": "3.4.0",
+          "date": "2026-12-16T06:09:21Z",
+          "size": 17399661,
+          "downloadURL": "https://github.com/StikDebug/StikDebug/releases/download/3.4.0/StikDebug-3.4.0.ipa",
+          "localizedDescription": "StikDebug upstream release 3.4.0; embedded app version 3.4.0. Requires iOS 17.4 or later.",
+          "minOSVersion": "17.4"
+        },
         {
           "version": "3.3.0",
           "date": "2026-12-10T01:28:35Z",
