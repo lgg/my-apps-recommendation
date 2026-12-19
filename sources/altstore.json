@@ -251,15 +251,15 @@
       "bundleIdentifier": "com.kdt.livecontainer",
       "developerName": "LiveContainer Team",
       "subtitle": "Run iOS apps without actually installing them!",
-      "version": "3.8.15",
-      "versionDate": "2026-12-05T05:58:08Z",
-      "versionDescription": "Nightly build from [5c4900e](https://github.com/LiveContainer/LiveContainer/commit/5c4900e): fix 1794\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/49201207089/attempts/1).\n",
+      "version": "3.8.16",
+      "versionDate": "2026-12-14T02:54:46Z",
+      "versionDescription": "Nightly build from [8db9124](https://github.com/LiveContainer/LiveContainer/commit/8db9124): Fix 1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).\n",
       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
       "localizedDescription": "Run iOS apps without actually installing them!",
       "iconURL": "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/AppIcon1024.png",
       "tintColor": "#0784FC",
       "category": "utilities",
-      "size": 3073442,
+      "size": 3074007,
       "screenshotURLs": [
         "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/1.png"
       ],
@@ -317,17 +317,17 @@
       },
       "versions": [
         {
-          "version": "3.8.15",
-          "date": "2026-12-05T05:58:08Z",
-          "localizedDescription": "Nightly build from [5c4900e](https://github.com/LiveContainer/LiveContainer/commit/5c4900e): fix 1794\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/49201207089/attempts/1).\n",
+          "version": "3.8.16",
+          "date": "2026-12-14T02:54:46Z",
+          "localizedDescription": "Nightly build from [8db9124](https://github.com/LiveContainer/LiveContainer/commit/8db9124): Fix 1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).\n",
           "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "size": 3073442,
-          "commit": "5c4900e",
-          "headline": "fix #1794"
+          "size": 3074007,
+          "commit": "8db9124",
+          "headline": "Fix #1797, bump version"
         }
       ],
-      "commit": "5c4900e",
-      "headline": "fix #1794"
+      "commit": "8db9124",
+      "headline": "Fix #1797, bump version"
     },
     {
       "name": "LBox",
