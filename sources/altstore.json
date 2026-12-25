@@ -374,13 +374,21 @@
         "privacy": []
       },
       "screenshots": [],
-      "version": "1.3.7",
-      "versionDate": "2026-12-20T08:15:20Z",
-      "versionDescription": "IPA Watch upstream release v1.3.7; embedded app version 1.3.7. Requires iOS 16.0 or later.",
-      "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.7/IPA-Watch-1.3.7-unsigned.ipa",
-      "size": 10948741,
+      "version": "1.3.8",
+      "versionDate": "2026-12-24T08:59:41Z",
+      "versionDescription": "IPA Watch upstream release v1.3.8; embedded app version 1.3.8. Requires iOS 16.0 or later.",
+      "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.8/IPA-Watch-1.3.8-unsigned.ipa",
+      "size": 116050825,
       "minOSVersion": "16.0",
       "versions": [
+        {
+          "version": "1.3.8",
+          "date": "2026-12-24T08:59:41Z",
+          "size": 116050825,
+          "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.8/IPA-Watch-1.3.8-unsigned.ipa",
+          "localizedDescription": "IPA Watch upstream release v1.3.8; embedded app version 1.3.8. Requires iOS 16.0 or later.",
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.3.7",
           "date": "2026-12-20T08:15:20Z",
@@ -438,16 +446,16 @@
       },
       "screenshots": [],
       "version": "3.4.1",
-      "versionDate": "2026-12-24T02:10:38Z",
+      "versionDate": "2026-12-24T08:09:47Z",
       "versionDescription": "Automatically tracked IPA from InukaAsith/TwinDesk, upstream release v3.4.1 (embedded app version 3.4.1). Requires iOS 16.0 or later.",
       "downloadURL": "https://github.com/InukaAsith/TwinDesk/releases/download/v3.4.1/TwinDesk.ipa",
-      "size": 5707205,
+      "size": 5708407,
       "minOSVersion": "16.0",
       "versions": [
         {
           "version": "3.4.1",
-          "date": "2026-12-24T02:10:38Z",
-          "size": 5707205,
+          "date": "2026-12-24T08:09:47Z",
+          "size": 5708407,
           "downloadURL": "https://github.com/InukaAsith/TwinDesk/releases/download/v3.4.1/TwinDesk.ipa",
           "localizedDescription": "Automatically tracked IPA from InukaAsith/TwinDesk, upstream release v3.4.1 (embedded app version 3.4.1). Requires iOS 16.0 or later.",
           "minOSVersion": "16.0"
