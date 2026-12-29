@@ -41,10 +41,13 @@ jobs:
           fi
       - name: Refresh lgg Apps source
         run: python scripts/refresh_lgg.py
+      - name: Refresh personal iOS source
+        run: python scripts/refresh_personal.py
       - name: Validate catalogs and selection logic
         run: |
           python scripts/build_sources.py --check
           python scripts/refresh_lgg.py --check
+          python scripts/refresh_personal.py --check
           python -m py_compile scripts/refresh_mobile.py
           node --check app.js
           node --check open.js
@@ -54,13 +57,13 @@ jobs:
       - name: Save updated public snapshots
         id: snapshot
         run: |
-          if git diff --quiet -- packs/android.json sources lgg-ios-source.json; then
+          if git diff --quiet -- packs/android.json packs/personal-ios-cache.json sources lgg-ios-source.json; then
             if [ "$GITHUB_EVENT_NAME" = schedule ]; then
               # A previous deployment may have failed after saving its snapshot.
               # Skip only when the public site actually has the same files.
               site=https://lgg.github.io/my-apps-recommendation
               matches=true
-              for file in VERSION devicekit-ios-source.json sources/devicekit-ios-source.json lgg-ios-source.json sources/altstore.json sources/obtainium.json sources/updainium.json sources/availability.json; do
+              for file in VERSION sources/personal-ios-source.json assets/personal-ios-icon.png devicekit-ios-source.json sources/devicekit-ios-source.json lgg-ios-source.json sources/altstore.json sources/obtainium.json sources/updainium.json sources/availability.json; do
                 local_file="$file"
                 if [ "$file" = devicekit-ios-source.json ]; then local_file=sources/devicekit-ios-source.json; fi
                 if ! curl --fail --silent --show-error --max-time 20 "$site/$file" | cmp -s - "${local_file:-$file}"; then
@@ -79,7 +82,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add packs/android.json sources lgg-ios-source.json
+            git add packs/android.json packs/personal-ios-cache.json sources lgg-ios-source.json
             git commit -m "Refresh verified mobile catalogs"
             git push origin HEAD:master
             echo "deploy=true" >> "$GITHUB_OUTPUT"
