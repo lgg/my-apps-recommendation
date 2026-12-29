@@ -56,6 +56,13 @@
       "ids": [
         "com.kdt.livecontainer"
       ]
+    },
+    {
+      "key": "husk",
+      "source": "https://raw.githubusercontent.com/Leviidev/Husk/main/altsource.json",
+      "ids": [
+        "com.husk.app"
+      ]
     }
   ]
 }
