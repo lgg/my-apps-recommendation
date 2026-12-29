@@ -1,5 +1,7 @@
 {
   "name": "DeviceKit iOS — Experimental",
+  "subtitle": "Experimental DeviceKit build for iOS 18 compatibility",
+  "description": "Experimental DeviceKit build for iOS 18 compatibility",
   "identifier": "com.lgg.devicekit-ios-source",
   "sourceURL": "https://raw.githubusercontent.com/lgg/my-apps-recommendation/master/devicekit-ios-source.json",
   "iconURL": "https://github.com/mobile-next.png",
