@@ -114,3 +114,8 @@ python3 scripts/build_sources.py
 See the [maintainer guide](docs/maintaining.md) for source formats, merging external catalogs and publication.
 
 <p align="center"><sub>Independent personal curation · Apps retain their original licenses</sub></p>
+
+
+### Personal iOS source
+
+The standalone personal catalog is available at https://lgg.github.io/my-apps-recommendation/sources/personal-ios-source.json. It is not listed in the website UI. Configure upstreams and bundle IDs in packs/personal-ios.json; null IDs import the entire source. The existing Pages workflow refreshes it after lgg Apps. packs/personal-ios-cache.json retains the last valid selection per upstream; do not edit it manually. Run python scripts/refresh_personal.py to refresh and python scripts/refresh_personal.py --check to validate offline.
