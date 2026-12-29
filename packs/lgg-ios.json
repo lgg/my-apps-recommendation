@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "name": "lgg Apps",
+    "identifier": "io.github.lgg.apps.source",
+    "subtitle": "Apps developed by lgg",
+    "description": "A collection of independently developed apps by lgg. Discover, install, and update apps directly from their official releases.",
+    "developerName": "lgg",
+    "website": "https://github.com/lgg",
+    "sourceURL": "https://lgg.github.io/my-apps-recommendation/lgg-ios-source.json",
+    "iconURL": "https://github.com/lgg.png",
+    "news": []
+  },
+  "upstreams": [
+    {
+      "source": "https://lgg.github.io/youtube-transcript-mobile/altstore.json",
+      "id": "io.github.lgg.youtubetranscript.ios"
+    },
+    {
+      "source": "https://lgg.github.io/swipe-my-media/source.json",
+      "id": "io.github.lgg.swipemymedia"
+    }
+  ]
+}
