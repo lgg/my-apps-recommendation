@@ -63,10 +63,8 @@ jobs:
               # Skip only when the public site actually has the same files.
               site=https://lgg.github.io/my-apps-recommendation
               matches=true
-              for file in VERSION sources/personal-ios-source.json assets/personal-ios-icon.png devicekit-ios-source.json sources/devicekit-ios-source.json lgg-ios-source.json sources/altstore.json sources/obtainium.json sources/updainium.json sources/availability.json; do
-                local_file="$file"
-                if [ "$file" = devicekit-ios-source.json ]; then local_file=sources/devicekit-ios-source.json; fi
-                if ! curl --fail --silent --show-error --max-time 20 "$site/$file" | cmp -s - "${local_file:-$file}"; then
+              for file in VERSION sources/personal-ios-source.json assets/personal-ios-icon.png sources/devicekit-ios-source.json lgg-ios-source.json sources/altstore.json sources/obtainium.json sources/updainium.json sources/availability.json; do
+                if ! curl --fail --silent --show-error --max-time 20 "$site/$file" | cmp -s - "$file"; then
                   matches=false
                   break
                 fi
@@ -93,7 +91,6 @@ jobs:
           mkdir -p _site
           cp index.html style.css app.js open.html open.js collections.js collections.css VERSION .nojekyll lgg-ios-source.json _site/
           cp -R assets sources _site/
-          cp sources/devicekit-ios-source.json _site/devicekit-ios-source.json
           python scripts/build_assets.py _site
       - uses: actions/configure-pages@v5
         if: steps.snapshot.outputs.deploy == 'true'
