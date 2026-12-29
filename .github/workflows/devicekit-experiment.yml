@@ -1,8 +1,5 @@
 name: Package experimental DeviceKit runner
 on:
-  push:
-    branches: [master]
-    paths: ['.github/workflows/devicekit-experiment.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -63,7 +60,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, pathlib, datetime
-          p = pathlib.Path("devicekit-ios-source.json")
+          p = pathlib.Path("sources/devicekit-ios-source.json")
           data = json.loads(p.read_text())
           app = data["apps"][0]
           url = "https://github.com/lgg/my-apps-recommendation/releases/download/devicekit-ios-0.0.38-profile-match1/devicekit-ios-runner-profile-match.ipa"
@@ -76,7 +73,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add devicekit-ios-source.json
+          git add sources/devicekit-ios-source.json
           if ! git diff --cached --quiet; then
             git commit -m "Point experimental DeviceKit source to validated profile-match IPA"
             git pull --rebase origin master

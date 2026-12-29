@@ -1,8 +1,5 @@
 name: Package experimental DeviceKit runner
 on:
-  push:
-    branches: [master]
-    paths: ['.github/workflows/devicekit-altstore.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -74,7 +71,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, pathlib
-          p=pathlib.Path('devicekit-ios-source.json')
+          p=pathlib.Path('sources/devicekit-ios-source.json')
           s=json.loads(p.read_text())
           a=s['apps'][0]
           d='Unofficial unsigned experimental AltStore repack (build 4). Nested XCTest bundle ID matched to runner; dSYM debug symbols removed; runtime frameworks preserved; upstream license and notices included. Built with Xcode 16.4 / iOS 18.5 SDK. Device-specific signing and XCTest launch are not verified. Upstream license: https://github.com/mobile-next/devicekit-ios/blob/0.0.20/LICENSE'
@@ -87,7 +84,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add devicekit-ios-source.json
+          git add sources/devicekit-ios-source.json
           if ! git diff --cached --quiet; then
             git commit -m "Point experimental DeviceKit source to verified AltStore repack"
             git push origin HEAD:master
