@@ -104,81 +104,81 @@
       ]
     },
     {
-      "name": "MaxTube 3.0 (latest)",
+      "name": "MaxTube 3.1 (latest)",
       "bundleIdentifier": "com.google.ios.youtubelatest",
       "developerName": "Mark02",
-      "downloadURL": "https://files.catbox.moe/5iz4to.ipa",
+      "downloadURL": "https://www.dropbox.com/scl/fi/mdix4zpdr74g6gppyyqv8/MaxTube_3.1_21.51.1_6.0.3.ipa?rlkey=n55h1m1zcujpxe687k9qxj2nc&st=iz21vgyj&dl=1",
       "iconURL": "https://static.vecteezy.com/system/resources/previews/023/986/704/non_2x/youtube-logo-youtube-logo-transparent-youtube-icon-transparent-free-free-png.png",
-      "subtitle": "MaxTube 3.0 with YouTube version 21.47.6",
-      "localizedDescription": "MaxTube 3.0 with YouTube version 21.47.6",
+      "subtitle": "MaxTube 3.1 with YouTube version 21.51.1",
+      "localizedDescription": "MaxTube 3.1 with YouTube version 21.51.1",
       "tintColor": "#FF0000",
       "versions": [
         {
-          "version": "21.47.6",
-          "date": "2026-11-29",
-          "localizedDescription": "MaxTube 3.0 with YouTube version 21.47.6",
-          "downloadURL": "https://files.catbox.moe/5iz4to.ipa",
-          "size": 155220734
+          "version": "21.51.1",
+          "date": "2026-12-27",
+          "localizedDescription": "MaxTube 3.1 with YouTube version 21.51.1",
+          "downloadURL": "https://www.dropbox.com/scl/fi/mdix4zpdr74g6gppyyqv8/MaxTube_3.1_21.51.1_6.0.3.ipa?rlkey=n55h1m1zcujpxe687k9qxj2nc&st=iz21vgyj&dl=1",
+          "size": 157862760
         }
       ],
       "appPermissions": {}
     },
     {
-      "name": "MaxTube 3.0 (iOS 16+)",
+      "name": "MaxTube 3.1 (iOS 16+)",
       "bundleIdentifier": "com.google.ios.youtubeios16",
       "developerName": "Mark02",
-      "downloadURL": "https://files.catbox.moe/ce8xf0.ipa",
+      "downloadURL": "https://www.dropbox.com/scl/fi/gmy15t3jzb6dv7gksccra/MaxTube_3.1_21.33.6_6.0.3.ipa?rlkey=okpmazugswewygz8m29sln2yu&st=bc2gdkig&dl=1",
       "iconURL": "https://static.vecteezy.com/system/resources/previews/023/986/704/non_2x/youtube-logo-youtube-logo-transparent-youtube-icon-transparent-free-free-png.png",
-      "subtitle": "MaxTube 3.0 with YouTube version 21.33.6",
-      "localizedDescription": "MaxTube 3.0 with YouTube version 21.33.6",
+      "subtitle": "MaxTube 3.1 with YouTube version 21.33.6",
+      "localizedDescription": "MaxTube 3.1 with YouTube version 21.33.6",
       "tintColor": "#FF0000",
       "versions": [
         {
           "version": "21.33.6",
-          "date": "2026-11-29",
-          "localizedDescription": "MaxTube 3.0 with YouTube version 21.33.6",
-          "downloadURL": "https://files.catbox.moe/ce8xf0.ipa",
-          "size": 145732849
+          "date": "2026-12-27",
+          "localizedDescription": "MaxTube 3.1 with YouTube version 21.33.6",
+          "downloadURL": "https://www.dropbox.com/scl/fi/gmy15t3jzb6dv7gksccra/MaxTube_3.1_21.33.6_6.0.3.ipa?rlkey=okpmazugswewygz8m29sln2yu&st=bc2gdkig&dl=1",
+          "size": 145440397
         }
       ],
       "appPermissions": {}
     },
     {
-      "name": "MaxTube 3.0 (iOS 15+)",
+      "name": "MaxTube 3.1 (iOS 15+)",
       "bundleIdentifier": "com.google.ios.youtubeios15",
       "developerName": "Mark02",
-      "downloadURL": "https://files.catbox.moe/soocck.ipa",
+      "downloadURL": "https://www.dropbox.com/scl/fi/6yjz6oiy2g6osnusacd8c/MaxTube_3.1_20.21.6_6.0.3.ipa?rlkey=lwgi4p7kgardaojpfy8rfb55f&st=d4r22wds&dl=1",
       "iconURL": "https://static.vecteezy.com/system/resources/previews/023/986/704/non_2x/youtube-logo-youtube-logo-transparent-youtube-icon-transparent-free-free-png.png",
-      "subtitle": "MaxTube 3.0 with YouTube version 20.21.6",
-      "localizedDescription": "MaxTube 3.0 with YouTube version 20.21.6",
+      "subtitle": "MaxTube 3.1 with YouTube version 20.21.6",
+      "localizedDescription": "MaxTube 3.1 with YouTube version 20.21.6",
       "tintColor": "#FF0000",
       "versions": [
         {
           "version": "20.21.6",
           "date": "2026-11-29",
-          "localizedDescription": "MaxTube 3.0 with YouTube version 20.21.6",
-          "downloadURL": "https://files.catbox.moe/soocck.ipa",
-          "size": 130731078
+          "localizedDescription": "MaxTube 3.1 with YouTube version 20.21.6",
+          "downloadURL": "https://www.dropbox.com/scl/fi/6yjz6oiy2g6osnusacd8c/MaxTube_3.1_20.21.6_6.0.3.ipa?rlkey=lwgi4p7kgardaojpfy8rfb55f&st=d4r22wds&dl=1",
+          "size": 130427123
         }
       ],
       "appPermissions": {}
     },
     {
-      "name": "MaxMusic 1.3 (latest)",
+      "name": "MaxMusic 1.5 (latest)",
       "bundleIdentifier": "com.google.ios.youtubemusiclatest",
       "developerName": "Mark02",
-      "downloadURL": "https://files.catbox.moe/0ldvbt.ipa",
+      "downloadURL": "https://www.dropbox.com/scl/fi/7v7rzz22tlk2tocqzvzij/MaxMusic_1.5_9.51.1.ipa?rlkey=modm39xyiekigza6nq8789bi8&st=pf4htwk3&dl=1",
       "iconURL": "https://static.vecteezy.com/system/resources/previews/017/395/384/non_2x/youtube-music-icon-free-png.png",
-      "subtitle": "MaxMusic 1.3 with YouTube Music version 9.45.2",
-      "localizedDescription": "MaxMusic 1.3 with YouTube Music version 9.45.2",
+      "subtitle": "MaxMusic 1.5 with YouTube Music version 9.51.1",
+      "localizedDescription": "MaxMusic 1.5 with YouTube Music version 9.51.1",
       "tintColor": "#FF0000",
       "versions": [
         {
-          "version": "9.45.2",
-          "date": "2026-11-11",
-          "localizedDescription": "MaxMusic 1.3 with YouTube Music version 9.45.2",
-          "downloadURL": "https://files.catbox.moe/0ldvbt.ipa",
-          "size": 107241118
+          "version": "9.51.1",
+          "date": "2026-12-27",
+          "localizedDescription": "MaxMusic 1.5 with YouTube Music version 9.51.1",
+          "downloadURL": "https://www.dropbox.com/scl/fi/7v7rzz22tlk2tocqzvzij/MaxMusic_1.5_9.51.1.ipa?rlkey=modm39xyiekigza6nq8789bi8&st=pf4htwk3&dl=1",
+          "size": 111705926
         }
       ],
       "appPermissions": {}
@@ -203,6 +203,36 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.9.2",
+          "buildVersion": "9",
+          "date": "2026-12-29",
+          "localizedDescription": "Device IPA for personal re-signing or LiveContainer. iOS 16+. Stable release. Additional device and integration acceptance is tracked in #32. See CHANGELOG.md. Verified build: 52499427645.",
+          "downloadURL": "https://github.com/lgg/youtube-transcript-mobile/releases/download/ios-v1.9.2/YouTubeTranscript-iOS-1.9.2.ipa",
+          "size": 1200362,
+          "sha256": "96aaa5aa8492ffcf32d3de2169864b7980c6b9103325ffa3b12a393f11ca1bd9",
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.9.1",
+          "buildVersion": "8",
+          "date": "2026-12-28",
+          "localizedDescription": "Device IPA for personal re-signing or LiveContainer. iOS 16+. Stable release. Additional device and integration acceptance is tracked in #32. See CHANGELOG.md. Verified build: 52356064344.",
+          "downloadURL": "https://github.com/lgg/youtube-transcript-mobile/releases/download/ios-v1.9.1/YouTubeTranscript-iOS-1.9.1.ipa",
+          "size": 1156492,
+          "sha256": "f9bb6de35a4babd90355a0c35ac0ed0a852b026c69cf6502b90670a23f155660",
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.9.0",
+          "buildVersion": "7",
+          "date": "2026-12-28",
+          "localizedDescription": "Device IPA for personal re-signing or LiveContainer. iOS 16+. Stable release. Additional device and integration acceptance is tracked in #32. See CHANGELOG.md. Verified build: 52239563056.",
+          "downloadURL": "https://github.com/lgg/youtube-transcript-mobile/releases/download/ios-v1.9.0/YouTubeTranscript-iOS-1.9.0.ipa",
+          "size": 1146758,
+          "sha256": "3fea9a80b7521ca5ab6d089a88d3d05a31e0e3b29889abdb1e1dc91b093ef52c",
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.7.0",
           "buildVersion": "6",
           "date": "2026-12-13",
@@ -219,11 +249,11 @@
           "NSLocalNetworkUsageDescription": "Connect to a transcript provider you configure on your local network."
         }
       },
-      "version": "1.7.0",
-      "versionDate": "2026-12-13",
-      "versionDescription": "Device IPA for personal re-signing or LiveContainer. iOS 16+. Stable release. Additional device and integration acceptance is tracked in #32. See CHANGELOG.md. Verified build: 49088260568.",
-      "downloadURL": "https://github.com/lgg/youtube-transcript-mobile/releases/download/ios-v1.7.0/YouTubeTranscript-iOS-1.7.0.ipa",
-      "size": 820737
+      "version": "1.9.2",
+      "versionDate": "2026-12-29",
+      "versionDescription": "Device IPA for personal re-signing or LiveContainer. iOS 16+. Stable release. Additional device and integration acceptance is tracked in #32. See CHANGELOG.md. Verified build: 52499427645.",
+      "downloadURL": "https://github.com/lgg/youtube-transcript-mobile/releases/download/ios-v1.9.2/YouTubeTranscript-iOS-1.9.2.ipa",
+      "size": 1200362
     },
     {
       "beta": false,
@@ -231,15 +261,15 @@
       "bundleIdentifier": "com.kdt.livecontainer",
       "developerName": "LiveContainer Team",
       "subtitle": "Run iOS apps without actually installing them!",
-      "version": "3.8.16",
-      "versionDate": "2026-12-14T02:54:46Z",
-      "versionDescription": "Nightly build from [8db9124](https://github.com/LiveContainer/LiveContainer/commit/8db9124): Fix 1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).\n",
+      "version": "3.8.18",
+      "versionDate": "2026-12-27T12:37:09Z",
+      "versionDescription": "Nightly build from [527ea7e](https://github.com/LiveContainer/LiveContainer/commit/527ea7e): allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).\n",
       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
       "localizedDescription": "Run iOS apps without actually installing them!",
       "iconURL": "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/AppIcon1024.png",
       "tintColor": "#0784FC",
       "category": "utilities",
-      "size": 3074007,
+      "size": 3087542,
       "screenshotURLs": [
         "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/1.png"
       ],
@@ -297,17 +327,17 @@
       },
       "versions": [
         {
-          "version": "3.8.16",
-          "date": "2026-12-14T02:54:46Z",
-          "localizedDescription": "Nightly build from [8db9124](https://github.com/LiveContainer/LiveContainer/commit/8db9124): Fix 1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).\n",
+          "version": "3.8.18",
+          "date": "2026-12-27T12:37:09Z",
+          "localizedDescription": "Nightly build from [527ea7e](https://github.com/LiveContainer/LiveContainer/commit/527ea7e): allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).\n",
           "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "size": 3074007,
-          "commit": "8db9124",
-          "headline": "Fix #1797, bump version"
+          "size": 3087542,
+          "commit": "527ea7e",
+          "headline": "allow add-on to set badge for a tab"
         }
       ],
-      "commit": "8db9124",
-      "headline": "Fix #1797, bump version"
+      "commit": "527ea7e",
+      "headline": "allow add-on to set badge for a tab"
     },
     {
       "name": "LBox",
@@ -354,13 +384,21 @@
         "privacy": []
       },
       "screenshots": [],
-      "version": "1.3.8",
-      "versionDate": "2026-12-24T08:59:41Z",
-      "versionDescription": "IPA Watch upstream release v1.3.8; embedded app version 1.3.8. Requires iOS 16.0 or later.",
-      "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.3.8/IPA-Watch-1.3.8-unsigned.ipa",
-      "size": 116050825,
+      "version": "1.4",
+      "versionDate": "2026-12-26T12:35:30Z",
+      "versionDescription": "IPA Watch upstream release v1.4; embedded app version 1.4. Requires iOS 16.0 or later.",
+      "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.4/IPA-Watch-1.4-unsigned.ipa",
+      "size": 116155425,
       "minOSVersion": "16.0",
       "versions": [
+        {
+          "version": "1.4",
+          "date": "2026-12-26T12:35:30Z",
+          "size": 116155425,
+          "downloadURL": "https://github.com/ahalotaibi/IPA-Watch/releases/download/v1.4/IPA-Watch-1.4-unsigned.ipa",
+          "localizedDescription": "IPA Watch upstream release v1.4; embedded app version 1.4. Requires iOS 16.0 or later.",
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.3.8",
           "date": "2026-12-24T08:59:41Z",
@@ -425,19 +463,19 @@
         "privacy": []
       },
       "screenshots": [],
-      "version": "3.5.1",
-      "versionDate": "2026-12-26T01:54:53Z",
-      "versionDescription": "Automatically tracked IPA from InukaAsith/TwinDesk, upstream release v3.5.1 (embedded app version 3.5.1). Requires iOS 16.0 or later.",
-      "downloadURL": "https://github.com/InukaAsith/TwinDesk/releases/download/v3.5.1/TwinDesk.ipa",
-      "size": 6294852,
+      "version": "3.6.5",
+      "versionDate": "2026-12-29T13:27:21Z",
+      "versionDescription": "Automatically tracked IPA from InukaAsith/TwinDesk, upstream release v3.6.5 (embedded app version 3.6.5). Requires iOS 16.0 or later.",
+      "downloadURL": "https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk.ipa",
+      "size": 7656922,
       "minOSVersion": "16.0",
       "versions": [
         {
-          "version": "3.5.1",
-          "date": "2026-12-26T01:54:53Z",
-          "size": 6294852,
-          "downloadURL": "https://github.com/InukaAsith/TwinDesk/releases/download/v3.5.1/TwinDesk.ipa",
-          "localizedDescription": "Automatically tracked IPA from InukaAsith/TwinDesk, upstream release v3.5.1 (embedded app version 3.5.1). Requires iOS 16.0 or later.",
+          "version": "3.6.5",
+          "date": "2026-12-29T13:27:21Z",
+          "size": 7656922,
+          "downloadURL": "https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk.ipa",
+          "localizedDescription": "Automatically tracked IPA from InukaAsith/TwinDesk, upstream release v3.6.5 (embedded app version 3.6.5). Requires iOS 16.0 or later.",
           "minOSVersion": "16.0"
         }
       ]
@@ -685,18 +723,18 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "0.55.2",
-          "date": "2026-10-16T06:03:22Z",
-          "downloadURL": "https://github.com/streamyfin/streamyfin/releases/download/v0.55.2/streamyfin-ios.ipa",
-          "size": 73761532,
+          "version": "0.56.1",
+          "date": "2026-12-30T08:18:20Z",
+          "downloadURL": "https://github.com/streamyfin/streamyfin/releases/download/v0.56.1/streamyfin-ios.ipa",
+          "size": 80304697,
           "minOSVersion": "16.4",
-          "buildVersion": "304"
+          "buildVersion": "324"
         }
       ],
-      "version": "0.55.2",
-      "versionDate": "2026-10-16T06:03:22Z",
-      "downloadURL": "https://github.com/streamyfin/streamyfin/releases/download/v0.55.2/streamyfin-ios.ipa",
-      "size": 73761532,
+      "version": "0.56.1",
+      "versionDate": "2026-12-30T08:18:20Z",
+      "downloadURL": "https://github.com/streamyfin/streamyfin/releases/download/v0.56.1/streamyfin-ios.ipa",
+      "size": 80304697,
       "minOSVersion": "16.4"
     },
     {

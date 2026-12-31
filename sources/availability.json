@@ -65,5 +65,9 @@
       }
     ]
   },
-  "refresh": {}
+  "refresh": {
+    "ios": [],
+    "lgg": [],
+    "personal": []
+  }
 }
