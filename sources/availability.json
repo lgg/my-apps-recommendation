@@ -64,5 +64,6 @@
         "reason": "Active; official App Store distribution. The upstream GitHub IPA is from July 2015; no modern publisher IPA."
       }
     ]
-  }
+  },
+  "refresh": {}
 }

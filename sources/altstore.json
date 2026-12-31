@@ -184,26 +184,6 @@
       "appPermissions": {}
     },
     {
-      "name": "MaxMusic 1.3 (no-lastfm; recommended)",
-      "bundleIdentifier": "com.google.ios.youtubemusicnolastfm",
-      "developerName": "Mark02",
-      "downloadURL": "https://files.catbox.moe/1c1cgt.ipa",
-      "iconURL": "https://static.vecteezy.com/system/resources/previews/017/395/384/non_2x/youtube-music-icon-free-png.png",
-      "subtitle": "MaxMusic 1.3 with YouTube Music version 9.45.2; Last.fm Scrobbler is removed",
-      "localizedDescription": "MaxMusic 1.3 with YouTube Music version 9.45.2; Last.fm Scrobbler is removed",
-      "tintColor": "#FF0000",
-      "versions": [
-        {
-          "version": "9.45.2",
-          "date": "2026-11-11",
-          "localizedDescription": "MaxMusic 1.3 with YouTube Music version 9.45.2; Last.fm Scrobbler is removed",
-          "downloadURL": "https://files.catbox.moe/1c1cgt.ipa",
-          "size": 107183075
-        }
-      ],
-      "appPermissions": {}
-    },
-    {
       "name": "YouTube Transcript Mobile",
       "bundleIdentifier": "io.github.lgg.youtubetranscript.ios",
       "developerName": "lgg",

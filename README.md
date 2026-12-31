@@ -108,7 +108,8 @@ bulk import uses `obtainium://apps/<URL-encoded JSON array>`, not a remote JSON 
 Mobile app candidates and unavailable entries are recorded explicitly. iOS refreshes daily; Android versions are tracked directly by Obtainium. Edit the curated manifests in [`packs/`](packs/) and the upstream source list in [`packs/upstreams.json`](packs/upstreams.json). Rebuild and review the generated files before publishing:
 
 ```sh
-python3 scripts/build_sources.py
+python3 scripts/refresh_mobile.py --ios
+python3 scripts/build_sources.py --check
 ```
 
 See the [maintainer guide](docs/maintaining.md) for source formats, merging external catalogs and publication.
@@ -119,3 +120,7 @@ See the [maintainer guide](docs/maintaining.md) for source formats, merging exte
 ### Personal iOS source
 
 The standalone personal catalog is available at https://lgg.github.io/my-apps-recommendation/sources/personal-ios-source.json. It is not listed in the website UI. Configure upstreams and bundle IDs in packs/personal-ios.json; null IDs import the entire source. The existing Pages workflow refreshes it after lgg Apps. packs/personal-ios-cache.json retains the last valid selection per upstream; do not edit it manually. Run python scripts/refresh_personal.py to refresh and python scripts/refresh_personal.py --check to validate offline.
+
+### Refresh health
+
+Each approved app refreshes independently. Missing or invalid upstream entries keep their last validated metadata when available; new unresolved apps are not published. Deliberately removed IDs are not restored from the cache. Cached links may no longer be downloadable. See [public refresh diagnostics](https://lgg.github.io/my-apps-recommendation/sources/availability.json) (the `refresh` section), the Actions run summary, and the automatically maintained **Catalog refresh: upstream attention needed** issue, which closes when the recorded problems recover. Android diagnostics reflect the last Android refresh; daily refresh is iOS-only.

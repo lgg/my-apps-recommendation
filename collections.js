@@ -44,7 +44,6 @@
     "com.google.ios.youtubeios16":["video","Modified YouTube client for iOS 16 and later."],
     "com.google.ios.youtubeios15":["video","Modified YouTube client for iOS 15 and later."],
     "com.google.ios.youtubemusiclatest":["music","Modified YouTube Music client based on the latest supported build."],
-    "com.google.ios.youtubemusicnolastfm":["music","Modified YouTube Music client without Last.fm scrobbling."],
     "io.github.lgg.youtubetranscript.ios":["transcript","Retrieve, read and copy YouTube captions; supports Shortcuts."],
     "com.kdt.livecontainer":["container","Run guest iOS apps inside a container without separate installation."],
     "Lolendor.LBox":["library","Browse app sources and manage IPAs for LiveContainer."],

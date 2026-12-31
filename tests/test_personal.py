@@ -56,10 +56,27 @@ class PersonalTests(unittest.TestCase):
     def test_conflict(self):
         rows = self.inputs["lgg-ios-source.json"]["apps"]
         rows.append(copy.deepcopy(self.state["stikdebug"][0]))
-        with self.assertRaises(ValueError):
-            r.refresh(self.spec, self.state, self.loader)
+        problems = []
+        result, state = r.refresh(self.spec, self.state, self.loader, problems)
+        identity = self.state["stikdebug"][0]["bundleIdentifier"]
+        self.assertEqual(sum(a["bundleIdentifier"] == identity for a in result["apps"]), 1)
+        self.assertEqual(state["stikdebug"], self.state["stikdebug"])
+        self.assertEqual(problems[0]["id"], identity)
 
     def test_no_initial_snapshot(self):
         self.inputs[self.spec["upstreams"][1]["source"]] = OSError("offline")
-        with self.assertRaises(ValueError):
-            r.refresh(self.spec, {}, self.loader)
+        problems = []
+        _, state = r.refresh(self.spec, {}, self.loader, problems)
+        self.assertEqual(state["sideinstaller"], [])
+        self.assertEqual(state["stikdebug"], self.state["stikdebug"])
+        self.assertFalse(problems[0]["retained"])
+
+    def test_one_missing_mark02_app_does_not_freeze_other(self):
+        rows = self.inputs[self.spec["upstreams"][4]["source"]]["apps"]
+        rows.pop(0)
+        rows[0]["subtitle"] = "New release"
+        problems = []
+        _, state = r.refresh(self.spec, self.state, self.loader, problems)
+        self.assertEqual(state["mark02"][0], self.state["mark02"][0])
+        self.assertEqual(state["mark02"][1]["subtitle"], "New release")
+        self.assertTrue(problems[0]["retained"])

@@ -22,19 +22,30 @@ class LGGSourceTests(unittest.TestCase):
         app["customField"] = {"preserved": True}
         expected = copy.deepcopy(app)
         expected["developerName"] = "lgg"
-        self.assertEqual(r.compose(self.spec, self.loader)["apps"][0], expected)
+        self.assertEqual(r.refresh(self.spec, self.snapshot, self.loader)["apps"][0], expected)
 
     def test_missing_app(self):
         next(iter(self.inputs.values()))["apps"] = []
-        with self.assertRaises(KeyError):
-            r.compose(self.spec, self.loader)
+        problems = []
+        self.assertEqual(r.refresh(self.spec, self.snapshot, self.loader, problems), self.snapshot)
+        self.assertTrue(problems[0]["retained"])
 
     def test_invalid_version(self):
         app = next(iter(self.inputs.values()))["apps"][0]
         app["versions"][0]["size"] = 0
-        with self.assertRaises(ValueError):
-            r.compose(self.spec, self.loader)
+        problems = []
+        self.assertEqual(r.refresh(self.spec, self.snapshot, self.loader, problems), self.snapshot)
+        self.assertTrue(problems[0]["retained"])
 
     def test_snapshot(self):
         r.check(self.snapshot, self.spec)
-        self.assertEqual(r.compose(self.spec, self.loader), self.snapshot)
+        self.assertEqual(r.refresh(self.spec, self.snapshot, self.loader), self.snapshot)
+
+    def test_missing_source_retains_only_affected_app(self):
+        self.inputs[self.spec["upstreams"][0]["source"]]["apps"] = []
+        self.inputs[self.spec["upstreams"][1]["source"]]["apps"][0]["subtitle"] = "New release"
+        problems = []
+        result = r.refresh(self.spec, self.snapshot, self.loader, problems)
+        self.assertEqual(result["apps"][0], self.snapshot["apps"][0])
+        self.assertEqual(result["apps"][1]["subtitle"], "New release")
+        self.assertTrue(problems[0]["retained"])

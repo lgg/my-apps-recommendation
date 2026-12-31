@@ -7,6 +7,7 @@ on:
     - cron: '37 3 * * *'
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 concurrency:
@@ -36,8 +37,13 @@ jobs:
             python scripts/refresh_mobile.py --ios
           elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             python scripts/refresh_mobile.py --ios --android
-          elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- packs/android-candidates.json packs/upstreams.json packs/ios-release-apps.json packs/ios-unavailable.json packs/ios-upstream-repositories.json scripts/refresh_mobile.py; then
-            python scripts/refresh_mobile.py --ios --android
+          else
+            if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- packs/ios.json packs/upstreams.json packs/ios-release-apps.json packs/ios-unavailable.json packs/ios-upstream-repositories.json scripts/refresh_mobile.py scripts/refresh_health.py; then
+              python scripts/refresh_mobile.py --ios
+            fi
+            if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null || ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- packs/android-candidates.json; then
+              python scripts/refresh_mobile.py --android
+            fi
           fi
       - name: Refresh lgg Apps source
         run: python scripts/refresh_lgg.py
@@ -54,6 +60,12 @@ jobs:
           node --check collections.js
           node --test tests/collections.test.cjs
           python -m unittest discover -s tests -p 'test_*.py'
+      - name: Report unresolved upstream problems
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/report_refresh.py
       - name: Save updated public snapshots
         id: snapshot
         run: |

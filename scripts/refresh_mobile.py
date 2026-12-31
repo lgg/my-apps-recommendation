@@ -10,11 +10,12 @@ import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+import copy
 from urllib.parse import urlparse
-from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from build_sources import ROOT, read, compose, validate, load
+from build_sources import ROOT, read, indexed, validate, load
+from refresh_health import recover_ios, record, publish_health, candidates_for, UPSTREAM_ERRORS
 
 MAX_ASSET = 350 * 1024 * 1024
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -126,33 +127,77 @@ def ipa_app(spec, old):
     raise ValueError("No matching official IPA")
 
 def refresh_ios(availability):
-    data = compose("ios", read(ROOT / "packs/upstreams.json"), True)
+    data = read(ROOT / "packs/ios.json")
+    config = read(ROOT / "packs/upstreams.json")["ios"]
     allowed = read(ROOT / "packs/ios-upstream-repositories.json")
-    # Prefer the official nightly metadata. The reviewed metadata index points to
-    # the same official artifact and is used only if the release feed cannot be read.
-    try:
-        feed = load("https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json", True)
-        official = next(a for a in feed["apps"] if a["bundleIdentifier"] == "com.kdt.livecontainer")
-        official = filter_ios(official, allowed)
-        validate("ios", {**data,"apps":[official]})
-        data["apps"] = [official if a["bundleIdentifier"] == official["bundleIdentifier"] else a for a in data["apps"]]
-    except Exception as exc:
-        print("::warning::Official nightly feed unavailable; using reviewed metadata for publisher artifact: " + str(exc))
-    data["apps"] = [filter_ios(a, allowed) for a in data["apps"]]
-    previous = {a["bundleIdentifier"]: a for a in read(ROOT / "sources/altstore.json")["apps"]}
+    previous = indexed(read(ROOT / "sources/altstore.json")["apps"], "bundleIdentifier")
     pending = read(ROOT / "packs/ios-unavailable.json")
-    for spec in read(ROOT / "packs/ios-release-apps.json"):
+    problems = []
+    specs = read(ROOT / "packs/ios-release-apps.json")
+    for spec in config:
+        if set(spec) != {"source", "ids"} or not isinstance(spec["source"], str) or not isinstance(spec["ids"], list) or not spec["ids"] or not all(isinstance(i, str) and i for i in spec["ids"]):
+            raise ValueError("Invalid reviewed source configuration")
+    data["apps"] = [filter_ios(a, allowed) for a in data["apps"]]
+    ids = [a["bundleIdentifier"] for a in data["apps"]] + [i for spec in config for i in spec["ids"]] + [spec["id"] for spec in specs]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate approved iOS bundle ID")
+    # Prefer official nightly metadata; if unavailable use the reviewed index.
+    official_url = "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json"
+    nightly_id = "com.kdt.livecontainer"
+    for spec in config:
+        # Keep each reviewed selection independent even within a single feed.
+        def loader(source, remote):
+            if nightly_id not in spec["ids"]:
+                return load(source, remote)
+            # Fetch the reviewed index independently of the official nightly feed.
+            try:
+                incoming = load(source, remote)
+                rows = incoming["apps"]
+                if not isinstance(rows, list):
+                    raise ValueError("Expected app list")
+            except UPSTREAM_ERRORS:
+                incoming, rows = None, []
+            try:
+                feed = load(official_url, True)
+                official = candidates_for(feed, official_url, problems)[nightly_id]
+                official = filter_ios(official, allowed)
+                validate("ios", {**data, "apps":[official]})
+                rows = [a for a in rows if not isinstance(a, dict) or a.get("bundleIdentifier") != nightly_id]
+                rows.append(official)
+            except UPSTREAM_ERRORS:
+                record(problems, official_url, nightly_id, "Official nightly feed unavailable; trying reviewed index", False)
+            if incoming is None:
+                if not rows:
+                    raise ValueError("Reviewed index unavailable")
+                record(problems, source, "*", "Reviewed index unavailable; using official nightly only", False)
+            return {"apps":rows}
+        data["apps"].extend(recover_ios(data, spec["source"], spec["ids"],
+            [previous[i] for i in spec["ids"] if i in previous], loader, problems,
+            lambda app: filter_ios(app, allowed)))
+    for spec in specs:
+        identity = spec["id"]
         try:
-            data["apps"].append(ipa_app(spec, previous.get(spec["id"])))
-        except Exception as exc:
-            if spec["id"] in previous:
-                raise ValueError("Previously published IPA could not be refreshed: " + spec["name"]) from exc
-            print("::warning::" + spec["name"] + ": " + str(exc))
-            pending.append({"name":spec["name"],"url":"https://github.com/"+spec["repo"],"reason":"Publisher IPA metadata could not be verified."})
+            app = ipa_app(spec, previous.get(identity))
+            validate("ios", {**data, "apps":[app]})
+            data["apps"].append(app)
+        except Exception:
+            old = previous.get(identity)
+            if old is not None:
+                # The previous artifact must still belong to the approved publisher.
+                try:
+                    old = filter_ios(copy.deepcopy(old), {identity:spec["repo"]})
+                    validate("ios", {**data, "apps":[old]})
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    old = None
+            if old is not None:
+                data["apps"].append(old)
+            else:
+                pending.append({"name":spec["name"],"url":"https://github.com/"+spec["repo"],"reason":"Publisher IPA metadata could not be verified."})
+            record(problems, "https://github.com/"+spec["repo"], identity,
+                   "Publisher IPA metadata could not be verified", old is not None, spec["name"])
     validate("ios", data)
-    if len({a["bundleIdentifier"] for a in data["apps"]}) != len(data["apps"]):
-        raise ValueError("Duplicate iOS bundle ID")
     availability["ios"] = {"pending":pending}
+    publish_health("ios", problems, availability)
     write("sources/altstore.json", data)
 
 def locate_aapt():
@@ -190,6 +235,8 @@ def android_app(row, aapt):
         if not assets:
             raise ValueError("No matching public APK")
         if not identity:
+            if not aapt:
+                raise ValueError("Android SDK aapt is required for unknown package IDs")
             assets.sort(key=lambda a: (not bool(re.search(r"universal|all|arm64",a["name"],re.I)),a["size"],a["name"]))
             asset = assets[0]
             with tempfile.TemporaryDirectory() as tmp:
@@ -215,42 +262,55 @@ def refresh_android(availability):
     rows = read(ROOT / "packs/android-candidates.json")
     previous = {a["url"]: a for a in read(ROOT / "packs/android.json")["apps"]}
     previous.update({a["url"]:a for a in availability.get("android", {}).get("alternatives", [])})
-    aapt = locate_aapt()
-    apps, pending, alternatives = [], [], []
+    try:
+        aapt = locate_aapt()
+    except RuntimeError:
+        aapt = None
+    apps, pending, alternatives, problems = [], [], [], []
     def resolve(row):
+        old, compatible = None, False
         try:
             old = previous.get(row["url"])
             options = dict(row["settings"])
             if options.get("apkFilterRegEx") == "(?i)auto.*\\.apk$":
                 options["apkFilterRegEx"] = "[Aa][Uu][Tt][Oo].*\\.apk$"
-            if old and not row.get("id") and old["name"] == row["name"] and old.get("categories") == [row["category"]] and json.loads(old.get("additionalSettings", "{}")) == options:
+            compatible = (old and not row.get("reason") and old["name"] == row["name"]
+                and old.get("categories") == [row["category"]]
+                and json.loads(old.get("additionalSettings", "{}")) == options
+                and (not row.get("id") or old["id"] == row["id"]))
+            if compatible:
                 row = {**row, "id": old["id"]}
-            return android_app(row,aapt), None
-        except Exception as exc:
-            print("::warning::"+row["name"]+": "+str(exc))
-            transient = isinstance(exc, (URLError, TimeoutError, OSError)) and not (isinstance(exc, HTTPError) and exc.code in (404, 410))
-            if transient and row["url"] in previous and previous[row["url"]]["id"] == row.get("id"):
-                print("::warning::Retaining existing package metadata after transient source failure")
-                return previous[row["url"]], None
-            return None, {"name":row["name"],"url":row.get("project",row["url"]),"reason":str(exc)[:240]}
+            return android_app(row,aapt), None, None
+        except Exception:
+            if row.get("reason"):
+                return None, {"name":row["name"],"url":row.get("project",row["url"]),"reason":row["reason"]}, None
+            cached = old if compatible else None
+            if cached:
+                validate("android", {"apps":[cached],"settings":None})
+            problem = {"name":row["name"],"url":row.get("project",row["url"]),"reason":"Approved APK source could not be verified"}
+            return cached, None if cached else problem, problem
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(resolve, rows))
-    for row,(app,error) in zip(rows,results):
+    for row,(app,error,problem) in zip(rows,results):
+        conflict = app is not None and not row.get("alternative") and any(a["id"] == app["id"] for a in apps)
+        if problem:
+            record(problems, row["url"], row.get("id") or (app or {}).get("id") or row["name"],
+                   problem["reason"], app is not None and not conflict, row["name"])
         if error:
             pending.append(error)
             continue
         if row.get("alternative"):
             alternatives.append(app)
-        elif any(a["id"] == app["id"] for a in apps):
+        elif conflict:
+            record(problems, row["url"], app["id"], "Package ID conflicts with another selected app", False, row["name"])
             pending.append({"name":row["name"],"url":row["url"],"reason":"Package ID conflicts with another selected app."})
         else:
             apps.append(app)
-    if not apps:
-        raise ValueError("No Android apps resolved")
     data = {"apps":apps,"settings":None}
     validate("android",data)
     availability["android"] = {"pending":pending,"alternatives":alternatives,
         "notes":{r["name"]:{k:r[k] for k in ("note","store") if k in r} for r in rows if r.get("note") or r.get("store")}}
+    publish_health("android", problems, availability)
     write("packs/android.json",data)
     write("sources/obtainium.json",data)
 
