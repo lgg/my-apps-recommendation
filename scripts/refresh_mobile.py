@@ -159,7 +159,7 @@ def refresh_ios(availability):
                 incoming, rows = None, []
             try:
                 feed = load(official_url, True)
-                official = candidates_for(feed, official_url, problems)[nightly_id]
+                official = candidates_for(feed, [nightly_id])[nightly_id]
                 official = filter_ios(official, allowed)
                 validate("ios", {**data, "apps":[official]})
                 rows = [a for a in rows if not isinstance(a, dict) or a.get("bundleIdentifier") != nightly_id]

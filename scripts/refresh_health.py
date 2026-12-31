@@ -27,24 +27,23 @@ def publish_health(catalog, problems, availability=None):
         availability.setdefault("refresh", {})[catalog] = problems
 
 
-def candidates_for(feed, source, problems):
-    """Reject ambiguous IDs individually instead of freezing a whole healthy feed."""
+def candidates_for(feed, identities=None):
+    """Index only approved IDs; ignore unrelated or unidentifiable records."""
     rows = feed["apps"]
     if not isinstance(rows, list):
         raise ValueError("Expected app list")
+    wanted = set(identities) if identities is not None else None
     result = {}
-    malformed = False
     for row in rows:
         identity = row.get("bundleIdentifier") if isinstance(row, dict) else None
-        if not isinstance(identity, str) or not identity:
-            malformed = True
+        if not isinstance(identity, str) or not identity.strip() or identity != identity.strip():
+            continue
+        if wanted is not None and identity not in wanted:
             continue
         if identity in result:
-            result[identity] = None  # duplicate, never trust either record
+            result[identity] = None  # duplicate tracked ID; never trust either record
         else:
             result[identity] = row
-    if malformed:
-        record(problems, source, "*", "Upstream contains rows without a valid bundle ID", False)
     return result
 
 
@@ -53,7 +52,7 @@ def recover_ios(metadata, source, identities, previous, loader, problems, transf
     old = indexed(previous, "bundleIdentifier")
     try:
         feed = loader(source, True)
-        candidates = candidates_for(feed, source, problems)
+        candidates = candidates_for(feed, identities)
         source_error = False
     except UPSTREAM_ERRORS:
         candidates, source_error = {}, True

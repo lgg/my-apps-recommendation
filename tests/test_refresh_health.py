@@ -71,8 +71,44 @@ class HealthTests(unittest.TestCase):
         rows = health.recover_ios(self.snapshot, "source", [first, second], old,
              lambda *_: {"apps":[old[0], old[0], {}, good]}, problems)
         self.assertEqual(rows, [old[0], good])
-        self.assertEqual({p["id"] for p in problems}, {"*", first})
+        self.assertEqual({p["id"] for p in problems}, {first})
         self.assertTrue(next(p for p in problems if p["id"] == first)["retained"])
+
+    def test_untracked_or_unidentifiable_rows_create_no_diagnostics(self):
+        old = copy.deepcopy(list(self.old.values())[:2])
+        first, second = [a["bundleIdentifier"] for a in old]
+        good = copy.deepcopy(old[0])
+        good["subtitle"] = "New data"
+        noise = [None, "bad", 12, {}, {"bundleIdentifier": None},
+                 {"bundleIdentifier": []}, {"bundleIdentifier": " "},
+                 {"bundleIdentifier": "untracked.app", "versions": "bad"},
+                 {"bundleIdentifier": "untracked.app"}, old[1]]
+        problems = []
+        rows = health.recover_ios(self.snapshot, "source", [first], old,
+             lambda *_: {"apps":[*noise, good]}, problems)
+        self.assertEqual(rows, [good])
+        self.assertEqual(problems, [])
+        # If the tracked row itself is missing, keep its previous version and report its ID.
+        rows = health.recover_ios(self.snapshot, "source", [first], old,
+             lambda *_: {"apps":noise}, problems)
+        self.assertEqual(rows, old[:1])
+        self.assertEqual([p["id"] for p in problems], [first])
+        self.assertTrue(problems[0]["retained"])
+
+    def test_general_catalog_ignores_noise_in_approved_and_official_feeds(self):
+        noise = [None, {}, {"bundleIdentifier": ""},
+                 {"bundleIdentifier": "untracked.app"}, {"bundleIdentifier": "untracked.app"}]
+        def loader(url, remote):
+            if "nightly/apps_nightly" in url:
+                return {"apps":[*noise, copy.deepcopy(self.old["com.kdt.livecontainer"])]}
+            spec = next(s for s in self.config["ios"] if s["source"] == url)
+            return {"apps":[*noise, *[copy.deepcopy(self.old[i]) for i in spec["ids"]]]}
+        status = {}
+        with patch.object(mobile, "load", loader), patch.object(mobile, "ipa_app", side_effect=lambda spec, old: old), patch.object(mobile, "write") as write:
+            mobile.refresh_ios(status)
+        published = {a["bundleIdentifier"] for a in write.call_args.args[1]["apps"]}
+        self.assertEqual(published, set(self.old))
+        self.assertEqual(status["refresh"]["ios"], [])
 
     def test_android_retains_approved_row_on_disappearance(self):
         candidate = {"url":"https://github.com/x/y","id":"com.test.app","name":"App","category":"Test","settings":{}}
