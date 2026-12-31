@@ -82,6 +82,30 @@
       "category": "photo-video",
       "versions": [
         {
+          "version": "1.1.0",
+          "buildVersion": "6",
+          "date": "2026-12-30T19:34:04.725930+00:00",
+          "downloadURL": "https://github.com/lgg/swipe-my-media/releases/download/v1.1.0/SwipeMyMedia-ios.ipa",
+          "size": 3553570,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.4",
+          "buildVersion": "5",
+          "date": "2026-12-30T01:59:32.433439+00:00",
+          "downloadURL": "https://github.com/lgg/swipe-my-media/releases/download/v1.0.4/SwipeMyMedia-ios.ipa",
+          "size": 3424942,
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "1.0.3",
+          "buildVersion": "4",
+          "date": "2026-12-29T22:24:33.356280+00:00",
+          "downloadURL": "https://github.com/lgg/swipe-my-media/releases/download/v1.0.3/SwipeMyMedia-ios.ipa",
+          "size": 3410536,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.2",
           "buildVersion": "3",
           "date": "2026-12-26T04:27:36.439706+00:00",
