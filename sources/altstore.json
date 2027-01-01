@@ -261,15 +261,15 @@
       "bundleIdentifier": "com.kdt.livecontainer",
       "developerName": "LiveContainer Team",
       "subtitle": "Run iOS apps without actually installing them!",
-      "version": "3.8.18",
-      "versionDate": "2026-12-27T12:37:09Z",
-      "versionDescription": "Nightly build from [527ea7e](https://github.com/LiveContainer/LiveContainer/commit/527ea7e): allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).\n",
+      "version": "3.8.19",
+      "versionDate": "2026-12-27T13:27:13Z",
+      "versionDescription": "Nightly build from [9e6197d](https://github.com/LiveContainer/LiveContainer/commit/9e6197d): Add back list view, show version number in app settings, fix unable to send insecure requests, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/53009779278/attempts/1).\n",
       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
       "localizedDescription": "Run iOS apps without actually installing them!",
       "iconURL": "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/AppIcon1024.png",
       "tintColor": "#0784FC",
       "category": "utilities",
-      "size": 3087542,
+      "size": 3088770,
       "screenshotURLs": [
         "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/1.png"
       ],
@@ -327,17 +327,17 @@
       },
       "versions": [
         {
-          "version": "3.8.18",
-          "date": "2026-12-27T12:37:09Z",
-          "localizedDescription": "Nightly build from [527ea7e](https://github.com/LiveContainer/LiveContainer/commit/527ea7e): allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).\n",
+          "version": "3.8.19",
+          "date": "2026-12-27T13:27:13Z",
+          "localizedDescription": "Nightly build from [9e6197d](https://github.com/LiveContainer/LiveContainer/commit/9e6197d): Add back list view, show version number in app settings, fix unable to send insecure requests, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/53009779278/attempts/1).\n",
           "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "size": 3087542,
-          "commit": "527ea7e",
-          "headline": "allow add-on to set badge for a tab"
+          "size": 3088770,
+          "commit": "9e6197d",
+          "headline": "Add back list view, show version number in app settings, fix unable to send insecure requests, bump version"
         }
       ],
-      "commit": "527ea7e",
-      "headline": "allow add-on to set badge for a tab"
+      "commit": "9e6197d",
+      "headline": "Add back list view, show version number in app settings, fix unable to send insecure requests, bump version"
     },
     {
       "name": "LBox",
